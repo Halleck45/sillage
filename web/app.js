@@ -131,6 +131,8 @@
       'project.profile.goDesc': 'go, gofmt et golangci-lint · caches de build et de modules isolés',
       'project.profile.rust': 'Rust',
       'project.profile.rustDesc': 'cargo, rustc, rustfmt et clippy · registre et artefacts isolés',
+      'project.profile.docker': 'Docker',
+      'project.profile.dockerDesc': 'docker, docker compose, docker-compose et act · aucun push ni login vers un registre · le démon Docker donne un accès root à la machine',
       'project.allowedTools': 'Règles Claude supplémentaires',
       'project.allowedToolsPlaceholder': 'Bash(go test:*)\nBash(gofmt:*)',
       'project.allowedToolsHint': 'Une règle par ligne, dans la syntaxe de Claude CLI, en plus des profils cochés. Rien qui puisse pousser n\'est accepté.',
@@ -1026,6 +1028,8 @@
       'project.profile.goDesc': 'go, gofmt, and golangci-lint · isolated build and module caches',
       'project.profile.rust': 'Rust',
       'project.profile.rustDesc': 'cargo, rustc, rustfmt, and clippy · isolated registry and artifacts',
+      'project.profile.docker': 'Docker',
+      'project.profile.dockerDesc': 'docker, docker compose, docker-compose, and act · no registry push or login · the Docker daemon grants root access to this machine',
       'project.allowedTools': 'Additional Claude rules',
       'project.allowedToolsPlaceholder': 'Bash(go test:*)\nBash(gofmt:*)',
       'project.allowedToolsHint': 'One rule per line, in Claude CLI syntax, on top of the checked profiles. Nothing able to push is accepted.',
@@ -9363,7 +9367,8 @@
     { id: 'php', labelKey: 'project.profile.php', descKey: 'project.profile.phpDesc' },
     { id: 'python', labelKey: 'project.profile.python', descKey: 'project.profile.pythonDesc' },
     { id: 'go', labelKey: 'project.profile.go', descKey: 'project.profile.goDesc' },
-    { id: 'rust', labelKey: 'project.profile.rust', descKey: 'project.profile.rustDesc' }
+    { id: 'rust', labelKey: 'project.profile.rust', descKey: 'project.profile.rustDesc' },
+    { id: 'docker', labelKey: 'project.profile.docker', descKey: 'project.profile.dockerDesc' }
   ];
 
   function buildProjectPermissionsPanelHTML() {

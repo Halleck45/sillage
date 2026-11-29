@@ -333,7 +333,7 @@ func autoconfigInstructions(project Project, repo Repo, lang string) string {
 	b.WriteString(" tool understands). Empty when there is nothing to run (library, CLI without a server).\n")
 	b.WriteString("- previewUrl: the address to open once previewCmd runs, written with $SILLAGE_PORT, for example")
 	b.WriteString(" http://127.0.0.1:$SILLAGE_PORT/. Empty when previewCmd is empty.\n")
-	b.WriteString("- profiles: the toolchains these commands need, among ruby, node, php, python, go, rust.\n")
+	b.WriteString("- profiles: the toolchains these commands need, among ruby, node, php, python, go, rust, docker (only when a command calls docker, docker compose or act).\n")
 	b.WriteString("- notes: one or two sentences for the maintainer: what you could not determine, what the commands assume")
 	b.WriteString(" (a service to start, an environment variable to set).")
 	if lang == "en" {

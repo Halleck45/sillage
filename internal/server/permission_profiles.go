@@ -195,6 +195,26 @@ var permissionProfiles = []permissionProfile{
 			}
 		},
 	},
+	{
+		// Docker, Compose (plugin et binaire historique) et act, qui rejoue les
+		// workflows GitHub Actions dans des conteneurs. Accéder au démon Docker
+		// équivaut à être root sur la machine (un -v /:/host suffit) : ce profil
+		// sort l'agent du worktree, d'où un choix humain explicite. Le refus ne
+		// couvre que les sorties évidentes vers un registre (push, login,
+		// contexte distant) ; un --push glissé au milieu d'un build lui échappe.
+		ID: "docker",
+		AllowedTools: []string{
+			"Bash(docker:*)", "Bash(docker-compose:*)", "Bash(act:*)",
+		},
+		Denied: []string{
+			"Bash(docker push:*)", "Bash(docker image push:*)", "Bash(docker manifest push:*)",
+			"Bash(docker compose push:*)", "Bash(docker-compose push:*)",
+			"Bash(docker buildx imagetools create:*)", "Bash(docker trust:*)",
+			"Bash(docker login:*)", "Bash(docker logout:*)",
+			"Bash(docker context:*)", "Bash(docker plugin install:*)",
+			"Bash(docker build --push:*)", "Bash(docker buildx build --push:*)",
+		},
+	},
 }
 
 func permissionProfileByID(id string) (permissionProfile, bool) {

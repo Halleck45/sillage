@@ -780,3 +780,21 @@ func TestGitProfileNeverPushes(t *testing.T) {
 		t.Fatalf("les profils git et gh doivent étendre l'allowlist : %q", got)
 	}
 }
+
+// Profil docker : docker, compose et act passent, les sorties vers un registre
+// restent refusées, et le refus figé est conservé.
+func TestDockerProfileNeverPushesImages(t *testing.T) {
+	got := claudeTools(nil, []string{"docker"})
+	for _, required := range []string{"Bash(docker:*)", "Bash(docker-compose:*)", "Bash(act:*)"} {
+		if !strings.Contains(got, required) {
+			t.Fatalf("le profil docker doit autoriser %q : %q", required, got)
+		}
+	}
+	denied := claudeDenied([]string{"docker"})
+	for _, required := range []string{"Bash(git push:*)", "Bash(gh:*)", "Bash(docker push:*)", "Bash(docker image push:*)",
+		"Bash(docker compose push:*)", "Bash(docker-compose push:*)", "Bash(docker login:*)", "Bash(docker buildx build --push:*)"} {
+		if !strings.Contains(denied, required) {
+			t.Fatalf("le refus avec profil docker doit couvrir %q", required)
+		}
+	}
+}
