@@ -160,6 +160,8 @@ type watcher struct {
 	viewer string
 	// eol : les cycles de vie publiés (endoflife.date), remplaçable en test.
 	eol eolFetcher
+	// fetch : git fetch de la branche relue par la veille d'entretien.
+	fetch func(repoPath, target string) error
 	// cancel arrête la relecture en cours (Current), nil sinon.
 	cancel context.CancelFunc
 	// runMu sérialise les relèves : une relève manuelle pendant la relève
@@ -176,6 +178,7 @@ func newWatcher() *watcher {
 		state:  ghItemState,
 		whoami: ghViewer,
 		eol:    fetchEOL,
+		fetch:  FetchTarget,
 	}
 }
 

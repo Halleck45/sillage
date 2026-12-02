@@ -136,6 +136,21 @@ func (s *Store) AddUpkeepSignalIfNew(sig Signal) (Signal, bool, error) {
 	return sig, true, nil
 }
 
+// UpkeepSignals : les constats d'entretien d'un dépôt, quel que soit leur
+// statut, du plus récent au plus ancien.
+func (s *Store) UpkeepSignals(projectID, repoName string) []Signal {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []Signal
+	for _, sig := range s.Signals {
+		if sig.Kind == "upkeep" && sig.ProjectID == projectID && sig.RepoName == repoName {
+			out = append(out, sig)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return idNum(out[i].ID) > idNum(out[j].ID) })
+	return out
+}
+
 // SetUpkeepAt note la date de la dernière veille d'entretien.
 func (s *Store) SetUpkeepAt(projectID string, at time.Time) error {
 	return s.setUpkeepAt(projectID, &at)

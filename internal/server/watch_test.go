@@ -36,6 +36,7 @@ func newWatchFixture(t *testing.T, items map[string][]forgeItem) (*Server, Proje
 	}
 	srv.watch.mu.Lock()
 	srv.watch.eol = func(ctx context.Context, product string) ([]eolCycle, error) { return nil, nil }
+	srv.watch.fetch = func(repoPath, target string) error { return nil }
 	srv.watch.whoami = func(ctx context.Context) string { return "me" }
 	srv.watch.list = func(ctx context.Context, dir, kind string) ([]forgeItem, error) {
 		return items[kind], nil
