@@ -114,6 +114,11 @@ func isPullURL(u string) bool {
 	return pullURLRe.MatchString(u)
 }
 
+// branchHasPR dit si la pull request numéro number est celle de la branche b.
+func branchHasPR(b CardBranch, number int) bool {
+	return number > 0 && isPullURL(b.PrURL) && strings.HasSuffix(strings.TrimSuffix(b.PrURL, "/"), "/pull/"+strconv.Itoa(number))
+}
+
 // prLookupTTL borne la fréquence des `gh pr list` lancés par l'aperçu de
 // livraison : il est relu à chaque ouverture d'un chantier.
 const prLookupTTL = time.Minute

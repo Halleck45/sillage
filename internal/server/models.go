@@ -132,6 +132,9 @@ type Signal struct {
 	Body      string   `json:"body"`
 	Labels    []string `json:"labels"`
 	CreatedAt string   `json:"createdAt"` // côté forge
+	// Fork : la PR vient d'un fork. Sillage ne peut pas pousser sur sa branche,
+	// elle ne se confie donc pas à un agent.
+	Fork bool `json:"fork,omitempty"`
 
 	DetectedAt time.Time `json:"detectedAt"`
 	// Status : "queued" | "analyzing" | "ready" | "error" | "dismissed" | "handled"
@@ -223,6 +226,7 @@ type WatchLogEntry struct {
 	Added      int       `json:"added"`
 	Older      int       `json:"older"`
 	Drafts     int       `json:"drafts"`
+	Own        int       `json:"own,omitempty"` // PR sorties de Sillage, que la Vigie ne relit pas
 	Known      int       `json:"known"`
 	Updated    int       `json:"updated"`          // signaux relancés par de nouveaux commentaires
 	Closed     int       `json:"closed,omitempty"` // signaux mergés ou fermés sur la forge depuis la relève précédente
@@ -233,8 +237,8 @@ type WatchLogEntry struct {
 }
 
 // ProjectOut est la représentation d'un Project exposée par l'API : les mêmes
-// champs que Project (via embedding), plus DeliveryWarning et GithubRepos. Les
-// deux sont calculés à la volée depuis le remote origin de chaque dépôt et
+// champs que Project (via embedding), plus DeliveryWarning, GithubRepos et
+// GithubSlugs. Tous sont calculés à la volée depuis le remote origin de chaque dépôt et
 // jamais persistés dans state.json : Project lui-même n'a pas ces champs, donc
 // rien à vider à l'écriture disque. Même pattern qu'AgentOut.
 type ProjectOut struct {
@@ -245,6 +249,10 @@ type ProjectOut struct {
 	// github.com : les seuls où importer une issue a un sens. C'est ce qui
 	// décide de l'affichage de l'entrée « Importer une issue » côté UI.
 	GithubRepos []string `json:"githubRepos"`
+
+	// GithubSlugs donne l'owner/repo de chacun de ces dépôts, par nom : l'UI y
+	// reconnaît l'URL d'une pull request collée dans une consigne.
+	GithubSlugs map[string]string `json:"githubSlugs"`
 }
 
 // GithubIssue est une issue ouverte d'un dépôt de projet, telle que listée par

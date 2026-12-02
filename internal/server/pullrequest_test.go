@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -297,5 +298,48 @@ func TestMergedPRIsNotShippedAgain(t *testing.T) {
 	r := decodeShip(t, f.ship(t, `{"confirm":true}`).Body).Repos[0]
 	if !r.Skipped || ff.openCall != 1 {
 		t.Fatalf("aucune nouvelle tentative attendue : %+v (ouvertures %d)", r, ff.openCall)
+	}
+}
+
+// TestTaskOnPRNeverOpensASecondOne : une tâche créée sur une PR déjà portée par
+// un chantier le rejoint, et un signal de PR que Sillage ne peut pas reprendre
+// échoue au lieu de partir d'une branche neuve.
+func TestTaskOnPRNeverOpensASecondOne(t *testing.T) {
+	f := newDeliveryFixture(t, Delivery{Mode: "pr"})
+	ff := &fakeForge{viewed: map[int]PullRequest{
+		43: {Number: 43, State: "OPEN", HeadRefName: "x", BaseRefName: "main", IsCrossRepository: true},
+	}}
+	ff.install(t)
+	_, cb := f.addTask(t, "Ajoute une feature", "feature.txt", "contenu\n")
+	if _, err := f.srv.store.SetCardBranchPR(f.card.ID, cb.RepoName, "https://github.com/o/r/pull/12", "open"); err != nil {
+		t.Fatal(err)
+	}
+	before := len(f.srv.store.CardsByProject(f.project.ID))
+	post := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/api/tasks", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		f.srv.Handler().ServeHTTP(w, req)
+		return w
+	}
+
+	w := post(`{"projectId":"` + f.project.ID + `","title":"Relire","agentId":"echo","pullRequest":12}`)
+	var task Task
+	_ = json.Unmarshal(w.Body.Bytes(), &task)
+	if w.Code != http.StatusOK || task.CardID != f.card.ID || task.Base != cb.Branch {
+		t.Fatalf("la tâche doit rejoindre le chantier de la PR : %d %s", w.Code, w.Body.String())
+	}
+
+	other, _ := f.srv.store.AddCard(f.project.ID, "Autre", "", "")
+	if w := post(`{"cardId":"` + other.ID + `","title":"Relire","agentId":"echo","pullRequest":12}`); w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "already belongs") {
+		t.Fatalf("refus attendu : %d %s", w.Code, w.Body.String())
+	}
+
+	sig, _, _ := f.srv.store.AddSignalIfNew(Signal{ProjectID: f.project.ID, RepoName: "demo", Kind: "pr", Number: 43, Status: "ready"})
+	if w := post(`{"projectId":"` + f.project.ID + `","title":"Fork","agentId":"echo","signalId":"` + sig.ID + `"}`); w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "fork") {
+		t.Fatalf("refus attendu : %d %s", w.Code, w.Body.String())
+	}
+	if n := len(f.srv.store.CardsByProject(f.project.ID)); n != before+1 { // +1 : « Autre »
+		t.Fatalf("aucun chantier orphelin attendu, reçu %d", n-before-1)
 	}
 }

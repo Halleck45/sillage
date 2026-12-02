@@ -12,7 +12,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -1150,6 +1149,14 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 			writeError(w, statusForStoreError(err), err.Error())
 			return
 		}
+		// Une PR ouverte déjà portée par un chantier se retouche dans ce
+		// chantier : un second ne pourrait ni extraire sa branche, ni livrer
+		// autrement que par une seconde PR.
+		if owner, ok := s.openPRCard(body.ProjectID, body.RepoName, body.PullRequest, body.SignalID); ok {
+			body.CardID = owner.ID
+		}
+	}
+	if body.CardID == "" {
 		implicit, err := s.store.AddCard(body.ProjectID, body.Title, "", "")
 		if err != nil {
 			writeError(w, statusForStoreError(err), err.Error())
@@ -1475,7 +1482,7 @@ func (s *Server) ensureCardBranch(card Card, project Project, repo Repo, pr ...i
 		number = pr[0]
 	}
 	if existing, ok := s.store.GetCardBranch(card.ID, repo.Name); ok {
-		if number != 0 && !(existing.Adopted && strings.HasSuffix(existing.PrURL, "/pull/"+strconv.Itoa(number))) {
+		if number != 0 && !branchHasPR(existing, number) {
 			return CardBranch{}, fmt.Errorf("this workstream already has the branch %s on %s: attach pull request #%d to a new workstream", existing.Branch, repo.Name, number)
 		}
 		if existing.ShippedAt != nil {
@@ -1489,6 +1496,11 @@ func (s *Server) ensureCardBranch(card Card, project Project, repo Repo, pr ...i
 	}
 	var cb CardBranch
 	if number != 0 {
+		// Une branche n'a qu'un worktree : le chantier qui porte déjà cette PR
+		// est le seul où la retoucher.
+		if owner, _, ok := s.store.PRCard(project.ID, repo.Name, number, ""); ok {
+			return CardBranch{}, fmt.Errorf("pull request #%d already belongs to the workstream %q: add the task there", number, owner.Title)
+		}
 		adopted, err := s.adoptPRBranch(card, repo, number)
 		if err != nil {
 			return CardBranch{}, err
@@ -1515,34 +1527,34 @@ func (s *Server) ensureCardBranch(card Card, project Project, repo Repo, pr ...i
 
 // taskPullRequest choisit la pull request dont la branche portera le chantier
 // sur ce dépôt : celle demandée explicitement, sinon celle du signal de la
-// Vigie auquel la tâche répond, quand c'est une PR du dépôt même encore
-// ouverte et que le chantier n'a pas encore de branche sur ce dépôt. Pour un
-// signal, l'adoption est un confort : la moindre réserve (fork, PR fermée,
-// forge muette) laisse la branche neuve habituelle, sans erreur.
+// Vigie auquel la tâche répond. Aucune réserve n'est levée ici : une PR que
+// Sillage ne peut pas reprendre (fork, fermée, forge muette) fait échouer la
+// création (adoptPRBranch), parce qu'une branche neuve donnerait une seconde PR
+// à côté de celle qu'on voulait retoucher.
 func (s *Server) taskPullRequest(card Card, repo Repo, explicit int, signalID string) int {
 	if explicit > 0 {
 		return explicit
 	}
-	if signalID == "" {
-		return 0
-	}
-	if _, ok := s.store.GetCardBranch(card.ID, repo.Name); ok {
-		return 0
-	}
 	sig, ok := s.store.GetSignal(signalID)
-	if !ok || sig.Kind != "pr" || sig.Number <= 0 || sig.RepoName != repo.Name {
-		return 0
-	}
-	if forgePR.provider(repo.Path) != "github" {
-		return 0
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), watchGhTimeout)
-	defer cancel()
-	pr, err := forgePR.view(ctx, repo.Path, sig.Number)
-	if err != nil || pr.IsCrossRepository || pr.State != "OPEN" {
+	if !ok || sig.Kind != "pr" || sig.ProjectID != card.ProjectID || sig.RepoName != repo.Name {
 		return 0
 	}
 	return sig.Number
+}
+
+// openPRCard retrouve le chantier qui porte déjà, ouverte, la pull request
+// demandée (explicitement, ou par le signal auquel la tâche répond).
+func (s *Server) openPRCard(projectID, repoName string, explicit int, signalID string) (Card, bool) {
+	repo, err := s.store.ResolveTaskRepo(projectID, repoName)
+	if err != nil {
+		return Card{}, false
+	}
+	number := s.taskPullRequest(Card{ProjectID: projectID}, repo, explicit, signalID)
+	if number <= 0 {
+		return Card{}, false
+	}
+	card, b, ok := s.store.PRCard(projectID, repo.Name, number, "")
+	return card, ok && b.PrState != "merged" && b.PrState != "closed"
 }
 
 // cardBase est la base d'une nouvelle branche de chantier : la destination du

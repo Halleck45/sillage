@@ -89,6 +89,8 @@ type forgeItem struct {
 	CreatedAt string
 	Labels    []string
 	IsDraft   bool
+	HeadRef   string          // PR : branche de tête
+	Fork      bool            // PR : la tête vit dans un fork
 	Comments  []SignalComment // commentaires et revues, du plus ancien au plus récent
 }
 
@@ -436,12 +438,22 @@ func (s *Server) recordItems(p Project, repoName, kind string, items []forgeItem
 		if it.Number == 0 {
 			continue
 		}
+		if kind == "pr" && s.skipOwnPR(p, repoName, it, viewer) {
+			entry.Own++
+			continue
+		}
 		if it.IsDraft {
 			entry.Drafts++
 			continue
 		}
 		// Un élément déjà suivi : seule une discussion nouvelle compte.
 		if existing, ok := s.store.FindSignal(p.ID, repoName, kind, it.Number); ok {
+			if existing.Fork != it.Fork {
+				if updated, err := s.store.UpdateSignal(existing.ID, func(x *Signal) { x.Fork = it.Fork }); err == nil {
+					existing = updated
+					s.publishSignal(updated)
+				}
+			}
 			// Rouvert sur la forge : le signal revient, avec son analyse si
 			// elle existe, sinon en file.
 			if existing.Status == "closed" {
@@ -481,7 +493,7 @@ func (s *Server) recordItems(p Project, repoName, kind string, items []forgeItem
 			ProjectID: p.ID, RepoName: repoName, Kind: kind, Number: it.Number,
 			Title: it.Title, URL: it.URL, Author: it.Author,
 			Body: truncate(normalizeIssueBody(it.Body), signalBodyMax), Labels: it.Labels,
-			CreatedAt: it.CreatedAt, Comments: it.Comments, SeenCommentAt: latestComment(it.Comments),
+			CreatedAt: it.CreatedAt, Fork: it.Fork, Comments: it.Comments, SeenCommentAt: latestComment(it.Comments),
 		})
 		if err != nil {
 			continue
@@ -494,6 +506,38 @@ func (s *Server) recordItems(p Project, repoName, kind string, items []forgeItem
 		s.publishSignal(sig)
 	}
 	return entry
+}
+
+// skipOwnPR dit si une PR sort de Sillage, auquel cas la Vigie n'a rien à en
+// dire : son travail vient d'être relu et accepté ici, son chantier en suit
+// déjà l'état. Sont reconnues la PR d'une branche de chantier (livrée ou
+// adoptée), et, pour un chantier supprimé depuis, une branche sillage/ws-… de
+// l'auteur de ce poste. La PR d'un collègue faite avec Sillage reste à relire.
+// Un signal enregistré avant ce constat quitte la Vigie, rattaché au chantier
+// s'il existe encore.
+func (s *Server) skipOwnPR(p Project, repoName string, it forgeItem, viewer string) bool {
+	head := it.HeadRef
+	if it.Fork {
+		head = "" // une branche homonyme dans un fork n'est pas la nôtre
+	}
+	card, _, owned := s.store.PRCard(p.ID, repoName, it.Number, head)
+	if !owned && !(strings.HasPrefix(head, "sillage/ws-") && viewer != "" && strings.EqualFold(it.Author, viewer)) {
+		return false
+	}
+	sig, ok := s.store.FindSignal(p.ID, repoName, "pr", it.Number)
+	if !ok || sig.Status == "handled" || sig.Status == "dismissed" {
+		return true
+	}
+	if updated, err := s.store.UpdateSignal(sig.ID, func(x *Signal) {
+		x.Status, x.CardID, x.Error = "dismissed", card.ID, ""
+		x.ClosedAs, x.ClosedAt = "", nil
+		if owned {
+			x.Status = "handled"
+		}
+	}); err == nil {
+		s.publishSignal(updated)
+	}
+	return true
 }
 
 // refreshSignalComments met à jour la discussion d'un signal suivi. Un message
@@ -675,7 +719,7 @@ func ghListItems(ctx context.Context, dir, kind string) ([]forgeItem, error) {
 	fields := "number,title,url,body,labels,author,createdAt,comments"
 	if kind == "pr" {
 		sub = "pr"
-		fields += ",isDraft,reviews"
+		fields += ",isDraft,reviews,headRefName,isCrossRepository"
 	}
 	out, err := runGh(ctx, dir, sub, "list", "--state", "open",
 		"--limit", strconv.Itoa(watchListLimit), "--json", fields)
@@ -693,6 +737,8 @@ func parseForgeItems(raw []byte) ([]forgeItem, error) {
 		Body      string `json:"body"`
 		CreatedAt string `json:"createdAt"`
 		IsDraft   bool   `json:"isDraft"`
+		HeadRef   string `json:"headRefName"`
+		Fork      bool   `json:"isCrossRepository"`
 		Labels    []struct {
 			Name string `json:"name"`
 		} `json:"labels"`
@@ -749,7 +795,7 @@ func parseForgeItems(raw []byte) ([]forgeItem, error) {
 		out = append(out, forgeItem{
 			Number: it.Number, Title: strings.TrimSpace(it.Title), URL: it.URL, Body: it.Body,
 			Author: it.Author.Login, CreatedAt: it.CreatedAt, Labels: labels, IsDraft: it.IsDraft,
-			Comments: comments,
+			HeadRef: it.HeadRef, Fork: it.Fork, Comments: comments,
 		})
 	}
 	return out, nil

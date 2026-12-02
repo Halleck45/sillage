@@ -445,3 +445,41 @@ func TestSignalPromptFollowsMaintainerFeedback(t *testing.T) {
 		t.Fatal("mainteneur inconnu : pas de relecture de suivi")
 	}
 }
+
+// TestWatchSkipsOwnPRs : la PR d'un chantier n'est ni relue ni relancée par un
+// commentaire, une PR déjà suivie quitte la Vigie, et un fork homonyme ou la
+// branche Sillage d'un collègue restent à relire.
+func TestWatchSkipsOwnPRs(t *testing.T) {
+	recent := time.Now().UTC().Add(-time.Hour).Format(time.RFC3339)
+	items := map[string][]forgeItem{"pr": {
+		{Number: 1, Title: "Own", CreatedAt: recent, Author: "me", HeadRef: "sillage/ws-1-a"},
+		{Number: 2, Title: "Fork namesake", CreatedAt: recent, Author: "chris", HeadRef: "sillage/ws-1-a", Fork: true},
+		{Number: 3, Title: "Deleted workstream", CreatedAt: recent, Author: "me", HeadRef: "sillage/ws-9-z"},
+		{Number: 4, Title: "Colleague", CreatedAt: recent, Author: "chris", HeadRef: "sillage/ws-8-y"},
+		{Number: 5, Title: "Adopted", CreatedAt: recent, Author: "chris", HeadRef: "feat/x"},
+	}}
+	srv, p := newWatchFixture(t, items)
+	card, err := srv.store.AddCard(p.ID, "A", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := srv.store.SetCardBranch(card.ID, CardBranch{RepoName: "widget", Branch: "sillage/ws-1-a", Base: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	other, _ := srv.store.AddCard(p.ID, "B", "", "")
+	if _, err := srv.store.SetCardBranch(other.ID, CardBranch{RepoName: "widget", Branch: "renamed", Base: "main", PrURL: "https://github.com/acme/widget/pull/5"}); err != nil {
+		t.Fatal(err)
+	}
+	old, _, _ := srv.store.AddSignalIfNew(Signal{ProjectID: p.ID, RepoName: "widget", Kind: "pr", Number: 5, Status: "ready"})
+
+	items["pr"][0].Comments = []SignalComment{{Author: "chris", Body: "hm", CreatedAt: recent}}
+	srv.watchOnce(context.Background())
+	for n, want := range map[int]bool{1: false, 2: true, 3: false, 4: true} {
+		if _, ok := srv.store.FindSignal(p.ID, "widget", "pr", n); ok != want {
+			t.Errorf("PR #%d : suivie=%v, attendu %v", n, ok, want)
+		}
+	}
+	if got, _ := srv.store.GetSignal(old.ID); got.Status != "handled" || got.CardID != other.ID {
+		t.Errorf("la PR adoptée doit quitter la Vigie : %+v", got)
+	}
+}

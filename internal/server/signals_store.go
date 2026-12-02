@@ -171,6 +171,29 @@ func (s *Store) FindSignal(projectID, repoName, kind string, number int) (Signal
 	return Signal{}, false
 }
 
+// PRCard retrouve le chantier qui porte une pull request : celui dont une
+// branche du dépôt repoName y est rattachée (PrURL), ou en est la tête. headRef
+// vide : recherche par numéro seul (nom inconnu, ou PR d'un fork, dont la
+// branche peut être homonyme d'une des nôtres).
+func (s *Store) PRCard(projectID, repoName string, number int, headRef string) (Card, CardBranch, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, c := range s.Cards {
+		if c.ProjectID != projectID {
+			continue
+		}
+		for _, b := range c.Branches {
+			if b.RepoName != repoName {
+				continue
+			}
+			if branchHasPR(b, number) || (headRef != "" && b.Branch == headRef) {
+				return c, b, true
+			}
+		}
+	}
+	return Card{}, CardBranch{}, false
+}
+
 // OpenSignals : les signaux encore suivis (ni classés, ni devenus chantier, ni
 // fermés) d'un dépôt et d'un type, pour constater ceux qui ont quitté la liste
 // des éléments ouverts de la forge.

@@ -725,6 +725,8 @@
       'vigie.log.analysis': '{kind} #{n} ({repo}) analysée en {s} s',
       'vigie.log.older': 'ouvertes avant le {date}, ignorées : {n}',
       'vigie.log.drafts': 'brouillons ignorés : {n}',
+      'vigie.log.own': 'issues de vos chantiers, non relues : {n}',
+      'vigie.prPromptHeader': 'Reprends la pull request GitHub #{n} : {title}',
       'vigie.log.known': 'déjà vues : {n}',
       'vigie.log.list': '{repo} · {kind} ouvertes : {open}, nouvelles : {added}',
       'vigie.log.empty': 'Aucune vérification depuis le démarrage de Sillage.',
@@ -1622,6 +1624,8 @@
       'vigie.log.analysis': '{kind} #{n} ({repo}) analyzed in {s} s',
       'vigie.log.older': 'opened before {date}, skipped: {n}',
       'vigie.log.drafts': 'drafts skipped: {n}',
+      'vigie.log.own': 'from your workstreams, not reviewed: {n}',
+      'vigie.prPromptHeader': 'Work on GitHub pull request #{n}: {title}',
       'vigie.log.known': 'already seen: {n}',
       'vigie.log.list': '{repo} · open {kind}: {open}, new: {added}',
       'vigie.log.empty': 'No check since Sillage started.',
@@ -3136,7 +3140,9 @@
       var primary = signalPrimaryAction(s);
       var copy = s.review && s.kind !== 'upkeep' ? '<button class="' + (primary === 'copy' ? 'btn-primary' : 'btn-outline') + '" data-action="signal-copy" data-signal-id="' + s.id + '">' +
         escapeHtml(t(s.kind === 'pr' ? 'vigie.copyReview' : 'vigie.copyReply')) + '</button>' : '';
-      var agent = s.kind === 'issue' || s.kind === 'upkeep' ? '<button class="' + (primary === 'agent' ? 'btn-primary' : 'btn-outline') + '" data-action="signal-workstream" data-signal-id="' + s.id + '">' + escapeHtml(t('vigie.workstream')) + '</button>' : '';
+      // Une PR se confie depuis sa fiche : l'agent travaille sur sa branche. Pas
+      // celle d'un fork, où Sillage ne peut pas pousser.
+      var agent = s.kind === 'issue' || s.kind === 'upkeep' || (s.kind === 'pr' && !s.fork) ? '<button class="' + (primary === 'agent' ? 'btn-primary' : 'btn-outline') + '" data-action="signal-workstream" data-signal-id="' + s.id + '">' + escapeHtml(t('vigie.workstream')) + '</button>' : '';
       // Un travail plus large qu'une tâche : un chantier, que la planification
       // découpe. Seulement sur la fiche, la carte garde un seul bouton.
       var toCard = (s.kind === 'issue' || s.kind === 'upkeep') && !compact ? '<button class="btn-outline" data-action="signal-card" data-signal-id="' + s.id + '" title="' + escapeHtml(t('vigie.toCardHint')) + '">' + escapeHtml(t('vigie.toCard')) + '</button>' : '';
@@ -3316,6 +3322,7 @@
     var parts = [t('vigie.log.list', { repo: where, kind: kind, open: e.open, added: e.added })];
     if (e.updated) parts.push(t('vigie.log.updated', { n: e.updated }));
     if (e.known) parts.push(t('vigie.log.known', { n: e.known }));
+    if (e.own) parts.push(t('vigie.log.own', { n: e.own }));
     if (e.drafts) parts.push(t('vigie.log.drafts', { n: e.drafts }));
     if (e.older) {
       var d = new Date(e.from);
@@ -3455,7 +3462,7 @@
       openNewTaskInProject(s.projectId, { title: s.title, prompt: up.join('\n'), repoName: s.repoName, waitsForTaskId: '' }, s.id);
       return;
     }
-    var parts = [t('issues.promptHeader', { n: s.number, title: s.title })];
+    var parts = [t(s.kind === 'pr' ? 'vigie.prPromptHeader' : 'issues.promptHeader', { n: s.number, title: s.title })];
     if (s.url) parts.push(s.url);
     if (s.body) parts.push('', s.body);
     if (s.review) parts.push('', t('vigie.promptAnalysis'), s.review);
@@ -7631,7 +7638,7 @@
     // a aucune. Un signal de PR de la Vigie s'en charge seul.
     var prFieldHTML = githubRepos.length && !newTaskSignalId && !(card.branches && card.branches.length)
       ? '<div class="modal-label">' + escapeHtml(t('newTask.prLabel')) + '</div>' +
-        '<input id="new-task-pr" class="modal-input" type="number" min="1" inputmode="numeric" placeholder="' +
+        '<input id="new-task-pr" data-project-id="' + card.projectId + '"' + (draft.pullRequest ? ' data-touched="1"' : '') + ' class="modal-input" type="number" min="1" inputmode="numeric" placeholder="' +
         escapeHtml(t('newTask.prPlaceholder')) + '" value="' + escapeHtml(draft.pullRequest || '') + '">'
       : '';
     // Démarrer après : uniquement les tâches du chantier pas encore terminales
@@ -7693,6 +7700,38 @@
       ' title="' + escapeHtml(t('newTask.submitTooltip', { mod: modKeyLabel() })) + '">' + escapeHtml(t('newTask.submit')) +
       '<span class="kbd kbd-in-btn" aria-hidden="true">' + escapeHtml(modKeyLabel()) + '⏎</span></button></div>' +
       '</div>';
+  }
+
+  // « Relis la PR #42 » désigne la branche où travailler : le numéro remplit le
+  // champ, visible et modifiable avant l'envoi. Sans lui, le chantier partait
+  // d'une branche neuve et sa livraison ouvrait une seconde PR. Une URL ne compte
+  // que si elle vise un dépôt du projet, qu'elle sélectionne.
+  function detectPullRequest(text, project) {
+    var slugs = (project && project.githubSlugs) || {};
+    var re = /github\.com\/([\w.-]+\/[\w.-]+)\/pull\/(\d+)/gi, m;
+    while ((m = re.exec(text))) {
+      for (var name in slugs) {
+        if (slugs[name].toLowerCase() === m[1].toLowerCase()) return { number: m[2], repoName: name };
+      }
+    }
+    // Les URL d'autres dépôts ne doivent rien laisser à lire ci-dessous.
+    var plain = /\b(?:PR|pull[ -]request)\s*(?:n°\s*|#\s*)?(\d+)\b/i.exec(text.replace(/https?:\/\/\S+/g, ' '));
+    return plain ? { number: plain[1], repoName: '' } : null;
+  }
+
+  // Appelée à chaque frappe dans le titre ou la consigne. Ne touche plus au champ
+  // dès que l'humain y a écrit (ou l'a vidé), ni quand une issue a rempli la
+  // consigne : les PR qu'elle cite ne sont pas celle qu'on demande de reprendre.
+  function prefillPullRequest() {
+    var prEl = document.getElementById('new-task-pr');
+    if (!prEl || prEl.dataset.touched || (newTaskDraft && newTaskDraft.prompt)) return;
+    var titleEl = document.getElementById('new-task-title');
+    var promptEl = document.getElementById('new-task-prompt');
+    var project = state.projectsById[prEl.getAttribute('data-project-id')];
+    var found = detectPullRequest(titleEl.value + '\n' + promptEl.value, project);
+    prEl.value = found ? found.number : '';
+    var repoEl = document.getElementById('new-task-repo');
+    if (found && found.repoName && repoEl) repoEl.value = found.repoName;
   }
 
   // En mode projet, pas de chantier : une pseudo-carte porte le projet et le
@@ -7847,7 +7886,7 @@
         titleEl.value = '';
         promptEl.value = '';
         // Une PR n'a qu'un chantier : la tâche suivante n'en hérite pas.
-        if (prEl) prEl.value = '';
+        if (prEl) { prEl.value = ''; delete prEl.dataset.touched; }
         // Les images sont parties avec la tâche créée : la suivante repart nue.
         modalAttachments = [];
         refreshModalAttachStrip();
@@ -10827,6 +10866,14 @@
     }
     if (e.target && e.target.classList && e.target.classList.contains('pr-draft-field')) {
       onPrDraftInput(e.target);
+      return;
+    }
+    if (e.target && e.target.id === 'new-task-pr') {
+      e.target.dataset.touched = '1';
+      return;
+    }
+    if (e.target && (e.target.id === 'new-task-title' || e.target.id === 'new-task-prompt')) {
+      prefillPullRequest();
       return;
     }
     if (e.target && e.target.id === 'issue-search') {

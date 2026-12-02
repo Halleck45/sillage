@@ -21,7 +21,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 13
+const stateFormatVersion = 14
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -803,12 +803,14 @@ func sortedProjectsWithWarnings(m map[string]Project) []ProjectOut {
 func projectOut(p Project) ProjectOut {
 	forges := detectForges(p.Repos)
 	github := []string{}
+	slugs := map[string]string{}
 	for i, repo := range p.Repos {
 		if forges[i].Provider == "github" {
 			github = append(github, repo.Name)
+			slugs[repo.Name] = forges[i].Path
 		}
 	}
-	return ProjectOut{Project: p, DeliveryWarning: deliveryWarning(p, forges), GithubRepos: github}
+	return ProjectOut{Project: p, DeliveryWarning: deliveryWarning(p, forges), GithubRepos: github, GithubSlugs: slugs}
 }
 
 // detectForges lit le remote origin de chaque dépôt, dans l'ordre de repos.
