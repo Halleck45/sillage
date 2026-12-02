@@ -18,8 +18,6 @@
       'common.workstreamsWord': 'Chantiers',
       'common.close': 'Fermer',
       'common.cancel': 'Annuler',
-      'panel.expand': 'Agrandir le panneau',
-      'panel.collapse': 'Réduire le panneau',
       'common.save': 'Enregistrer',
       'common.create': 'Créer',
       'common.loading': 'Chargement…',
@@ -51,11 +49,8 @@
       'allProjects.emptySub': 'Créez votre premier projet pour commencer.',
       'allProjects.cardCount.one': '{n} chantier',
       'allProjects.cardCount.other': '{n} chantiers',
-      'allProjects.hiddenBadge': 'Masqué de la barre latérale',
-      'inbox.empty': 'Boîte de réception vide. Tout est à jour !',
       'kanban.addCard': '+ Ajouter',
       'kanban.empty': 'Rien en cours pour l\'instant.',
-      'kanban.emptyAction': 'Confier une première tâche à un agent',
       'kanban.newWorkstream': 'Nouveau chantier',
       'kanban.newTaskTooltip': 'Confier une tâche à un agent (N). Son chantier est créé pour vous.',
       'kanban.card.tasksLabel': 'tâches',
@@ -80,7 +75,6 @@
       'kanban.stage.toCheck.other': '{n} à vérifier',
       'kanban.stage.checking.one': 'Vérification…',
       'kanban.stage.checking.other': '{n} en vérification',
-      'inbox.awaitingShip.title': 'Chantiers à livrer',
       'cardMenu.moveTo': 'Déplacer vers {column}',
       'cardMenu.archive': 'Archiver',
       'cardMenu.unarchive': 'Désarchiver',
@@ -259,7 +253,6 @@
       'review.check.timeout': 'délai dépassé',
       'review.check.exit': 'code {code}',
       'review.check.noOutput': 'Aucune sortie conservée pour cette vérification. Relancez-la pour voir son journal.',
-      'review.read.openDiff': 'Ouvrir le diff',
       'review.read.undo': 'Annuler',
       'review.action.approve': 'J\'ai relu, c\'est bon',
       'review.action.requestChanges': 'Demander des changements',
@@ -446,6 +439,7 @@
       'chat.toolDenied': 'Outil refusé à l\'agent : {tool}. Pour l\'autoriser, ajoutez-le aux outils autorisés dans les réglages du projet.',
       'chat.interrupted': 'Agent interrompu par un arrêt de Sillage : la tâche est repassée en revue. Ce qu\'il avait commité est là ; envoyez-lui un message pour qu\'il reprenne.',
       'conversation.empty': 'Aucun message pour l\'instant.',
+      'diff.error': 'Le diff n\'a pas pu être lu.',
       'diff.empty': 'Aucune modification.',
       'diff.openDifftool': 'Ouvrir dans l\'outil de diff',
       'diff.openIn': 'Ouvrir dans {tool}',
@@ -468,20 +462,50 @@
       'deliverables.images': 'Captures',
       'deliverables.empty': 'Aucun élément.',
       'history.empty': 'Aucune commande pour l\'instant.',
+      'newTask.who': 'Qui s\'en charge ?',
+      'newTask.reviewer': 'Qui relit ?',
+      'newTask.reviewerNone': 'Vous',
+      'newTask.reviewerHint': '{name} relit le travail et fait ses retours, jusqu\'à trois fois. Vous gardez le dernier mot.',
+      'newTask.addPrompt': 'Description',
+      'newTask.addOptions': 'Options',
+      'newTask.image': 'Image',
+      'newTask.imageHint': 'Joindre une image, ou la coller (Ctrl+V)',
+      'newTask.fromIssue': 'Depuis une issue',
+      'newCard.addContext': 'Contexte pour les agents',
+      'agent.addContext': 'Instructions permanentes',
+      'chat.dictate': 'Dicter',
+      'peer.reviewing': 'Relit le travail…',
+      'peer.answering': 'Répond…',
+      'peer.waitingCheck': 'Attend la vérification pour relire…',
+      'peer.verdict.approve': 'Feu vert',
+      'peer.verdict.changes': 'Demande des changements',
+      'peer.to': 'à {name}',
+      'peer.limit': 'Trois relectures et un désaccord qui reste : à vous de trancher.',
+      'peer.stop': 'Arrêter',
+      'peer.noImage': 'Les images vont à l\'agent qui code : le relecteur ne lit que du texte.',
+      'peer.add': 'Faire relire',
+      'peer.remove': 'Retirer le relecteur',
+      'peer.change': 'Relecteur : {name}',
+      'peer.placeholder': 'Demander l\'avis de {name}…',
+      'peer.talkTo': 'Parler à {name}',
+      'peer.status': '{name} relit',
+      'projects.title': 'Projets',
+      'projects.hidden.one': '{n} projet masqué',
+      'projects.hidden.other': '{n} projets masqués',
+      'vigie.switch': 'Surveiller {name}',
+      'vigie.checkTip': 'Vérifier maintenant ({when})',
+      'list.tasks': '{done} sur {total}',
+      'list.noTask': 'Pas encore de tâche',
+      'vigie.upkeep.checkTip': 'Chercher des mises à jour',
       'newTask.title': 'Nouvelle tâche',
-      'newTask.titlePlaceholder': 'Que doit faire l\'agent ?',
-      'newTask.promptPlaceholder': 'Description ou instructions détaillées (optionnel)',
-      'newTask.attachHint': 'Joindre une image, ou la coller (Ctrl+V)',
-      'newTask.agentLabel': 'Agent',
+      'newTask.titlePlaceholder': 'Que faut-il faire ?',
+      'newTask.promptPlaceholder': 'Ce que l\'agent doit savoir',
       'newTask.repoLabel': 'Dépôt',
-      'newTask.projectContextNote': '+ contexte du projet',
-      'newTask.workstreamContextNote': '+ contexte du chantier',
-      'newTask.submit': 'Créer et discuter',
-      'newTask.submitAnother': 'Créer et enchaîner',
+      'newTask.submit': 'Lancer',
+      'newTask.submitAnother': 'Lancer et enchaîner',
       'newTask.submitTooltip': 'Créer et ouvrir la conversation ({mod}+Entrée)',
       'newTask.submitAnotherTooltip': 'Créer et garder le formulaire ouvert ({mod}+Maj+Entrée)',
       'newTask.created': 'Tâche #{ref} créée : {title}',
-      'newTask.agentHint': 'Flèches pour changer d\'agent',
       'newTask.errorTitleRequired': 'Le titre est requis.',
       'newTask.errorAgentRequired': 'Choisissez un agent.',
       'newTask.errorCreateFailed': 'Erreur lors de la création.',
@@ -502,7 +526,6 @@
       'shortcuts.searchNav': 'Parcourir les résultats',
       'shortcuts.searchOpen': 'Ouvrir le résultat',
       'shortcuts.sendMessage': 'Envoyer le message',
-      'shortcuts.expandPanel': 'Agrandir ou réduire le panneau',
       'shortcuts.diffNav': 'Fichier suivant / précédent du diff',
       'newProject.title': 'Nouveau projet',
       'newProject.pathLabel': 'Chemin d\'un dépôt git',
@@ -525,7 +548,6 @@
       'plan.extraPlaceholder': 'Par où commencer, ce que le découpage doit respecter, ce qu\'il ne doit pas toucher…',
       'plan.repoLabel': 'Dépôt à lire',
       'plan.agentLabel': 'Agent',
-      'plan.agentHint': 'Il planifiera, puis fera le travail',
       'plan.propose': 'Proposer un plan',
       'plan.proposing': 'Lecture du dépôt…',
       'plan.waitNote': 'L\'agent lit le dépôt. Cela prend souvent une minute ou deux.',
@@ -567,7 +589,9 @@
       'vigie.noGithub': 'Aucun de vos projets n\'a de dépôt sur GitHub.',
       'vigie.emptyTitle': 'Rien à signaler',
       'vigie.emptySub': 'Les nouvelles PR et issues des projets surveillés arriveront ici, déjà relues.',
-      'vigie.watchedHeading': 'Projets sur GitHub',
+      'vigie.tabSuggestions': 'Suggestions',
+      'vigie.tabProjects': 'Configurer les projets à surveiller',
+      'vigie.tabProjectsError': 'La lecture d\'un projet a échoué',
       'vigie.watch': 'Surveiller',
       'vigie.unwatch': 'Ne plus surveiller',
       'vigie.analyst': 'Relu par',
@@ -658,7 +682,6 @@
       'vigie.error': 'Analyse impossible : {error}',
       'vigie.copyReview': 'Copier les commentaires',
       'vigie.copied': 'Copiés, à coller sur GitHub',
-      'inbox.signals.title': 'Sur GitHub',
       'sidebar.agentsToSetup.one': '1 agent à installer',
       'sidebar.agentsToSetup.other': '{n} agents à installer',
       'vigie.githubAction.merge': 'Merger sur GitHub',
@@ -686,18 +709,30 @@
       'hello.nothing': 'Rien ne vous attend.',
       'hello.review.one': '{n} tâche à relire',
       'hello.review.other': '{n} tâches à relire',
-      'hello.signals.one': '{n} sujet GitHub à trancher',
-      'hello.signals.other': '{n} sujets GitHub à trancher',
       'hello.ship.one': '{n} chantier à livrer',
       'hello.ship.other': '{n} chantiers à livrer',
+      'hello.ideas.one': 'Une suggestion, si vous avez le temps.',
+      'hello.ideas.other': '{n} suggestions, si vous avez le temps.',
+      'crumb.card': 'Chantier',
+      'crumb.openCard': 'Voir le chantier',
+      'crumb.tasks.one': '{n} tâche',
+      'crumb.tasks.other': '{n} tâches',
+      'inbox.start': 'Commencer',
+      'inbox.ship': 'À livrer',
+      'inbox.shipSub': 'Tout est accepté, il ne reste qu\'à livrer',
+      'inbox.ideas.one': '1 suggestion',
+      'inbox.ideas.other': '{n} suggestions',
+      'inbox.asleep.one': '1 tâche sans nouvelles depuis plus d\'un mois',
+      'inbox.asleep.other': '{n} tâches sans nouvelles depuis plus d\'un mois',
+      'inbox.next.one': 'Relire la dernière',
+      'inbox.next.other': 'Relire la suivante ({n})',
+      'shortcuts.inboxNav': 'Élément suivant / précédent de la boîte de réception',
       'hello.running.one': 'Un agent travaille pour vous.',
       'hello.running.other': '{n} agents travaillent pour vous.',
       'pulse.you.one': '{n} pour vous',
       'pulse.you.other': '{n} pour vous',
       'pulse.agents.one': '{n} agent au travail',
       'pulse.agents.other': '{n} agents au travail',
-      'pulse.calm': 'Tout est calme',
-      'pulse.empty': 'Rien pour l’instant',
       'vigie.detail.kindPr': 'Pull request',
       'vigie.detail.kindIssue': 'Issue',
       'vigie.detail.opened': 'ouverte {when}',
@@ -917,8 +952,6 @@
       'common.workstreamsWord': 'Workstreams',
       'common.close': 'Close',
       'common.cancel': 'Cancel',
-      'panel.expand': 'Expand panel',
-      'panel.collapse': 'Collapse panel',
       'common.save': 'Save',
       'common.create': 'Create',
       'common.loading': 'Loading…',
@@ -950,11 +983,8 @@
       'allProjects.emptySub': 'Create your first project to get started.',
       'allProjects.cardCount.one': '{n} workstream',
       'allProjects.cardCount.other': '{n} workstreams',
-      'allProjects.hiddenBadge': 'Hidden from sidebar',
-      'inbox.empty': 'Inbox is empty. All caught up!',
       'kanban.addCard': '+ Add',
       'kanban.empty': 'Nothing in progress yet.',
-      'kanban.emptyAction': 'Hand a first task to an agent',
       'kanban.newWorkstream': 'New workstream',
       'kanban.newTaskTooltip': 'Hand a task to an agent (N). Its workstream is created for you.',
       'kanban.card.tasksLabel': 'tasks',
@@ -979,7 +1009,6 @@
       'kanban.stage.toCheck.other': '{n} to check',
       'kanban.stage.checking.one': 'Checking…',
       'kanban.stage.checking.other': '{n} checking',
-      'inbox.awaitingShip.title': 'Workstreams ready to ship',
       'cardMenu.moveTo': 'Move to {column}',
       'cardMenu.archive': 'Archive',
       'cardMenu.unarchive': 'Unarchive',
@@ -1158,7 +1187,6 @@
       'review.check.timeout': 'timed out',
       'review.check.exit': 'exit code {code}',
       'review.check.noOutput': 'No output kept for this check. Run it again to see its log.',
-      'review.read.openDiff': 'Open the diff',
       'review.read.undo': 'Undo',
       'review.action.approve': 'Reviewed, looks good',
       'review.action.requestChanges': 'Request changes',
@@ -1345,6 +1373,7 @@
       'chat.toolDenied': 'Tool denied to the agent: {tool}. To allow it, add it to the allowed tools in the project settings.',
       'chat.interrupted': 'Agent interrupted by a Sillage shutdown: the task went back to review. What it had committed is there; send it a message to pick the work back up.',
       'conversation.empty': 'No messages yet.',
+      'diff.error': 'The diff could not be read.',
       'diff.empty': 'No changes.',
       'diff.openDifftool': 'Open in diff tool',
       'diff.openIn': 'Open in {tool}',
@@ -1367,20 +1396,50 @@
       'deliverables.images': 'Screenshots',
       'deliverables.empty': 'No items.',
       'history.empty': 'No commands yet.',
+      'newTask.who': 'Who takes it?',
+      'newTask.reviewer': 'Who reviews?',
+      'newTask.reviewerNone': 'You',
+      'newTask.reviewerHint': '{name} reviews the work and gives feedback, up to three times. You keep the last word.',
+      'newTask.addPrompt': 'Description',
+      'newTask.addOptions': 'Options',
+      'newTask.image': 'Image',
+      'newTask.imageHint': 'Attach an image, or paste one (Ctrl+V)',
+      'newTask.fromIssue': 'From an issue',
+      'newCard.addContext': 'Context for agents',
+      'agent.addContext': 'Standing instructions',
+      'chat.dictate': 'Dictate',
+      'peer.reviewing': 'Reviewing the work…',
+      'peer.answering': 'Answering…',
+      'peer.waitingCheck': 'Waiting for the check to review…',
+      'peer.verdict.approve': 'Approved',
+      'peer.verdict.changes': 'Asks for changes',
+      'peer.to': 'to {name}',
+      'peer.limit': 'Three reviews and still no agreement: your call.',
+      'peer.stop': 'Stop',
+      'peer.noImage': 'Images go to the coding agent: the reviewer only reads text.',
+      'peer.add': 'Add a reviewer',
+      'peer.remove': 'Remove the reviewer',
+      'peer.change': 'Reviewer: {name}',
+      'peer.placeholder': 'Ask {name}…',
+      'peer.talkTo': 'Talk to {name}',
+      'peer.status': '{name} is reviewing',
+      'projects.title': 'Projects',
+      'projects.hidden.one': '{n} hidden project',
+      'projects.hidden.other': '{n} hidden projects',
+      'vigie.switch': 'Watch {name}',
+      'vigie.checkTip': 'Check now ({when})',
+      'list.tasks': '{done} of {total}',
+      'list.noTask': 'No task yet',
+      'vigie.upkeep.checkTip': 'Look for updates',
       'newTask.title': 'New task',
-      'newTask.titlePlaceholder': 'What should the agent do?',
-      'newTask.promptPlaceholder': 'Description or detailed instructions (optional)',
-      'newTask.attachHint': 'Attach an image, or paste one (Ctrl+V)',
-      'newTask.agentLabel': 'Agent',
+      'newTask.titlePlaceholder': 'What needs doing?',
+      'newTask.promptPlaceholder': 'What the agent should know',
       'newTask.repoLabel': 'Repository',
-      'newTask.projectContextNote': '+ project context',
-      'newTask.workstreamContextNote': '+ workstream context',
-      'newTask.submit': 'Create and chat',
-      'newTask.submitAnother': 'Create and add another',
+      'newTask.submit': 'Start',
+      'newTask.submitAnother': 'Start and add another',
       'newTask.submitTooltip': 'Create and open the conversation ({mod}+Enter)',
       'newTask.submitAnotherTooltip': 'Create and keep the form open ({mod}+Shift+Enter)',
       'newTask.created': 'Task #{ref} created: {title}',
-      'newTask.agentHint': 'Arrow keys to switch agent',
       'newTask.errorTitleRequired': 'A title is required.',
       'newTask.errorAgentRequired': 'Choose an agent.',
       'newTask.errorCreateFailed': 'Failed to create.',
@@ -1401,7 +1460,6 @@
       'shortcuts.searchNav': 'Move through results',
       'shortcuts.searchOpen': 'Open the result',
       'shortcuts.sendMessage': 'Send the message',
-      'shortcuts.expandPanel': 'Expand or collapse the panel',
       'shortcuts.diffNav': 'Next / previous file in the diff',
       'newProject.title': 'New project',
       'newProject.pathLabel': 'Path to a git repository',
@@ -1424,7 +1482,6 @@
       'plan.extraPlaceholder': 'Where to start, what the split must respect, what it must not touch…',
       'plan.repoLabel': 'Repository to read',
       'plan.agentLabel': 'Agent',
-      'plan.agentHint': 'It will plan, then do the work',
       'plan.propose': 'Propose a plan',
       'plan.proposing': 'Reading the repository…',
       'plan.waitNote': 'The agent is reading the repository. This often takes a minute or two.',
@@ -1466,7 +1523,9 @@
       'vigie.noGithub': 'None of your projects has a repository on GitHub.',
       'vigie.emptyTitle': 'All quiet',
       'vigie.emptySub': 'New pull requests and issues from watched projects will land here, already read.',
-      'vigie.watchedHeading': 'Projects on GitHub',
+      'vigie.tabSuggestions': 'Suggestions',
+      'vigie.tabProjects': 'Configure watched projects',
+      'vigie.tabProjectsError': 'A project could not be read',
       'vigie.watch': 'Watch',
       'vigie.unwatch': 'Stop watching',
       'vigie.analyst': 'Read by',
@@ -1557,7 +1616,6 @@
       'vigie.error': 'Analysis failed: {error}',
       'vigie.copyReview': 'Copy comments',
       'vigie.copied': 'Copied, paste them on GitHub',
-      'inbox.signals.title': 'On GitHub',
       'sidebar.agentsToSetup.one': '1 agent to install',
       'sidebar.agentsToSetup.other': '{n} agents to install',
       'vigie.githubAction.merge': 'Merge on GitHub',
@@ -1585,18 +1643,30 @@
       'hello.nothing': 'Nothing is waiting for you.',
       'hello.review.one': '{n} task to review',
       'hello.review.other': '{n} tasks to review',
-      'hello.signals.one': '{n} GitHub item to decide on',
-      'hello.signals.other': '{n} GitHub items to decide on',
       'hello.ship.one': '{n} workstream to ship',
       'hello.ship.other': '{n} workstreams to ship',
+      'hello.ideas.one': 'One suggestion, if you have time.',
+      'hello.ideas.other': '{n} suggestions, if you have time.',
+      'crumb.card': 'Workstream',
+      'crumb.openCard': 'Open the workstream',
+      'crumb.tasks.one': '{n} task',
+      'crumb.tasks.other': '{n} tasks',
+      'inbox.start': 'Start',
+      'inbox.ship': 'To ship',
+      'inbox.shipSub': 'Everything is accepted, it only needs shipping',
+      'inbox.ideas.one': '1 suggestion',
+      'inbox.ideas.other': '{n} suggestions',
+      'inbox.asleep.one': '1 task untouched for over a month',
+      'inbox.asleep.other': '{n} tasks untouched for over a month',
+      'inbox.next.one': 'Review the last one',
+      'inbox.next.other': 'Review the next one ({n})',
+      'shortcuts.inboxNav': 'Next / previous item in the inbox',
       'hello.running.one': 'One agent is working for you.',
       'hello.running.other': '{n} agents are working for you.',
       'pulse.you.one': '{n} for you',
       'pulse.you.other': '{n} for you',
       'pulse.agents.one': '{n} agent at work',
       'pulse.agents.other': '{n} agents at work',
-      'pulse.calm': 'All quiet',
-      'pulse.empty': 'Nothing yet',
       'vigie.detail.kindPr': 'Pull request',
       'vigie.detail.kindIssue': 'Issue',
       'vigie.detail.opened': 'opened {when}',
@@ -1856,7 +1926,6 @@
   var state = {
     lang: detectInitialLang(),
     dictation: null, // dictée en cours : { target, taskId, rec }
-    showArchived: {}, // projectId -> archives dépliées sous « Livré »
     workspace: null,
     settings: { displayName: '', lang: '' },
     projects: [], cards: [], tasks: [], agents: [],
@@ -1865,6 +1934,8 @@
     claudeSessions: {}, // sessions Claude Code hors Sillage, par projet : {at, list}
     targetStatus: {},   // retard de la branche de destination, par projet : {at, repos, updating, error}
     vigieError: '',
+    inboxOpen: {}, // lignes dépliées de la boîte de réception, par clé
+    vigieTab: 'suggestions', // onglet de la Vigie : suggestions | projects
     vigieLogOpen: false, // journal de la Vigie déplié
     projectsById: {}, cardsById: {}, tasksById: {}, agentsById: {},
     tokens: { global: { input: 0, output: 0, costUsd: 0 } },
@@ -1881,6 +1952,7 @@
     catchingUpByCard: {}, // rattrapage en vol : le bouton attend, sans deuxième clic possible
     catchUpDoneByCard: {}, // issue d'un rattrapage réussi, affichée quelques secondes dans la barre
     checkLogOpen: {}, // journal de vérification déplié ou replié par tâche (défaut : déplié sur un échec)
+    composerTo: {}, // taskId -> relecteur à qui l'on parle (vide : l'agent qui code)
     changesModeTask: null,
     changesModeStep: 'read', // étape d'où vient la demande de changements : read|test
     reviewStepSel: {}, // étape de revue affichée par tâche (défaut : celle qui attend) // tâche dont le composeur porte une demande de changements
@@ -1889,7 +1961,7 @@
     loading: {},
     screen: 'inbox', // 'inbox' | 'vigie' | 'projects' | 'kanban' | 'work'
     projectId: null, cardId: null, taskId: null,
-    panelTab: 'chat', panelExpanded: false, taskFilter: 'all',
+    panelTab: 'chat', taskFilter: 'all',
     pendingConversationScroll: false, // défiler vers le bas au prochain rendu (ouverture d'une conversation)
     convUnseen: false, // un message est arrivé alors qu'on lisait plus haut dans le fil
     convJumpState: null, // dernier état peint de la pastille de retour en bas ('off' | 'jump' | 'new')
@@ -1899,6 +1971,7 @@
   };
 
   var modalAgentId = null;
+  var modalReviewerId = ''; // second agent qui relit, vide sans binôme
   var modalAttachments = []; // images jointes en attente, modale de création de tâche
   var modalRepos = []; // [{name, path}] pour les onglets de la modale de projet
   var modalLinks = []; // [{url, title}] liens épinglés, modale de projet
@@ -2016,6 +2089,7 @@
 
   function formatTokens(n) {
     n = n || 0;
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', localeDecimalSep()) + ' M';
     if (n >= 1000) return (n / 1000).toFixed(1).replace('.', localeDecimalSep()) + 'k';
     return String(n);
   }
@@ -2231,7 +2305,11 @@
 
   function activeAgentsForCard(cardId) {
     var ids = {};
-    state.tasks.forEach(function (t) { if (t.cardId === cardId && t.status === 'running') ids[t.agentId] = true; });
+    state.tasks.forEach(function (t) {
+      if (t.cardId !== cardId) return;
+      if (t.status === 'running') ids[t.agentId] = true;
+      else if (inPeerReview(t)) ids[t.reviewerId] = true;
+    });
     return Object.keys(ids).map(function (id) { return state.agentsById[id]; }).filter(Boolean);
   }
 
@@ -2321,7 +2399,7 @@
     }
     var parts = hash.split('/').filter(function (p) { return p.length > 0; }).map(decodeURIComponent);
     if (parts[0] === 'inbox') return { screen: 'inbox' };
-    if (parts[0] === 'vigie') return { screen: 'vigie' };
+    if (parts[0] === 'vigie') return { screen: 'vigie', tab: tab };
     if (parts[0] === 'projects') return { screen: 'projects' };
     if (parts[0] === 'p' && parts[1]) {
       var projectId = parts[1];
@@ -2364,6 +2442,7 @@
     var prevTaskId = state.taskId;
     var prevPanelTab = state.panelTab;
     state.screen = route.screen;
+    if (route.screen === 'vigie') state.vigieTab = route.tab === 'projects' ? 'projects' : 'suggestions';
     state.projectId = route.projectId || null;
     state.cardId = route.cardId || null;
     state.taskId = route.taskId || null;
@@ -2376,7 +2455,6 @@
       // en ajouter depuis, et la liste est courte à recharger.
       if (state.panelTab === 'commits') delete state.commitsByTask[state.taskId];
       if (state.taskId !== prevTaskId) {
-        state.panelExpanded = false;
         var t = state.tasksById[state.taskId];
         if (t) t.unread = false;
         api('/api/tasks/' + state.taskId + '/read', { method: 'POST' }).catch(function () {});
@@ -2393,6 +2471,22 @@
     closeSidebarDrawer();
     syncDeliveryPolling();
     render();
+    playViewEnter();
+  }
+
+  // L'arrivée d'un écran, une seule fois par changement : passer d'une tâche à
+  // l'autre dans un chantier n'en est pas un, la liste n'a pas bougé. La classe
+  // tient le temps de l'animation, puis les rendus suivants n'animent rien.
+  var lastViewKey = '';
+  var viewEnterTimer = 0;
+  function playViewEnter() {
+    var key = [state.screen, state.projectId, state.cardId, state.signalId, state.screen === 'vigie' ? state.vigieTab : ''].join('/');
+    var mainEl = document.getElementById('main');
+    if (key === lastViewKey || !mainEl) return;
+    lastViewKey = key;
+    mainEl.classList.add('view-enter');
+    clearTimeout(viewEnterTimer);
+    viewEnterTimer = setTimeout(function () { mainEl.classList.remove('view-enter'); }, 520);
   }
 
   // ---------------------------------------------------------------------
@@ -2424,17 +2518,6 @@
   function closePanel() {
     if (state.cardId) navigateTo('#/p/' + encodeURIComponent(state.projectId) + '/c/' + encodeURIComponent(state.cardId));
     else goInbox();
-  }
-  // En place, sans rendu : c'est la classe posée sur le même élément qui laisse
-  // la largeur du panneau s'animer. Le contenu s'adapte seul (requêtes de
-  // conteneur), seule la poignée change de libellé.
-  function togglePanelExpand() {
-    state.panelExpanded = !state.panelExpanded;
-    var body = document.querySelector('.work-body.has-panel');
-    if (!body) { renderMain(); return; }
-    body.classList.toggle('panel-expanded', state.panelExpanded);
-    var h = body.querySelector('.panel-handle');
-    if (h) { h.title = panelHandleLabel(); h.setAttribute('aria-label', panelHandleLabel()); }
   }
   function setFilter(f) { state.taskFilter = f; renderMain(); }
   function setTab(tabKey) {
@@ -2478,9 +2561,8 @@
 
   function buildLangSwitchHTML() {
     return '<div class="lang-switch">' +
-      '<button class="lang-btn ' + (state.lang === 'fr' ? 'active' : '') + '" data-action="set-lang" data-lang="fr">FR</button>' +
-      '<span class="lang-sep">·</span>' +
-      '<button class="lang-btn ' + (state.lang === 'en' ? 'active' : '') + '" data-action="set-lang" data-lang="en">EN</button>' +
+      '<button class="lang-btn ' + (state.lang === 'fr' ? 'active' : '') + '" data-action="set-lang" data-lang="fr">Français</button>' +
+      '<button class="lang-btn ' + (state.lang === 'en' ? 'active' : '') + '" data-action="set-lang" data-lang="en">English</button>' +
       '</div>';
   }
 
@@ -2531,12 +2613,10 @@
     // ne peut pas se permettre de cacher). Le reste de la liste vit dans les
     // réglages, onglet Agents. Sept lignes d'agents au repos, c'était la moitié
     // de la barre pour une information qu'on ne relit jamais.
-    // Un avertissement ne mérite sa ligne que pour un agent qu'on emploie : les
-    // CLI jamais installés se regroupent en une seule ligne vers les réglages.
-    var usedAgents = {};
-    state.tasks.forEach(function (tk) { usedAgents[tk.agentId] = true; });
-    var shownAgents = state.agents.filter(function (a) { return a.active || (a.warning && usedAgents[a.id]); });
-    var idleBroken = state.agents.filter(function (a) { return !a.active && a.warning && !usedAgents[a.id]; }).length;
+    // Les CLI mal installés se regroupent en une seule ligne vers les réglages :
+    // « Au travail » ne montre que qui travaille.
+    var shownAgents = state.agents.filter(function (a) { return a.active; });
+    var idleBroken = state.agents.filter(function (a) { return !a.active && a.warning; }).length;
     var agentsHTML = shownAgents.map(function (a) {
       var warn = a.warning ? '<span class="agent-warning-sm" title="' + escapeHtml(agentWarningText(a.warning)) + '">⚠</span>' : '';
       return '<div class="agent-item" data-action="edit-agent" data-agent-id="' + a.id + '">' +
@@ -2718,13 +2798,9 @@
   function buildHeaderHTML() {
     var back = '', title = '', branchHTML = '', actions = '', editBtn = '';
     if (state.screen === 'inbox') {
-      title = t('nav.inbox');
+      // L'accueil salue, les listes ont leur titre dans leur colonne.
     } else if (state.screen === 'vigie') {
-      title = t('nav.vigie');
-      actions = buildVigieHeaderActionsHTML();
     } else if (state.screen === 'projects') {
-      title = t('nav.allProjects');
-      actions = buildCreateButtonHTML('open-new-project', t('header.newProject'), t('header.newProjectTooltip'), 'btn-outline');
     } else if (state.screen === 'kanban') {
       // Le nom du projet est déjà affiché en grand titre (avec bouton edit)
       // dans buildKanbanHTML : pas besoin de le répéter dans la barre du haut.
@@ -2757,17 +2833,56 @@
         // Recette avant Livrer : on éprouve, puis on livre. Le bouton est
         // toujours là, même sans commande configurée (le panneau propose alors
         // le chemin du worktree).
-        actions = buildPreviewButtonHTML(c) + buildShipButtonHTML(c);
+        // Sur une tâche, la décision est celle de la tâche : le chantier ne
+        // montre ses boutons que quand il a quelque chose à livrer.
+        actions = (state.taskId && !c.shipReady ? '' : buildPreviewButtonHTML(c)) + buildShipButtonHTML(c);
       }
     }
     var hamburger = '<button class="icon-btn hamburger-btn" data-action="toggle-sidebar" aria-label="' + escapeHtml(t('aria.menu')) + '">' + uiIconHTML('menu', 17) + '</button>';
     // Sur le kanban, la barre du haut n'a plus rien à montrer (le titre du
     // projet est déjà le gros titre de buildKanbanHTML) : elle ne reste
     // visible que sur mobile, pour le hamburger d'ouverture de la sidebar.
-    var topbarClass = state.screen === 'kanban' ? 'topbar topbar-empty-desktop' : 'topbar';
+    var topbarClass = ['kanban', 'inbox', 'vigie', 'projects'].indexOf(state.screen) >= 0 ? 'topbar topbar-empty-desktop' : 'topbar';
     return '<header class="' + topbarClass + '">' + hamburger + back +
-      '<div class="crumb-title-wrap"><span class="crumb-title">' + escapeHtml(title) + '</span>' + branchHTML + '</div>' + editBtn +
+      (state.screen === 'work' && state.taskId
+        ? buildTaskCrumbHTML()
+        : '<div class="crumb-title-wrap"><span class="crumb-title">' + escapeHtml(title) + '</span>' + branchHTML + '</div>' + editBtn) +
       '<div class="topbar-actions">' + actions + '</div></header>';
+  }
+
+  // Le chantier d'une tâche ouverte : son nom dans le fil d'Ariane, ses tâches
+  // dans le menu. C'est tout ce que disait la liste qui occupait un tiers de
+  // l'écran. Un chantier homonyme de sa tâche ne répète pas le titre.
+  function buildTaskCrumbHTML() {
+    var card = state.cardsById[state.cardId];
+    var task = state.tasksById[state.taskId];
+    if (!card || !task) return '';
+    var siblings = state.tasks.filter(function (tk) { return tk.cardId === card.id; }).sort(compareTasksForList);
+    var label = card.title === task.title ? t('crumb.card') : card.title;
+    var rows = siblings.map(function (tk) {
+      var stage = tk.status === 'review' && !tk.rebasing ? t('review.stage.' + reviewStageKey(reviewInfo(tk))) : t('status.' + tk.status);
+      return '<button class="card-menu-item crumb-task' + (tk.id === task.id ? ' crumb-task-on' : '') + '" data-action="open-task" data-task-id="' + tk.id + '">' +
+        '<span class="crumb-task-title">' + escapeHtml(tk.title) + '</span><span class="crumb-task-state">' + escapeHtml(stage) + '</span></button>';
+    }).join('');
+    return '<div class="task-crumb detail-menu-wrap"><span class="crumb-sep" aria-hidden="true">/</span>' +
+      '<button class="crumb-switch" data-action="toggle-card-menu" data-card-id="crumb" aria-haspopup="true" title="' + escapeHtml(card.title) + '">' +
+        '<span class="crumb-switch-label">' + escapeHtml(label) + '</span>' +
+        (siblings.length > 1 ? '<span class="crumb-count">' + escapeHtml(tCount('crumb.tasks', siblings.length)) + '</span>' : '') +
+        uiIconHTML('updown', 14) + '</button>' +
+      '<div class="card-menu detail-menu crumb-menu hidden" data-card-menu="crumb">' + rows +
+        '<div class="crumb-menu-sep"></div>' +
+        '<button class="card-menu-item" data-action="open-new-task">' + escapeHtml(t('header.newTask')) + '</button>' +
+        '<button class="card-menu-item" data-action="close-panel">' + escapeHtml(t('crumb.openCard')) + '</button>' +
+      '</div></div>';
+  }
+
+  function patchTaskCrumb() {
+    var el = document.querySelector('.task-crumb');
+    // Un menu ouvert ne se referme pas sous le curseur.
+    if (!el || !el.querySelector('.crumb-menu.hidden')) return;
+    var w = document.createElement('div');
+    w.innerHTML = buildTaskCrumbHTML();
+    if (w.firstElementChild) el.replaceWith(w.firstElementChild);
   }
 
   // ---------------------------------------------------------------------
@@ -2776,7 +2891,7 @@
 
   // Une tuile de projet dit où il en est, dans le vocabulaire du flux : ce qui
   // vous attend d'abord, ce que font les agents ensuite.
-  function projectPulseText(p, cardCount) {
+  function projectPulse(p) {
     var you = 0, agents = 0;
     state.cards.forEach(function (c) {
       if (c.projectId !== p.id) return;
@@ -2789,11 +2904,7 @@
         if (signalLane(sg) === 'you') you++; else agents++;
       });
     }
-    var parts = [];
-    if (you) parts.push(tCount('pulse.you', you));
-    if (agents) parts.push(tCount('pulse.agents', agents));
-    if (!parts.length) parts.push(cardCount ? t('pulse.calm') : t('pulse.empty'));
-    return { text: parts.join(' · '), you: you > 0 };
+    return { you: you, agents: agents };
   }
 
   function buildAllProjectsHTML() {
@@ -2804,23 +2915,27 @@
         buildCreateButtonHTML('open-new-project', t('header.newProject'), t('header.newProjectTooltip'), 'btn-primary') +
         '</div></div>';
     }
-    var tiles = state.projects.map(function (p) {
-      var cardCount = state.cards.filter(function (c) { return c.projectId === p.id; }).length;
-      var unread = projectUnread(p.id);
-      var pulse = projectPulseText(p, cardCount);
-      return '<div class="project-tile-wrap">' +
-        '<article class="project-tile" data-action="nav-project" data-project-id="' + p.id + '">' +
-          '<div class="project-tile-top">' + projectDotHTML(p.id) + '<h3>' + escapeHtml(p.name) + '</h3>' +
-          (unread ? '<span class="badge-unread">' + unread + '</span>' : '') + '</div>' +
-          '<div class="project-tile-meta"><span class="' + (pulse.you ? 'project-pulse-you' : '') + '">' + escapeHtml(pulse.text) + '</span>' +
-          (p.hiddenFromSidebar ? '<span class="project-tile-hidden-note">' + escapeHtml(t('allProjects.hiddenBadge')) + '</span>' : '') +
-          '</div>' +
-        '</article>' +
-        '<button class="project-menu-btn project-tile-menu-btn" data-action="toggle-project-menu" data-project-id="' + p.id + '" data-menu-scope="tile" title="' + escapeHtml(t('sidebar.projectMenuTooltip')) + '" aria-label="' + escapeHtml(t('sidebar.projectMenuTooltip')) + '">⋯</button>' +
-      '</div>';
-    }).join('');
-    return buildHeaderHTML() + '<div class="view-body all-projects-body"><div class="page-col"><div class="project-grid">' + tiles +
-      '<button class="project-tile project-tile-add" data-action="open-new-project">' + escapeHtml(t('header.newProject')) + '</button>' +
+    // Ceux qui vous attendent d'abord, puis ceux où l'on travaille. Un projet
+    // calme n'a rien à dire : son nom suffit.
+    var list = state.projects.map(function (p) { return { p: p, pulse: projectPulse(p) }; });
+    list.sort(function (a, b) { return b.pulse.you - a.pulse.you || b.pulse.agents - a.pulse.agents || a.p.name.localeCompare(b.p.name); });
+    function row(x) {
+      var tip = escapeHtml(t('sidebar.projectMenuTooltip'));
+      return queueRowHTML({
+        key: 'project:' + x.p.id, attrs: 'data-action="nav-project" data-project-id="' + x.p.id + '"', cls: projectUnread(x.p.id) ? 'queue-new' : '',
+        icon: projectFaceHTML(x.p), title: x.p.name, sub: escapeHtml(x.p.description || ''),
+        state: (x.pulse.agents ? '<span class="queue-state shimmer">' + escapeHtml(tCount('pulse.agents', x.pulse.agents)) + '</span>' : '') +
+          (x.pulse.you ? '<span class="queue-state row-you">' + escapeHtml(tCount('pulse.you', x.pulse.you)) + '</span>' : ''),
+        menu: '<button class="project-menu-btn row-menu" data-action="toggle-project-menu" data-project-id="' + x.p.id + '" data-menu-scope="tile" title="' + tip + '" aria-label="' + tip + '">⋯</button>'
+      });
+    }
+    var shown = list.filter(function (x) { return !x.p.hiddenFromSidebar; });
+    var hidden = list.filter(function (x) { return x.p.hiddenFromSidebar; });
+    return buildHeaderHTML() + '<div class="view-body"><div class="page-col">' +
+      pageHeadHTML(t('projects.title'), buildCreateButtonHTML('open-new-project', t('header.newProject'), t('header.newProjectTooltip'), 'btn-outline')) +
+      '<div class="rows">' + shown.map(row).join('') +
+      (hidden.length ? queueFoldHTML('hidden-projects', tCount('projects.hidden', hidden.length),
+        hidden.map(function (x) { return x.p.name; }).join(', '), hidden.map(row).join('')) : '') +
       '</div></div></div>';
   }
 
@@ -2866,18 +2981,72 @@
 
   function buildVigieHeaderActionsHTML() {
     var html = '';
-    if (canNotify() && Notification.permission === 'default' && state.projects.some(projectWatched)) {
-      html += '<button class="btn-outline" data-action="vigie-notify">' + escapeHtml(t('vigie.notify')) + '</button>';
+    if (!state.projects.some(projectWatched)) return html;
+    function icon(action, name, label, busy) {
+      return '<button class="icon-btn icon-btn-lg' + (busy ? ' is-spinning' : '') + '" data-action="' + action + '"' + (busy ? ' disabled' : '') + ' title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' + uiIconHTML(name, 17) + '</button>';
     }
-    if (state.projects.some(projectWatched)) {
-      var checking = state.watch && state.watch.checking;
-      var when = state.watch && state.watch.checkedAt;
-      html += '<span class="vigie-checked" title="' + escapeHtml(when ? new Date(when).toLocaleString() : '') + '">' +
-        escapeHtml(checking ? '' : (when ? t('vigie.checkedAgo', { when: timeAgo(when) }) : t('vigie.neverChecked'))) + '</span>';
-      html += '<button class="btn-outline" data-action="vigie-check"' + (checking ? ' disabled' : '') + '>' +
-        escapeHtml(t(checking ? 'vigie.checking' : 'vigie.check')) + '</button>';
+    if (canNotify() && Notification.permission === 'default') html += icon('vigie-notify', 'bell', t('vigie.notify'));
+    var checking = state.watch && state.watch.checking;
+    var when = state.watch && state.watch.checkedAt;
+    return html + icon('vigie-check', 'refresh', checking ? t('vigie.checking')
+      : t('vigie.checkTip', { when: when ? t('vigie.checkedAgo', { when: timeAgo(when) }) : t('vigie.neverChecked') }), checking);
+  }
+
+  // Ce qui attend une décision, puis le réglage : on ne les lit pas au même
+  // moment. Un projet dont la relève échoue se signale sur son onglet, sinon
+  // l'erreur passerait inaperçue derrière les suggestions.
+  function buildVigieTabsHTML(onProjects, signalCount, projects) {
+    var errors = (state.watch && state.watch.errors) || {};
+    var failing = projects.some(function (p) { return projectWatched(p) && errors[p.id]; });
+    function tab(active, id, label, extra) {
+      return '<button class="tab ' + (active ? 'tab-active' : '') + '" role="tab" aria-selected="' + (active ? 'true' : 'false') +
+        '" data-action="vigie-tab" data-tab="' + id + '">' + escapeHtml(label) + extra + '</button>';
     }
-    return html;
+    return '<div class="tabs vigie-tabs" role="tablist">' +
+      tab(!onProjects, 'suggestions', t('vigie.tabSuggestions'), signalCount ? '<span class="tab-count">' + signalCount + '</span>' : '') +
+      tab(onProjects, 'projects', t('vigie.tabProjects'), failing
+        ? '<span class="vigie-tab-error" title="' + escapeHtml(t('vigie.tabProjectsError')) + '">' + uiIconHTML('alert', 12) + '</span>' : '') +
+    '</div>';
+  }
+
+  // Les suggestions se rangent par projet, sous sa pastille : on décide projet
+  // par projet, et sa couleur se voit avant son nom. L'ordre des groupes est
+  // celui de leur signal le plus pressant.
+  function buildSignalGroupsHTML(signals) {
+    var order = [], byProject = {};
+    signals.forEach(function (s) {
+      if (!byProject[s.projectId]) { byProject[s.projectId] = []; order.push(s.projectId); }
+      byProject[s.projectId].push(s);
+    });
+    return order.map(function (id) {
+      var project = state.projectsById[id];
+      return '<section class="signal-group" data-tint="' + projectTint(id) + '">' +
+        '<h2 class="signal-group-head">' + projectDotHTML(id) + '<span>' + escapeHtml(project ? project.name : '') + '</span>' +
+        '<span class="signal-group-count">' + byProject[id].length + '</span></h2>' +
+        '<div class="rows">' + byProject[id].map(function (s) { return buildSignalRowHTML(s, project); }).join('') + '</div></section>';
+    }).join('');
+  }
+
+  // Une ligne : le titre et le verdict à gauche, d'où ça vient à droite. Un
+  // constat d'entretien ne répète pas le dépôt quand le projet n'en a qu'un.
+  function buildSignalRowHTML(s, project) {
+    var ref = s.kind === 'upkeep' && project && project.repos.length < 2 ? '' : signalRefLinkHTML(s);
+    return '<article class="row signal-row' + (s.status === 'ready' && s.priority === 'low' ? ' signal-row-low' : '') + '" data-action="open-signal" data-signal-id="' + s.id + '">' +
+      '<span class="signal-row-icon face face-kind" title="' + escapeHtml(t('vigie.kind.' + s.kind)) + '">' + signalKindIconHTML(s.kind) + '</span>' +
+      '<div class="signal-row-text"><h3>' + escapeHtml(s.title) +
+        (s.status === 'ready' && s.priority === 'high' ? '<span class="signal-high">' + escapeHtml(t('vigie.high')) + '</span>' : '') +
+        (s.newComments ? '<span class="signal-comments">' + escapeHtml(tCount('vigie.newComments', s.newComments)) + '</span>' : '') + '</h3>' +
+        (s.status === 'ready'
+          ? signalDecisionHTML(s) + '<span class="signal-peek">' + inlineCodeHTML(s.verdict) + '</span>'
+          : signalStateHTML(s, 'signal-card-verdict')) + '</div>' +
+      '<div class="signal-row-meta">' + ref + '<span>' + escapeHtml(s.createdAt ? timeAgo(s.createdAt) : '') + '</span></div>' +
+    '</article>';
+  }
+
+  // Les noms de code d'un verdict (`go.mod`) en chasse fixe. Rien d'autre du
+  // Markdown : un verdict tient en une phrase.
+  function inlineCodeHTML(text) {
+    return escapeHtml(text || '').replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
   }
 
   function buildVigieHTML() {
@@ -2892,20 +3061,20 @@
         buildVigieProjectsHTML(projects) + '</div>';
     } else {
       var signals = vigieSignals();
-      var listHTML = signals.length
-        ? '<div class="signal-grid">' + signals.map(function (sg) { return buildSignalCardHTML(sg, { showProject: true }); }).join('') + '</div>'
-        : '<div class="empty-state big"><div class="empty-title">' + escapeHtml(t('vigie.emptyTitle')) + '</div>' +
-          '<div class="empty-sub">' + escapeHtml(t('vigie.emptySub')) + '</div></div>';
+      var onProjects = state.vigieTab === 'projects';
       body = (state.vigieError ? '<div class="modal-error">' + escapeHtml(state.vigieError) + '</div>' : '') +
-        listHTML +
-        '<div class="vigie-foot">' +
-          '<div class="vigie-foot-head"><span>' + escapeHtml(t('vigie.watchedHeading')) + '</span></div>' +
-          buildVigieProjectsHTML(projects) +
-          '<div class="modal-note">' + escapeHtml(t('vigie.localOnly')) + '</div>' +
-          buildVigieLogHTML(null) +
+        buildVigieTabsHTML(onProjects, signals.length, projects) +
+        '<div role="tabpanel">' + (onProjects
+          ? buildVigieProjectsHTML(projects) +
+            '<div class="modal-note">' + escapeHtml(t('vigie.localOnly')) + '</div>' +
+            buildVigieLogHTML(null)
+          : (signals.length
+            ? buildSignalGroupsHTML(signals)
+            : '<div class="empty-state big"><div class="empty-title">' + escapeHtml(t('vigie.emptyTitle')) + '</div>' +
+              '<div class="empty-sub">' + escapeHtml(t('vigie.emptySub')) + '</div></div>')) +
         '</div>';
     }
-    return buildHeaderHTML() + '<div class="view-body"><div class="page-col vigie-body">' + body + '</div></div>';
+    return buildHeaderHTML() + '<div class="view-body"><div class="page-col vigie-body">' + pageHeadHTML(t('nav.vigie'), buildVigieHeaderActionsHTML()) + body + '</div></div>';
   }
 
   // Les analystes possibles : ceux dont Sillage garantit la lecture seule
@@ -2928,29 +3097,31 @@
     }
     var last = p.watch && p.watch.upkeepAt;
     return (last ? '<span class="vigie-upkeep-last">' + escapeHtml(t('vigie.upkeep.last', { when: timeAgo(last) })) + '</span>' : '') +
-      '<button class="btn-quiet" data-action="vigie-upkeep" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.upkeep.check')) + '</button>';
+      '<button class="icon-btn icon-btn-sm" data-action="vigie-upkeep" data-project-id="' + p.id + '" title="' + escapeHtml(t('vigie.upkeep.checkTip')) + '" aria-label="' + escapeHtml(t('vigie.upkeep.checkTip')) + '">' + uiIconHTML('refresh', 13) + '</button>';
   }
 
   function buildVigieProjectsHTML(projects) {
     var errors = (state.watch && state.watch.errors) || {};
-    return '<div class="vigie-projects">' + projects.map(function (p) {
+    // Les projets surveillés d'abord : ce sont eux qu'on vient régler.
+    var sorted = projects.filter(projectWatched).concat(projects.filter(function (p) { return !projectWatched(p); }));
+    return '<div class="vigie-projects rows">' + sorted.map(function (p) {
       var on = projectWatched(p);
       var agentHTML = '';
       if (on) {
+        var cur = state.agentsById[p.watch.agentId] || { emoji: '', color: '#ccc' };
         var opts = analystAgents().map(function (a) {
-          return '<option value="' + escapeHtml(a.id) + '"' + (a.id === p.watch.agentId ? ' selected' : '') + '>' +
-            escapeHtml(a.emoji + ' ' + a.name) + '</option>';
+          return '<option value="' + escapeHtml(a.id) + '"' + (a.id === p.watch.agentId ? ' selected' : '') + '>' + escapeHtml(a.emoji + ' ' + a.name) + '</option>';
         }).join('');
-        agentHTML = '<label class="vigie-agent"><span>' + escapeHtml(t('vigie.analyst')) + '</span>' +
-          '<select class="modal-input vigie-agent-select" data-project-id="' + p.id + '">' + opts + '</select></label>';
+        agentHTML = '<label class="vigie-agent" title="' + escapeHtml(t('vigie.analyst') + ' ' + (cur.name || '')) + '">' + faceHTML(cur.emoji, 'face-sm', 'background:' + softColor(cur.color)) +
+          '<select class="vigie-agent-select" aria-label="' + escapeHtml(t('vigie.analyst')) + '" data-project-id="' + p.id + '">' + opts + '</select></label>';
       }
-      var err = errors[p.id] ? '<div class="vigie-project-error">' + escapeHtml(errors[p.id]) + '</div>' : '';
-      var upkeep = on ? '<div class="vigie-upkeep" data-upkeep-live="' + p.id + '">' + upkeepLiveInnerHTML(p) + '</div>' : '';
-      return '<div class="vigie-project">' +
-        '<div class="vigie-project-line"><span class="hash">#</span><span class="vigie-project-name">' + escapeHtml(p.name) + '</span>' +
+      var label = escapeHtml(t('vigie.switch', { name: p.name }));
+      return '<div class="row vigie-project' + (on ? ' is-on' : '') + '">' + projectFaceHTML(p) +
+        '<span class="queue-text"><span class="queue-title">' + escapeHtml(p.name) + '</span>' +
+          (errors[p.id] ? '<span class="queue-sub vigie-project-error" title="' + escapeHtml(errors[p.id]) + '">' + escapeHtml(errors[p.id]) + '</span>' : '') +
+          (on ? '<span class="queue-sub vigie-upkeep" data-upkeep-live="' + p.id + '">' + upkeepLiveInnerHTML(p) + '</span>' : '') + '</span>' +
         agentHTML +
-        '<button class="' + (on ? 'btn-quiet' : 'btn-primary') + ' vigie-toggle" data-action="vigie-watch" data-project-id="' + p.id + '" data-enabled="' + (on ? '0' : '1') + '">' +
-        escapeHtml(t(on ? 'vigie.unwatch' : 'vigie.watch')) + '</button></div>' + upkeep + err +
+        '<button class="switch" role="switch" aria-checked="' + on + '" aria-label="' + label + '" title="' + escapeHtml(t(on ? 'vigie.unwatch' : 'vigie.watch')) + '" data-action="vigie-watch" data-project-id="' + p.id + '" data-enabled="' + (on ? '0' : '1') + '"></button>' +
       '</div>';
     }).join('') + '</div>';
   }
@@ -2996,7 +3167,7 @@
         '<span>' + escapeHtml(t('vigie.closedShort.' + (s.closedAs === 'merged' ? 'merged' : 'closed'))) + '</span></div>';
     }
     if (s.status === 'ready') {
-      return '<div class="' + cls + '">' + signalDecisionHTML(s) + '<span>' + escapeHtml(s.verdict) + '</span></div>';
+      return '<div class="' + cls + '">' + signalDecisionHTML(s) + '<span>' + inlineCodeHTML(s.verdict) + '</span></div>';
     }
     if (s.status === 'error') {
       return '<div class="' + cls + ' signal-verdict-error">' + escapeHtml(signalErrorText(s)) + '</div>';
@@ -3172,29 +3343,7 @@
   }
 
   // Une PR ou une issue se présente comme un chantier : une carte qu'on ouvre
-  // pour relire. opts.showProject : le nom du projet (écran Vigie, qui mélange
-  // les projets) ; opts.actions : l'action principale sous le verdict.
-  function buildSignalCardHTML(s, opts) {
-    opts = opts || {};
-    var project = state.projectsById[s.projectId];
-    var meta = [];
-    if (opts.showProject && project) meta.push(project.name);
-    if (s.createdAt) meta.push(timeAgo(s.createdAt));
-    var cls = 'kanban-card signal-card';
-    if (s.status === 'ready' && s.priority === 'low') cls += ' signal-low';
-    return '<article class="' + cls + '" data-action="open-signal" data-signal-id="' + s.id + '">' +
-      '<div class="signal-card-head">' +
-        '<span class="signal-kind-chip">' + signalKindIconHTML(s.kind) + escapeHtml(t('vigie.kind.' + s.kind)) + '</span>' +
-        signalRefLinkHTML(s) +
-        (s.status === 'ready' && s.priority === 'high' ? '<span class="signal-high">' + escapeHtml(t('vigie.high')) + '</span>' : '') +
-        (s.newComments ? '<span class="signal-comments">' + escapeHtml(tCount('vigie.newComments', s.newComments)) + '</span>' : '') +
-        '<span class="signal-when">' + escapeHtml(meta.join(' · ')) + '</span>' +
-      '</div>' +
-      '<h3 class="card-title signal-card-title">' + escapeHtml(s.title) + '</h3>' +
-      signalStateHTML(s, 'signal-card-verdict') +
-      (opts.actions ? buildSignalActionsHTML(s, true) : '') +
-    '</article>';
-  }
+  // pour relire. opts.actions : l'action principale sous le verdict.
 
   // La fiche d'un signal. Deux colonnes, comme une page qu'on lit et une
   // décision qu'on prend : à gauche le texte (la revue proposée, puis celui de
@@ -3247,10 +3396,10 @@
     if (s.status === 'closed') {
       verdict = '<div class="sd-closed">' + uiIconHTML('check', 14) +
         '<span>' + escapeHtml(t('vigie.closed.' + (s.closedAs === 'merged' ? 'merged' : 'closed'))) + '</span></div>' +
-        (s.verdict ? '<p class="sd-verdict">' + escapeHtml(s.verdict) + '</p>' : '');
+        (s.verdict ? '<p class="sd-verdict">' + inlineCodeHTML(s.verdict) + '</p>' : '');
     } else if (s.status === 'ready') {
       verdict = '<div class="sd-decision">' + signalDecisionHTML(s) + '</div>' +
-        '<p class="sd-verdict">' + escapeHtml(s.verdict) + '</p>';
+        '<p class="sd-verdict">' + inlineCodeHTML(s.verdict) + '</p>';
     } else if (s.status === 'error') {
       verdict = '<p class="sd-verdict signal-verdict-error">' + escapeHtml(signalErrorText(s)) + '</p>';
     } else {
@@ -3385,6 +3534,9 @@
   function setProjectWatch(projectId, enabled, agentId) {
     state.vigieError = '';
     var body = { enabled: enabled };
+    // Le premier projet surveillé fait apparaître les onglets : rester sur la
+    // liste, où l'on en choisit peut-être d'autres.
+    if (enabled && state.screen === 'vigie' && !state.projects.some(projectWatched)) navigateTo('#/vigie?tab=projects');
     if (agentId) body.agentId = agentId;
     api('/api/projects/' + encodeURIComponent(projectId) + '/watch', { method: 'PUT', body: body })
       .then(function (p) { upsertProject(p); refreshVigie(); })
@@ -3519,91 +3671,54 @@
   // relecture, recette), verts quand l'étape est acquise. On retrouve d'un coup
   // d'œil ce qu'il reste à faire, sans ouvrir le chantier.
   var CARD_STAGE_ORDER = ['ready', 'checkFailed', 'changes', 'testAgain', 'toTest', 'reviewAgain', 'toReview', 'toCheck', 'checking'];
-  function buildCardReviewHTML(c) {
-    if (!c.reviewCount) return '';
-    var groups = {};
-    state.tasks.forEach(function (task) {
-      if (task.cardId !== c.id || task.status !== 'review' || task.rebasing) return;
-      var info = reviewInfo(task);
-      var key = reviewStageKey(info);
-      if (!groups[key]) groups[key] = { n: 0, info: info };
-      groups[key].n++;
-    });
-    var keys = CARD_STAGE_ORDER.filter(function (k) { return groups[k]; });
-    if (!keys.length) {
-      return '<span class="card-attention">' + escapeHtml(t('kanban.card.reviewCount', { n: c.reviewCount })) + '</span>';
-    }
-    return '<span class="card-review">' + keys.map(function (k) {
-      var segs = groups[k].info.steps.filter(function (st) { return st.key !== 'decide'; }).map(function (st) {
-        var cls = (st.state === 'ok' || st.state === 'off') ? 'ok' : (st.state === 'fail' ? 'fail' : 'todo');
-        return '<i class="card-seg card-seg-' + cls + '"></i>';
-      }).join('');
-      return '<span class="card-stage card-stage-' + k + '">' +
-        '<span class="card-segs" aria-hidden="true">' + segs + '</span>' +
-        escapeHtml(tCount('kanban.stage.' + k, groups[k].n)) + '</span>';
-    }).join('') + '</span>';
-  }
 
-  function buildKanbanCardHTML(c, colKey) {
-    var agents = activeAgentsForCard(c.id);
-    var avatarsHTML = agents.map(function (a) {
-      return '<span class="card-avatar" style="background:' + softColor(a.color) + '">' + a.emoji + '</span>';
-    }).join('');
-    // Même pastille animée que sur une tâche en cours (task-glyph-running) :
-    // un agent qui tourne dans le chantier se repère sans lire chaque tâche.
-    var runningGlyph = agents.length
-      ? '<span class="task-glyph task-glyph-running" title="' + escapeHtml(t('status.running')) + '"><span class="task-spinner"></span></span>'
-      : '';
-    // Une barre de progression n'est pas une alerte : de l'encre grise tant que
-    // le chantier avance, le vert seulement quand il est livré. Le bleu accent
-    // reste réservé aux liens et aux anneaux de focus.
-    var barColor = colKey === 'done' ? 'var(--green-live)' : 'var(--muted-3)';
-    // Le rail n'apparaît qu'une fois qu'il a quelque chose à montrer. À zéro il
-    // ne dit rien, et sur une carte aussi légère il devient le trait le plus
-    // fort de la carte : un trait qui ne veut rien dire attire l'œil pour rien.
-    var progressHTML = (c.tasksTotal && c.progress)
-      ? '<div class="progress-track"><div class="progress-fill" style="width:' + c.progress + '%; background:' + barColor + '"></div></div>'
-      : '';
-    var liveHTML = c.liveActivity ? '<div class="card-live"><span class="live-dot"></span><span class="live-text mono">' +
-      escapeHtml(c.liveActivity) + '</span></div>' : '';
-    var attention = buildCardReviewHTML(c);
-    var awaitingShip = c.awaitingShip
-      ? '<span class="card-awaiting-ship">' + shipIconHTML() + escapeHtml(t('kanban.card.awaitingShip')) + '</span>'
-      : '';
-    // Les colonnes suivent les tâches : seul un chantier sans tâche se range à
+  // Un chantier d'une seule tâche s'ouvre sur elle : c'est là qu'est le
+  // travail, et le chantier reste à un clic dans le fil d'Ariane.
+  function cardRowHTML(c) {
+    var tasks = state.tasks.filter(function (tk) { return tk.cardId === c.id; });
+    var live = tasks.filter(function (tk) { return tk.status === 'running' || inPeerReview(tk); });
+    var review = tasks.filter(function (tk) { return tk.status === 'review' && !inPeerReview(tk); });
+    var lead = live[0] || review[0] || tasks[0];
+    var only = tasks.length === 1 && !c.awaitingShip && c.column !== 'done' ? tasks[0] : null;
+    var sub = [], stateHTML = '';
+    if (live.length) {
+      var line = live[0].liveActivity || c.liveActivity;
+      sub.push('<span class="shimmer' + (line ? ' mono' : '') + '">' + escapeHtml(line || t(inPeerReview(live[0]) ? 'peer.reviewing' : 'chat.working')) + '</span>');
+    } else if (!tasks.length && !c.tasksTotal) {
+      if (!c.archivedAt) sub.push(escapeHtml(t('list.noTask')));
+    } else if (lead && tasks.length === 1) {
+      var agent = state.agentsById[lead.agentId];
+      if (agent) sub.push(escapeHtml(agent.name));
+      if (lead.filesCount) sub.push(escapeHtml(tCount('task.filesCount', lead.filesCount)));
+    } else if (c.column !== 'done') {
+      sub.push(escapeHtml(t('list.tasks', { done: c.tasksDone || 0, total: c.tasksTotal }) + ' ' + t('kanban.card.tasksLabel')));
+    }
+    if (c.awaitingShip) stateHTML = '<span class="queue-state queue-state-ready">' + escapeHtml(t('inbox.ship')) + '</span>';
+    else if (review.length) {
+      var stage = reviewStageKey(reviewInfo(review[0]));
+      if (stage !== 'toReview') stateHTML = '<span class="queue-state queue-state-' + stage + '">' + escapeHtml(t('review.stage.' + stage)) + '</span>';
+      else if (tasks.length > 1) stateHTML = '<span class="queue-state">' + escapeHtml(t('kanban.card.reviewCount', { n: review.length })) + '</span>';
+    }
+    var face = c.awaitingShip ? faceHTML(shipIconHTML(), 'face-ship')
+      : c.column === 'done' ? faceHTML(uiIconHTML('check', 15), 'face-done')
+      : lead ? taskFaceHTML(lead) : faceHTML(uiIconHTML('plus', 15), 'face-empty');
+    var items = '';
+    // Les groupes suivent les tâches : seul un chantier sans tâche se range à
     // la main (le classer, ou le remettre à lancer).
-    var menuItemsHTML = '';
-    if (!c.archivedAt && !c.tasksTotal && !state.tasks.some(function (tk) { return tk.cardId === c.id; })) {
+    if (!c.archivedAt && !c.tasksTotal && !tasks.length) {
       var target = c.column === 'done' ? 'soon' : 'done';
-      menuItemsHTML = '<button class="card-menu-item" data-action="move-card" data-card-id="' + c.id + '" data-column="' + target + '">' +
+      items = '<button class="card-menu-item" data-action="move-card" data-card-id="' + c.id + '" data-column="' + target + '">' +
         escapeHtml(t('cardMenu.moveTo', { column: t(target === 'done' ? 'lane.shipped' : 'lane.next') })) + '</button>';
     }
-    // Ranger un chantier fini (livré ou abandonné) se fait d'ici, sans l'ouvrir.
-    if (c.archivedAt || !cardUnfinished(c.id)) menuItemsHTML += archiveMenuItemHTML(c);
-    return '<article class="kanban-card' + (c.archivedAt ? ' kanban-card-archived' : '') + '" data-action="open-card" data-card-id="' + c.id + '">' +
-      '<div class="card-top">' +
-        runningGlyph +
-        '<h3 class="card-title ' + (colKey === 'done' ? 'card-title-done' : '') + '">' + escapeHtml(c.title) + '</h3>' +
-        '<div class="card-avatars">' + avatarsHTML + '</div>' +
-        (menuItemsHTML
-          ? '<button class="card-menu-btn" data-action="toggle-card-menu" data-card-id="' + c.id + '">⋯</button>' +
-            '<div class="card-menu hidden" data-card-menu="' + c.id + '">' + menuItemsHTML + '</div>'
-          : '') +
-      '</div>' +
-      liveHTML +
-      // Une carte porte une décision, pas un tableau de bord. Restent l'avancement
-      // (combien de tâches sont passées) et ce qui attend un humain ; les
-      // compteurs de livrables et de messages ne décidaient de rien et se lisent
-      // dans le chantier. Une carte sans tâche ne dit même pas « 0/0 ».
-      '<div class="card-meta">' +
-        (c.tasksTotal
-          ? '<span>' + (c.tasksDone || 0) + '/' + c.tasksTotal + ' ' + escapeHtml(t('kanban.card.tasksLabel')) + '</span>'
-          : '<span>' + escapeHtml(t('kanban.card.noTask')) + '</span>') +
-        awaitingShip +
-        attention +
-      '</div>' +
-      progressHTML +
-      '</article>';
+    if (c.archivedAt || !cardUnfinished(c.id)) items += archiveMenuItemHTML(c);
+    var more = escapeHtml(t('cardMenu.more'));
+    return queueRowHTML({
+      key: 'card:' + c.id, cls: (c.column === 'done' || c.archivedAt ? 'row-done' : '') + (tasks.some(function (tk) { return tk.unread; }) ? ' queue-new' : ''),
+      attrs: only ? 'data-action="open-task" data-task-id="' + only.id + '"' : 'data-action="open-card" data-card-id="' + c.id + '"',
+      icon: face, title: c.title, sub: sub.join(' · '), state: stateHTML, when: timeAgo(c.updatedAt),
+      menu: items ? '<button class="row-menu" data-action="toggle-card-menu" data-card-id="' + c.id + '" title="' + more + '" aria-label="' + more + '">⋯</button>' +
+        '<div class="card-menu hidden" data-card-menu="' + c.id + '">' + items + '</div>' : ''
+    });
   }
 
   function buildPinnedLinksHTML(project) {
@@ -3634,7 +3749,7 @@
     if (c.column === 'done') return 'shipped';
     if (c.reviewCount || c.awaitingShip) return 'you';
     var tasks = state.tasks.filter(function (tk) { return tk.cardId === c.id; });
-    if (tasks.some(function (tk) { return tk.status === 'running'; })) return 'agents';
+    if (tasks.some(function (tk) { return tk.status === 'running' || inPeerReview(tk); })) return 'agents';
     if (!tasks.length || tasks.some(function (tk) { return tk.status === 'waiting'; })) return 'next';
     return 'you'; // du travail rendu ou refusé, rien qui tourne : une décision vous attend
   }
@@ -3689,46 +3804,44 @@
     // elle se range dans « Livré » jusqu'à l'archivage de la colonne.
     var closedSignals = state.signals.filter(function (sg) { return sg.projectId === state.projectId && sg.status === 'closed'; })
       .sort(function (a, b) { return String(b.closedAt || '').localeCompare(String(a.closedAt || '')); });
-    var colsHTML = LANE_ORDER.map(function (key) {
-      var list = cards.filter(function (c) { return cardLane(c) === key; }).sort(compareCardsForColumn);
-      var laneSignals = key === 'shipped' ? closedSignals : signals.filter(function (sg) { return signalLane(sg) === key; });
-      var addBtn = key === 'next'
-        ? '<button class="add-card-btn" data-action="open-new-card">' + escapeHtml(t('kanban.addCard')) + '</button>'
-        : '';
-      // « Livré » ne grandit pas sans fin : un geste range tout ce qui est
-      // livré, et les archives se replient sous la colonne.
-      var headAction = '', archivedHTML = '';
-      if (key === 'shipped') {
-        var shippedDone = list.filter(function (c) { return c.column === 'done'; });
-        if (shippedDone.length + closedSignals.length) {
-          var akey = 'archive-shipped:' + state.projectId;
-          var confirmLabel = t('kanban.archiveShippedConfirm', { n: shippedDone.length + closedSignals.length });
-          headAction = '<button class="col-action" data-action="confirm-click" data-confirm-key="' + akey + '" data-confirm-action="archive-shipped" data-confirm-id="' + escapeHtml(state.projectId) + '"' +
-            ' data-default-label="' + escapeHtml(t('kanban.archiveShipped')) + '" data-confirm-label="' + escapeHtml(confirmLabel) + '" title="' + escapeHtml(t('kanban.archiveShippedHint')) + '">' +
-            escapeHtml(isPendingConfirm(akey) ? confirmLabel : t('kanban.archiveShipped')) + '</button>';
-        }
-        if (archivedCards.length) {
-          var open = !!state.showArchived[state.projectId];
-          archivedHTML = '<button class="lane-archived-toggle" data-action="toggle-archived" aria-expanded="' + open + '">' +
-            '<span class="rv-chevron" aria-hidden="true">' + uiIconHTML('chevron', 12) + '</span>' +
-            escapeHtml(tCount('kanban.archived', archivedCards.length)) + '</button>' +
-            (open ? archivedCards.map(function (c) { return buildKanbanCardHTML(c, 'done'); }).join('') : '');
-        }
-      }
-      return '<section class="kanban-col kanban-lane-' + key + '">' +
-        '<div class="col-head"><span class="col-dot"></span>' +
-        '<span class="col-label">' + escapeHtml(t('lane.' + key)) + '</span><span class="col-count">' + (list.length + laneSignals.length) + '</span>' + headAction + '</div>' +
-        list.map(function (c) { return buildKanbanCardHTML(c, c.column === 'done' ? 'done' : key); }).join('') +
-        laneSignals.map(function (sg) { return buildSignalCardHTML(sg); }).join('') +
-        addBtn + archivedHTML +
-        '</section>';
-    }).join('');
+    var lanes = {};
+    LANE_ORDER.forEach(function (k) { lanes[k] = cards.filter(function (c) { return cardLane(c) === k; }).sort(compareCardsForColumn); });
+    var urgent = [], ideas = [], analyzing = [];
+    signals.forEach(function (sg) {
+      if (signalLane(sg) === 'agents') analyzing.push(sg);
+      else if (sg.status === 'ready' && sg.kind === 'upkeep' && sg.priority !== 'high' || sg.priority === 'low') ideas.push(sg);
+      else urgent.push(sg);
+    });
+    function cardRows(list) { return list.map(cardRowHTML).join(''); }
+    function signalRows(list) { return list.map(function (sg) { return sg.status === 'ready' || sg.status === 'closed' ? queueSignalHTML(sg) : buildSignalRowHTML(sg, project); }).join(''); }
+    function group(key, n, rows, action) { return listGroupHTML(escapeHtml(t('lane.' + key)), n, rows, { action: action, cls: 'lane-' + key }); }
+    // « Livré » ne grandit pas sans fin : un geste range tout ce qui est
+    // livré, et les archives se replient sous la liste.
+    var headAction = '';
+    var shippedDone = lanes.shipped;
+    if (shippedDone.length + closedSignals.length) {
+      var akey = 'archive-shipped:' + state.projectId;
+      var confirmLabel = t('kanban.archiveShippedConfirm', { n: shippedDone.length + closedSignals.length });
+      headAction = '<button class="col-action" data-action="confirm-click" data-confirm-key="' + akey + '" data-confirm-action="archive-shipped" data-confirm-id="' + escapeHtml(state.projectId) + '"' +
+        ' data-default-label="' + escapeHtml(t('kanban.archiveShipped')) + '" data-confirm-label="' + escapeHtml(confirmLabel) + '" title="' + escapeHtml(t('kanban.archiveShippedHint')) + '">' +
+        escapeHtml(isPendingConfirm(akey) ? confirmLabel : t('kanban.archiveShipped')) + '</button>';
+    }
+    var groupsHTML = group('you', lanes.you.length + urgent.length, cardRows(lanes.you) + signalRows(urgent)) +
+      group('agents', lanes.agents.length + analyzing.length, cardRows(lanes.agents) + signalRows(analyzing)) +
+      group('next', lanes.next.length, cardRows(lanes.next)) +
+      (ideas.length ? '<section class="signal-group list-group"><div class="rows">' + queueFoldHTML('ideas:' + state.projectId, tCount('inbox.ideas', ideas.length),
+        ideas.map(function (sg) { return sg.title; }).join(', '), signalRows(ideas)) + '</div></section>' : '') +
+      group('shipped', shippedDone.length + closedSignals.length, cardRows(shippedDone) + signalRows(closedSignals), headAction);
+    if (archivedCards.length) {
+      groupsHTML += '<section class="signal-group list-group"><div class="rows">' + queueFoldHTML('archived:' + state.projectId, tCount('kanban.archived', archivedCards.length), '', cardRows(archivedCards)) + '</div></section>';
+    }
 
     var head = '<div class="kanban-head"><div class="kanban-title-col">' +
       '<div class="kanban-title-row"><h1>' + escapeHtml(project ? project.name : '') + '</h1>';
     if (project) {
       head += '<button class="icon-btn" data-action="open-edit-project" title="' + escapeHtml(t('project.editTooltip')) + '" aria-label="' + escapeHtml(t('project.editTooltip')) + '">' + uiIconHTML('edit', 15) + '</button>';
-      head += buildForgeLinksHTML(project);
+      head += buildForgeLinksHTML(project) +
+        '<button class="btn-quiet kanban-new-card" data-action="open-new-card">' + escapeHtml(t('kanban.newWorkstream')) + '</button>';
     }
     head += '</div>';
     // La description dit ce qu'est le projet : elle se lit sous son nom, avant
@@ -3742,64 +3855,35 @@
       head += '<div class="kanban-pills">' + buildAutoconfPillHTML(project) + buildSessionsPillHTML(project) + '</div>';
       head += buildTargetNudgeHTML(project);
     }
-    if (project) {
-      head += '<div class="kanban-actions">' +
-        buildCreateButtonHTML('open-new-project-task', t('header.newTask'), t('kanban.newTaskTooltip'), 'btn-primary') +
-        '<button class="btn-quiet" data-action="open-new-card">' + escapeHtml(t('kanban.newWorkstream')) + '</button>' +
-        '</div>';
-    }
-    head += '</div>';
-    head += '</div>';
+    head += '</div></div>';
+    if (project) head += askBarHTML('open-new-project-task');
     head += buildPinnedLinksHTML(project);
 
     // Un projet n'est vide que sans chantier ni signal : une PR à relire, c'est
     // déjà quelque chose en cours.
     var emptyNote = cards.length === 0 && signals.length === 0
-      ? '<button class="empty-cta" data-action="open-new-project-task">' +
-          '<span class="empty-cta-title">' + escapeHtml(t('kanban.empty')) + '</span>' +
-          '<span class="empty-cta-sub">' + escapeHtml(t('kanban.emptyAction')) + '</span>' +
-        '</button>'
+      ? '<div class="empty-state">' + escapeHtml(t('kanban.empty')) + '</div>'
       : '';
 
-    return buildHeaderHTML() + '<div class="view-body kanban-body">' + head + emptyNote +
-      '<div class="kanban-columns">' + colsHTML + '</div></div>';
+    return buildHeaderHTML() + '<div class="view-body"><div class="page-col">' + head + emptyNote + groupsHTML + '</div></div>';
   }
 
   // ---------------------------------------------------------------------
   // Rendu : liste de tâches (partagé par Carte et Boîte de réception)
   // ---------------------------------------------------------------------
 
-  function buildTaskRowHTML(t, showProject) {
-    var glyph = STATUS_GLYPH[t.status] || STATUS_GLYPH.running;
-    var agent = state.agentsById[t.agentId] || { emoji: '', name: '', color: '#ccc' };
-    var selected = state.taskId === t.id;
-    var isNew = t.unread && !selected;
-    var projectTag = '';
-    if (showProject) {
-      var p = state.projectsById[t.projectId];
-      var c = state.cardsById[t.cardId];
-      projectTag = '<span class="task-project-tag">' + (p ? escapeHtml(p.name) : '') +
-        (c ? ' · ' + escapeHtml(c.title) : '') + '</span>';
-    }
+  // Même ligne que partout. On n'accepte pas sans ouvrir : pas de bouton au
+  // survol, l'état ne s'écrit que s'il n'est pas « à relire ».
+  function buildTaskRowHTML(t) {
+    var agent = state.agentsById[t.agentId] || { name: '' };
     var liveLine = (t.status === 'running' && t.liveActivity)
       ? '<span class="live-line mono"><span class="live-dot"></span>' + escapeHtml(t.liveActivity) + '</span>' : '';
-    var titleClass = t.status === 'cancelled' ? 'task-title task-title-cancelled' : 'task-title';
-    var glyphHTML = buildTaskGlyphHTML(t);
-    return '<div class="task-row ' + (selected ? 'selected' : '') + '" data-action="open-task" data-task-id="' + t.id + '">' +
-      glyphHTML +
-      '<div class="task-main">' +
-        '<div class="task-title-line"><span class="' + titleClass + '">' + escapeHtml(t.title) + '</span>' +
-        (isNew ? '<span class="badge-new">' + escapeHtml(t2('badge.new')) + '</span>' : '') +
-        buildBehindBadgeHTML(t) + '</div>' +
-        '<div class="task-meta-line">' + projectTag +
-        '<span class="mono">#' + t.ref + '</span>' +
-        '<span class="agent-chip"><span class="agent-avatar-sm" style="background:' + softColor(agent.color) + '">' + agent.emoji + '</span>' + escapeHtml(agent.name) + '</span>' +
-        '<span>' + escapeHtml(timeAgo(t.updatedAt)) + '</span>' + liveLine +
-        '</div>' +
-      '</div>' +
+    return '<button class="row task-row' + (t.unread ? ' queue-new' : '') + (t.status === 'accepted' || t.status === 'cancelled' ? ' row-done' : '') + '" data-action="open-task" data-task-id="' + t.id + '">' +
+      taskFaceHTML(t) +
+      '<span class="queue-text"><span class="queue-title' + (t.status === 'cancelled' ? ' task-title-cancelled' : '') + '">' + escapeHtml(t.title) + '</span>' +
+        '<span class="queue-sub task-meta-line">' + escapeHtml([agent.name].concat(t.filesCount ? [tCount('task.filesCount', t.filesCount)] : []).join(' · ')) + ' ' + buildBehindBadgeHTML(t) + liveLine + '</span></span>' +
       buildTaskRowStateHTML(t) +
-      buildTaskCountsHTML(t) +
-      '</div>';
+      '<span class="queue-when">' + escapeHtml(timeAgo(t.updatedAt)) + '</span></button>';
   }
 
   // Compteurs d'une ligne de tâche. Un zéro n'apprend rien : « 0 nouveaux
@@ -3832,6 +3916,10 @@
     }
     if (task.status === 'running') {
       return '<span class="task-glyph task-glyph-running" title="' + escapeHtml(t2('status.running')) + '">' +
+        '<span class="task-spinner"></span></span>';
+    }
+    if (inPeerReview(task)) {
+      return '<span class="task-glyph task-glyph-running" title="' + escapeHtml(t('peer.status', { name: (state.agentsById[task.reviewerId] || {}).name || '' })) + '">' +
         '<span class="task-spinner"></span></span>';
     }
     if (task.status === 'review') return buildReviewGlyphHTML(task);
@@ -3872,15 +3960,8 @@
       return '<div class="task-row-state task-row-state-waiting" title="' + escapeHtml(waitLabel) + '">' + escapeHtml(t2('status.waiting')) + '</div>';
     }
     if (t.status === 'review') {
-      // Acceptation en vol : les deux boutons se figent le temps de la fusion,
-      // sans changer de libellé (« Acceptation… » élargirait la ligne entière
-      // pour un dixième de seconde). Le retour, c'est l'onde de playWake.
-      var busy = !!state.acceptingByTask[t.id];
-      var busyAttr = busy ? ' disabled' : '';
-      return buildReviewStagePillHTML(t) + '<div class="task-row-actions' + (busy ? ' task-row-actions-busy' : '') + '">' +
-        '<button class="row-btn row-btn-accept"' + busyAttr + ' data-action="accept-task" data-task-id="' + t.id + '" title="' + escapeHtml(t2('action.acceptTooltip')) + '">' + escapeHtml(t2('action.accept')) + '</button>' +
-        '<button class="row-btn"' + busyAttr + ' data-action="refuse-task" data-task-id="' + t.id + '" title="' + escapeHtml(t2('action.refuseTooltip')) + '">' + escapeHtml(t2('action.refuse')) + '</button>' +
-        '</div>';
+      var stage = reviewStageKey(reviewInfo(t));
+      return stage === 'toReview' ? '' : '<span class="queue-state queue-state-' + stage + '">' + escapeHtml(t2('review.stage.' + stage)) + '</span>';
     }
     if (t.status === 'accepted' || t.status === 'cancelled') {
       return '<div class="task-row-state task-row-state-' + t.status + '">' + escapeHtml(t2('status.' + t.status)) + '</div>';
@@ -3920,6 +4001,8 @@
     // retire pas le sol sous les pieds de qui vient de cliquer dessus).
     var filterCounts = { all: tasksAll.length, waiting: counts.waiting || 0, running: counts.running || 0, review: counts.review || 0, finished: finishedCount };
     filters = filters.filter(function (f) { return f.key === 'all' || filterCounts[f.key] || state.taskFilter === f.key; });
+    // Un seul filtre qui retient tout n'apprend rien : « Toutes 7 », « À relire 7 ».
+    if (filters.length === 2 && filterCounts[filters[1].key] === tasksAll.length && state.taskFilter === 'all') filters = [];
     var filterHTML = filters.length < 2 ? '' : filters.map(function (f) {
       return '<button class="pill ' + (state.taskFilter === f.key ? 'pill-active' : '') + '" data-action="set-filter" data-filter="' + f.key + '">' + escapeHtml(f.label) + '</button>';
     }).join('');
@@ -3928,8 +4011,7 @@
     // c'est le même geste à deux échelles (une tâche, ou le découpage entier).
     var newTaskHTML = state.cardId
       ? '<div class="filter-pills-actions">' +
-        '<button class="btn-neutral plan-btn" data-action="open-plan" title="' + escapeHtml(t('plan.buttonTooltip')) + '">' + escapeHtml(t('plan.button')) + '</button>' +
-        buildCreateButtonHTML('open-new-task', t('header.newTask'), t('header.newTaskTooltip'), 'btn-outline') +
+        '<button class="btn-quiet plan-btn" data-action="open-plan" title="' + escapeHtml(t('plan.buttonTooltip')) + '">' + escapeHtml(t('plan.button')) + '</button>' +
         '</div>'
       : '';
     var visible = tasksAll.filter(function (t) { return taskMatchesFilter(t, state.taskFilter); })
@@ -3947,20 +4029,20 @@
     } else {
       rowsHTML = '<div class="empty-state">' + escapeHtml(t('work.emptyFiltered')) + '</div>';
     }
-    return '<div class="filter-pills-row"><div class="filter-pills">' + filterHTML + '</div>' + newTaskHTML + '</div>' +
-      '<div class="task-list">' + rowsHTML + '</div>';
+    return (state.cardId ? askBarHTML('open-new-task') : '') +
+      '<div class="filter-pills-row"><div class="filter-pills">' + filterHTML + '</div>' + newTaskHTML + '</div>' +
+      '<div class="task-list rows">' + rowsHTML + '</div>';
   }
 
   function buildTaskListShell(tasksAll, opts) {
-    var paneInnerHTML = buildTaskListPaneInnerHTML(tasksAll, opts);
     var task = state.taskId ? state.tasksById[state.taskId] : null;
-    var panelHTML = task ? buildDetailPanelHTML(task) : '';
+    var paneInnerHTML = task ? '' : buildTaskListPaneInnerHTML(tasksAll, opts);
     var card = state.cardId ? state.cardsById[state.cardId] : null;
-    var bodyClass = 'view-body work-body' + (opts.bodyClass ? ' ' + opts.bodyClass : '') + (task ? ' has-panel' : '') + (task && state.panelExpanded ? ' panel-expanded' : '');
-    return buildHeaderHTML() + (opts.bannerHTML || '') + (card ? buildShipBarHTML(card) : '') +
-      '<div class="' + bodyClass + '" style="padding:0;">' +
-      '<div class="task-list-pane">' + (opts.paneTopHTML || '') + paneInnerHTML + '</div>' +
-      panelHTML +
+    // Une tâche ouverte prend la page entière : la liste du chantier à côté ne
+    // servait pas à relire. Les tâches sœurs sont dans le fil d'Ariane.
+    return buildHeaderHTML() + (card ? buildShipBarHTML(card) : '') +
+      '<div class="view-body work-body' + (task ? ' task-page' : '') + '" style="padding:0;">' +
+      (task ? buildDetailPanelHTML(task) : '<div class="task-list-pane">' + (opts.paneTopHTML || '') + paneInnerHTML + '</div>') +
       '</div>';
   }
 
@@ -4138,6 +4220,11 @@
     edit: 'M10.5 2.75l2.75 2.75-7.5 7.5H3v-2.75l7.5-7.5ZM9 4.25l2.75 2.75',
     settings: 'M8 10.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5ZM8 1.75v1.5M8 12.75v1.5M14.25 8h-1.5M3.25 8h-1.5M12.42 3.58l-1.06 1.06M4.64 11.36l-1.06 1.06M12.42 12.42l-1.06-1.06M4.64 4.64 3.58 3.58',
     plus: 'M8 3v10M3 8h10',
+    bell: 'M8 2.25a3.75 3.75 0 0 0-3.75 3.75c0 3.5-1.5 4.75-1.5 4.75h10.5s-1.5-1.25-1.5-4.75A3.75 3.75 0 0 0 8 2.25ZM6.75 13.25a1.35 1.35 0 0 0 2.5 0',
+    refresh: 'M13 3v3.25H9.75M3 13V9.75h3.25M12.6 6.25A5 5 0 0 0 4 4.6L3 5.75M3.4 9.75A5 5 0 0 0 12 11.4l1-1.15',
+    review: 'M3 2.75h6.5L13 6.25v7H3zM9.25 2.75v3.5H13M5.5 9.75l1.6 1.5 3.2-3.4',
+    updown: 'M5 6l3-3 3 3M5 10l3 3 3-3',
+    chevron: 'M6 3.75 10.25 8 6 12.25',
     menu: 'M2.5 4.5h11M2.5 8h11M2.5 11.5h11',
     check: 'M3.5 8.5l3 3 6-7',
     alert: 'M8 14.25a6.25 6.25 0 1 0 0-12.5 6.25 6.25 0 0 0 0 12.5ZM8 4.75v3.75M8 11.1v.15',
@@ -4312,6 +4399,10 @@
         (catching ? ' disabled' : '') +
         ' title="' + escapeHtml(t('catchUp.tooltip', { base: target })) + '">' + catchUpLabel + '</button>';
     }
+    // Sur une tâche, un « Livrer » grisé ou un rattrapage à côté de la décision
+    // à prendre ne décide de rien : ils sont sur la page du chantier.
+    if (state.taskId && !card.shipReady) return '<span class="ship-slot">' + buildPrButtonsHTML(prev) + '</span>';
+    if (nothingYet) return '<span class="ship-slot">' + catchUp + buildPrButtonsHTML(prev) + '</span>';
     return '<span class="ship-slot">' + catchUp + buildPrButtonsHTML(prev) +
       '<button class="btn-green ship-btn" ' + (ready ? '' : 'disabled title="' + escapeHtml(sub) + '"') +
       ' data-action="open-ship-modal" data-card-id="' + card.id + '">' +
@@ -4380,7 +4471,8 @@
     // et "prêt à livrer" ont chacun leur propre annonce ailleurs (l'ancre, la
     // modale Ship) : rien à répéter ici.
     if (!anchored) {
-      if (blocked) sub = shipBlockerLabel(card.shipBlocker);
+      // Rien d'accepté : il n'y a pas encore de livraison dont parler.
+      if (blocked) sub = state.taskId || card.shipBlocker === 'no-tasks' || card.shipBlocker === 'nothing-accepted' ? '' : shipBlockerLabel(card.shipBlocker);
       else if (prev && shipNeedsRebase(prev)) {
         sub = t('ship.blocked.behindTarget', { base: prev.target || (deliverableRepos(prev)[0] || {}).base || '' });
       }
@@ -4403,7 +4495,7 @@
     // commits non plus : elle est déjà dans l'en-tête, à côté du bouton (voir
     // buildShipButtonHTML) ; la répéter ici ferait doublon.
     var subHTML = sub ? '<span class="ship-bar-sub">' + escapeHtml(sub) + '</span>' : '';
-    var behindHTML = buildCardBehindHTML(prev);
+    var behindHTML = state.taskId ? '' : buildCardBehindHTML(prev);
     var linksHTML = prev ? buildShipLinksHTML(prev) : '';
     var hasContent = !!(subHTML || partialHTML || warningsHTML || doneHTML || behindHTML || linksHTML);
     var hasWarning = !!(warningsHTML);
@@ -4780,6 +4872,7 @@
       var promptEl = document.getElementById('new-task-prompt');
       var repoEl = document.getElementById('new-task-repo');
       if (titleEl) titleEl.value = t('catchUp.taskTitle', { base: target });
+      unfold('prompt', false);
       if (promptEl) promptEl.value = t('catchUp.taskPrompt', { base: target, files: files });
       if (repoEl && repoName) repoEl.value = repoName;
       if (promptEl) promptEl.focus();
@@ -5242,7 +5335,7 @@
   function copyToClipboardIcon(text, el) {
     if (!el || el.classList.contains('copied')) return;
     writeClipboard(text, function () {
-      var beforeTitle = el.getAttribute('title') || '';
+      var beforeTitle = el.getAttribute('title') || el.getAttribute('data-tip') || '';
       el.classList.add('copied');
       el.innerHTML = copiedIconHTML();
       el.setAttribute('title', t('chat.copied'));
@@ -5278,81 +5371,263 @@
         }
       };
     }
-    if (state.screen === 'inbox') {
-      return {
-        tasksAll: state.tasks.filter(function (t) {
-          var c = state.cardsById[t.cardId];
-          return (t.unread || t.status === 'review') && !(c && c.archivedAt);
-        }),
-        opts: { showProject: true, emptyMsg: t('inbox.empty'), bodyClass: 'inbox-body', paneTopHTML: buildInboxHelloHTML() + buildInboxSignalsHTML() + buildAwaitingShipBannerHTML() }
-      };
-    }
     return null;
   }
 
-  // Chantiers dont tout le travail est terminal mais qui n'ont pas été livrés
-  // (voir Card.awaitingShip) : sans ce bandeau, rien dans la boîte de réception
-  // ne les signale, puisque leurs tâches sont acceptées/refusées et n'y
-  // apparaissent donc jamais.
-  // Une seule porte pour « qu'est-ce qui m'attend » : les signaux prêts de la
-  // Vigie remontent ici, une ligne chacun, avec le jugement en tête. Le détail
-  // (commentaires, actions) reste sur l'écran Vigie.
-  // L'accueil salue, puis dit en une phrase ce qui vous attend. Pas de
-  // tableau de bord : une phrase se lit d'un coup d'œil, des chiffres se
-  // déchiffrent.
-  function buildInboxHelloHTML() {
+  // ---------------------------------------------------------------------
+  // Boîte de réception
+  //
+  // Une question : qu'est-ce qui m'attend, et par quoi je commence ? L'axe est
+  // le projet (on ne change de contexte qu'une fois), pas la nature de l'objet.
+  // Dans un projet, finir passe avant commencer : livrer, relire, puis les
+  // suggestions, repliées sur une ligne parce que personne ne les attend. Une
+  // tâche oubliée depuis un mois quitte la file sans disparaître.
+  // Tout ce qui s'ouvre a la même ligne : une icône, un titre, une phrase, un
+  // état à droite. La ligne est l'action, aucun bouton à survoler : on
+  // n'accepte pas un travail sans l'avoir ouvert.
+  // ---------------------------------------------------------------------
+
+  var INBOX_SLEEP_MS = 30 * 24 * 3600 * 1000;
+
+  // La file, ordonnée : { groups: [{projectId, ships, tasks, urgent, ideas}],
+  // asleep, tasks (à plat, dans l'ordre affiché) }.
+  function inboxQueue() {
+    var byProject = {}, groups = [], asleep = [], now = Date.now();
+    function group(id) {
+      if (!byProject[id]) {
+        byProject[id] = { projectId: id, ships: [], tasks: [], urgent: [], ideas: [], at: 0 };
+        groups.push(byProject[id]);
+      }
+      return byProject[id];
+    }
+    state.cards.forEach(function (c) { if (c.awaitingShip && !c.archivedAt) group(c.projectId).ships.push(c); });
+    state.tasks.forEach(function (tk) {
+      var c = state.cardsById[tk.cardId];
+      if (inPeerReview(tk) || !(tk.unread || tk.status === 'review') || (c && c.archivedAt)) return;
+      var at = new Date(tk.updatedAt).getTime();
+      if (!tk.unread && now - at > INBOX_SLEEP_MS) { asleep.push(tk); return; }
+      var g = group(tk.projectId);
+      g.tasks.push(tk);
+      g.at = Math.max(g.at, at);
+    });
+    inboxSignalList().forEach(function (sg) {
+      var g = group(sg.projectId);
+      (sg.priority === 'high' ? g.urgent : g.ideas).push(sg);
+    });
+    groups.forEach(function (g) { g.tasks.sort(compareTasksForList); });
+    // Finir d'abord : les projets où un travail attend, le plus récent en tête.
+    // Puis ceux qui n'ont que des suggestions, les prioritaires devant.
+    function rank(g) { return g.ships.length || g.tasks.length ? 0 : (g.urgent.length ? 1 : 2); }
+    groups.sort(function (x, y) { return rank(x) - rank(y) || y.ships.length - x.ships.length || y.at - x.at; });
+    asleep.sort(compareTasksForList);
+    var tasks = [];
+    groups.forEach(function (g) { tasks = tasks.concat(g.tasks); });
+    return { groups: groups, asleep: asleep, tasks: tasks };
+  }
+
+  function inboxSignalList() {
+    return vigieSignals().filter(function (s) { return s.status === 'ready' && s.priority !== 'low'; });
+  }
+
+  // L'accueil : une phrase, pas des compteurs. Elle dit ce qui attend d'être
+  // fini ; les suggestions y sont nommées pour ce qu'elles sont, facultatives.
+  function buildInboxHelloHTML(q) {
     var h = new Date().getHours();
     var name = (state.settings && state.settings.displayName) || '';
     var hello = t(h >= 18 || h < 5 ? 'hello.evening' : 'hello.day') + (name ? ', ' + name : '');
-    var review = state.tasks.filter(function (tk) { return tk.status === 'review'; }).length;
-    var signals = vigieSignals().filter(function (sg) { return sg.status === 'ready' && sg.priority !== 'low'; }).length;
-    var ship = state.cards.filter(function (c) { return c.awaitingShip; }).length;
+    var review = q.tasks.filter(function (tk) { return tk.status === 'review'; }).length;
+    var ship = 0, ideas = 0;
+    q.groups.forEach(function (g) { ship += g.ships.length; ideas += g.ideas.length + g.urgent.length; });
     var running = state.tasks.filter(function (tk) { return tk.status === 'running'; }).length +
       state.signals.filter(function (sg) { return sg.status === 'analyzing'; }).length;
     var parts = [];
-    if (review) parts.push(tCount('hello.review', review));
-    if (signals) parts.push(tCount('hello.signals', signals));
     if (ship) parts.push(tCount('hello.ship', ship));
-    var line;
-    if (parts.length) {
-      var list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' ' + t('hello.and') + ' ' + parts[parts.length - 1] : parts[0];
-      line = t('hello.waiting', { list: list });
-    } else {
-      line = t('hello.nothing');
-    }
+    if (review) parts.push(tCount('hello.review', review));
+    var line = parts.length ? t('hello.waiting', { list: parts.join(' ' + t('hello.and') + ' ') }) : t('hello.nothing');
+    if (ideas) line += ' ' + tCount('hello.ideas', ideas);
     if (running) line += ' ' + tCount('hello.running', running);
-    return '<div class="inbox-hello"><h1>' + escapeHtml(hello) + '</h1><p>' + escapeHtml(line) + '</p></div>';
+    var first = inboxFirst(q);
+    return '<div class="inbox-hello"><div><h1>' + escapeHtml(hello) + '</h1><p>' + escapeHtml(line) + '</p></div>' +
+      (first ? '<button class="btn-primary inbox-start" ' + first + '>' + escapeHtml(t('inbox.start')) + '</button>' : '') + '</div>';
   }
 
-  function buildInboxSignalsHTML() {
-    var signals = vigieSignals().filter(function (s) { return s.status === 'ready' && s.priority !== 'low'; });
-    if (!signals.length) return '';
-    var rows = signals.map(function (s) {
-      return '<button class="inbox-signal-row" data-action="open-signal" data-signal-id="' + s.id + '">' +
-        (s.decision ? '<span class="signal-decision signal-decision-' + escapeHtml(s.decision) + '">' + escapeHtml(t('vigie.decision.' + s.decision)) + '</span>' : '') +
-        '<span class="inbox-signal-title">' + escapeHtml(s.title) + '</span>' +
-        '<span class="inbox-signal-ref mono">' + escapeHtml(signalRefText(s)) + '</span>' +
-      '</button>';
-    }).join('');
-    return '<div class="awaiting-ship-banner inbox-signals">' +
-      '<div class="awaiting-ship-head">' + escapeHtml(t('inbox.signals.title')) + '</div>' + rows + '</div>';
+  // Les attributs d'ouverture du premier élément de la file, '' s'il n'y a rien
+  // à finir : on ne pousse personne à commencer une suggestion.
+  function inboxFirst(q) {
+    var g = q.groups[0];
+    if (!g) return '';
+    if (g.ships.length) return 'data-action="open-card" data-card-id="' + g.ships[0].id + '"';
+    if (g.tasks.length) return 'data-action="open-task" data-task-id="' + g.tasks[0].id + '"';
+    return '';
   }
 
-  function buildAwaitingShipBannerHTML() {
-    var cards = state.cards.filter(function (c) { return c.awaitingShip; });
-    if (!cards.length) return '';
-    var rows = cards.map(function (c) {
-      var p = state.projectsById[c.projectId];
-      return '<div class="awaiting-ship-row" data-action="open-card" data-card-id="' + c.id + '">' +
-        shipIconHTML() +
-        '<span class="awaiting-ship-title">' + escapeHtml(c.title) + '</span>' +
-        (p ? '<span class="awaiting-ship-project">' + escapeHtml(p.name) + '</span>' : '') +
-        '</div>';
-    }).join('');
-    return '<div class="awaiting-ship-banner">' +
-      '<div class="awaiting-ship-head">' + escapeHtml(t('inbox.awaitingShip.title')) + '</div>' +
-      rows +
+  // La ligne de toutes les listes : un visage (l'agent, ou ce qu'est la chose),
+  // un titre, une phrase utile, et l'état seulement s'il dit quelque chose. Un
+  // menu éventuel se pose à côté, jamais dans le bouton.
+  function queueRowHTML(o) {
+    var row = '<button class="row' + (o.cls ? ' ' + o.cls : '') + '" data-queue-key="' + escapeHtml(o.key) + '" ' + o.attrs + '>' +
+      o.icon +
+      '<span class="queue-text"><span class="queue-title">' + escapeHtml(o.title) + '</span>' +
+        (o.sub ? '<span class="queue-sub">' + o.sub + '</span>' : '') + '</span>' +
+      (o.state || '') +
+      '<span class="queue-when">' + escapeHtml(o.when || '') + '</span>' +
+    '</button>';
+    return o.menu ? '<div class="row-wrap">' + row + o.menu + '</div>' : row;
+  }
+
+  function faceHTML(inner, cls, style) {
+    return '<span class="face' + (cls ? ' ' + cls : '') + '"' + (style ? ' style="' + style + '"' : '') + ' aria-hidden="true">' + inner + '</span>';
+  }
+
+  // Le visage d'une tâche : l'agent qui a la parole, cerclé pendant qu'il
+  // travaille, et son relecteur en médaillon.
+  function taskFaceHTML(task) {
+    var agent = state.agentsById[task.agentId] || { emoji: '', color: '#ccc' };
+    var r = task.reviewerId && state.agentsById[task.reviewerId];
+    if (inPeerReview(task) && r) { var x = agent; agent = r; r = x; }
+    var busy = task.status === 'running' || task.rebasing || inPeerReview(task);
+    return '<span class="face-wrap' + (busy ? ' is-busy' : '') + '">' + faceHTML(agent.emoji, '', 'background:' + softColor(agent.color)) +
+      (r ? faceHTML(r.emoji, 'face-mini', 'background:' + softColor(r.color)) : '') + '</span>';
+  }
+
+  function projectFaceHTML(p) {
+    return '<span class="face face-project" data-tint="' + projectTint(p.id) + '" aria-hidden="true">' + escapeHtml((p.name || '?').replace(/^[^a-z0-9]+/i, '').charAt(0).toUpperCase()) + '</span>';
+  }
+
+  // Le titre d'un écran, dans la colonne qu'il titre, avec ses rares gestes.
+  function pageHeadHTML(title, actions) {
+    return '<div class="page-head"><h1>' + escapeHtml(title) + '</h1>' + (actions ? '<div class="page-head-actions">' + actions + '</div>' : '') + '</div>';
+  }
+
+  // Confier quelque chose est le premier geste de l'écran : la question y est
+  // posée en grand, la voix à côté. Elle ouvre la modale de nouvelle tâche.
+  function askBarHTML(action) {
+    return '<div class="ask"><button class="ask-field" data-action="' + action + '"><span>' + escapeHtml(t('newTask.titlePlaceholder')) + '</span>' +
+      '<span class="kbd" aria-hidden="true">N</span></button>' +
+      (SpeechRec && window.isSecureContext ? '<button class="ask-mic" data-action="ask-dictate" title="' + escapeHtml(t('chat.speakHint')) + '" aria-label="' + escapeHtml(t('chat.dictate')) + '">' + uiIconHTML('mic', 17) + '</button>' : '') +
       '</div>';
+  }
+
+  function listGroupHTML(title, count, rows, opts) {
+    opts = opts || {};
+    if (!rows) return '';
+    return '<section class="signal-group list-group' + (opts.cls ? ' ' + opts.cls : '') + '"' + (opts.tint != null ? ' data-tint="' + opts.tint + '"' : '') + '>' +
+      '<h2 class="signal-group-head">' + title + (count ? '<span class="signal-group-count">' + count + '</span>' : '') + (opts.action || '') + '</h2>' +
+      '<div class="rows">' + rows + '</div></section>';
+  }
+
+  function queueTaskHTML(tk) {
+    var agent = state.agentsById[tk.agentId];
+    var card = state.cardsById[tk.cardId];
+    var sub = [];
+    if (agent) sub.push(agent.name);
+    if (tk.filesCount) sub.push(tCount('task.filesCount', tk.filesCount));
+    if (card && card.title !== tk.title) sub.push(card.title);
+    // « À relire » est ce que veut dire l'écran : seul un autre état s'écrit.
+    var stage = tk.status === 'review' ? reviewStageKey(reviewInfo(tk)) : '';
+    var label = stage ? (stage === 'toReview' ? '' : t('review.stage.' + stage)) : t2('status.' + tk.status);
+    return queueRowHTML({
+      key: 'task:' + tk.id, attrs: 'data-action="open-task" data-task-id="' + tk.id + '"', cls: tk.unread ? 'queue-new' : '',
+      icon: taskFaceHTML(tk), title: tk.title, sub: escapeHtml(sub.join(' · ')),
+      state: label ? '<span class="queue-state queue-state-' + (stage || tk.status) + '">' + escapeHtml(label) + '</span>' : '',
+      when: timeAgo(tk.updatedAt)
+    });
+  }
+
+  function queueShipHTML(c) {
+    return queueRowHTML({
+      key: 'card:' + c.id, attrs: 'data-action="open-card" data-card-id="' + c.id + '"',
+      icon: faceHTML(shipIconHTML(), 'face-ship'), title: c.title, sub: escapeHtml(t('inbox.shipSub')),
+      state: '<span class="queue-state queue-state-ready">' + escapeHtml(t('inbox.ship')) + '</span>'
+    });
+  }
+
+  function queueSignalHTML(s) {
+    return queueRowHTML({
+      key: 'signal:' + s.id, attrs: 'data-action="open-signal" data-signal-id="' + s.id + '"', cls: 'queue-idea',
+      icon: faceHTML(signalKindIconHTML(s.kind), 'face-kind'), title: s.title,
+      sub: (s.kind === 'upkeep' ? '' : '<span class="mono">' + escapeHtml(signalRefText(s)) + '</span> · ') + inlineCodeHTML(s.verdict),
+      state: '<span class="queue-state">' + escapeHtml(s.priority === 'high' ? t('vigie.high') : (s.kind === 'upkeep' ? '' : t('vigie.decision.' + (s.decision || 'fix')))) + '</span>',
+      when: timeAgo(s.createdAt)
+    });
+  }
+
+  // Une ligne repliée : elle dit combien et donne le premier titre, pour
+  // décider sans ouvrir. Elle se déplie sur place.
+  function queueFoldHTML(key, label, hint, rowsHTML) {
+    var open = !!state.inboxOpen[key];
+    return '<button class="queue-fold" data-queue-key="fold:' + escapeHtml(key) + '" data-action="inbox-fold" data-fold="' + escapeHtml(key) + '" aria-expanded="' + open + '">' +
+      '<span class="queue-go">' + uiIconHTML('chevron', 14) + '</span><span class="queue-fold-label">' + escapeHtml(label) + '</span>' +
+      (open ? '' : '<span class="queue-fold-hint">' + escapeHtml(hint) + '</span>') + '</button>' + (open ? rowsHTML : '');
+  }
+
+  function buildInboxInnerHTML() {
+    var q = inboxQueue();
+    var html = buildInboxHelloHTML(q);
+    html += q.groups.map(function (g) {
+      var p = state.projectsById[g.projectId];
+      var ideas = g.ideas.length ? queueFoldHTML('p:' + g.projectId, tCount('inbox.ideas', g.ideas.length),
+        g.ideas.map(function (s) { return s.title; }).join(', '), g.ideas.map(queueSignalHTML).join('')) : '';
+      return '<section class="signal-group" data-tint="' + projectTint(g.projectId) + '">' +
+        '<h2 class="signal-group-head">' + projectDotHTML(g.projectId) +
+          '<button class="queue-project" data-action="nav-project" data-project-id="' + g.projectId + '">' + escapeHtml(p ? p.name : '') + '</button></h2>' +
+        '<div class="rows">' + g.ships.map(queueShipHTML).join('') + g.tasks.map(queueTaskHTML).join('') +
+          g.urgent.map(queueSignalHTML).join('') + ideas + '</div></section>';
+    }).join('');
+    if (q.asleep.length) {
+      html += '<section class="signal-group queue-asleep"><div class="rows">' +
+        queueFoldHTML('asleep', tCount('inbox.asleep', q.asleep.length),
+          q.asleep.map(function (tk) { return tk.title; }).join(', '), q.asleep.map(queueTaskHTML).join('')) + '</div></section>';
+    }
+    return html;
+  }
+
+  function buildInboxHTML() {
+    return buildHeaderHTML() + '<div class="view-body"><div class="inbox-queue" id="inbox-queue">' + buildInboxInnerHTML() + '</div></div>';
+  }
+
+  // Sur événement d'agent, la file se réécrit en place : ni le défilement ni la
+  // ligne sous le clavier ne bougent.
+  function refreshInboxQueue() {
+    var el = document.getElementById('inbox-queue');
+    if (!el) return false;
+    var focused = document.activeElement && document.activeElement.getAttribute('data-queue-key');
+    // Les événements d'un agent sont fréquents : sans changement visible, on ne
+    // remplace pas la ligne sous le curseur.
+    var html = buildInboxInnerHTML();
+    if (el.queueHTML === html) return true;
+    el.queueHTML = html;
+    el.innerHTML = html;
+    if (focused) {
+      Array.prototype.forEach.call(el.querySelectorAll('[data-queue-key]'), function (r) {
+        if (r.getAttribute('data-queue-key') === focused) r.focus({ preventScroll: true });
+      });
+    }
+    return true;
+  }
+
+  // J et K parcourent la file, Entrée ouvre (c'est un bouton).
+  function stepInbox(delta) {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#inbox-queue [data-queue-key]'));
+    if (!rows.length) return;
+    var i = rows.indexOf(document.activeElement);
+    var next = i < 0 ? (delta > 0 ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, i + delta));
+    rows[next].focus();
+    rows[next].scrollIntoView({ block: 'nearest' });
+  }
+
+  // La tâche tranchée, la suivante est à un clic : on vide la file sans repasser
+  // par l'accueil.
+  function buildNextReviewHTML(task) {
+    if (task.status !== 'accepted' && task.status !== 'cancelled') return '';
+    // Seulement dans l'élan : sur une tâche tranchée il y a longtemps, qu'on
+    // rouvre pour la consulter, ce bouton n'aurait rien à faire là.
+    if (Date.now() - new Date(task.updatedAt).getTime() > 10 * 60 * 1000) return '';
+    var queue = inboxQueue().tasks.filter(function (tk) { return tk.status === 'review' && tk.id !== task.id; });
+    if (!queue.length) return '';
+    var next = queue.filter(function (tk) { return tk.projectId === task.projectId; })[0] || queue[0];
+    return '<button class="btn-primary btn-next-review" data-action="open-task" data-task-id="' + next.id + '" title="' + escapeHtml(next.title) + '">' +
+      escapeHtml(tCount('inbox.next', queue.length)) + '</button>';
   }
 
   // Le titre du chantier est le titre de la page, pas une ligne de la barre du
@@ -5388,15 +5663,12 @@
     return buildTaskListShell(ctx.tasksAll, ctx.opts);
   }
 
-  function buildInboxHTML() {
-    var ctx = currentTaskListContext();
-    return buildTaskListShell(ctx.tasksAll, ctx.opts);
-  }
-
   // Rafraîchit uniquement les pilules de filtre + la liste de tâches (pas le
   // panneau de détail, jamais le conteneur des messages) : utilisé par les
   // gestionnaires SSE task pour éviter un rendu complet.
   function refreshTaskListAndFilters() {
+    if (state.screen === 'inbox') return refreshInboxQueue();
+    if (state.taskId) { patchTaskCrumb(); return true; }
     var ctx = currentTaskListContext();
     if (!ctx) return false;
     var pane = document.querySelector('.task-list-pane');
@@ -5562,12 +5834,35 @@
     var canReassign = task.status !== 'running' && others.length > 0;
     var innerHTML = '<span class="agent-avatar-sm" style="background:' + soft + '">' + agent.emoji + '</span>' + escapeHtml(agent.name);
     if (!canReassign) {
-      return '<span class="agent-chip">' + innerHTML + '</span>';
+      return '<span class="agent-chip">' + innerHTML + '</span>' + buildReviewerChipHTML(task);
     }
     return '<span class="agent-chip-wrap">' +
       '<button class="agent-chip agent-chip-btn" data-action="toggle-reassign-menu" data-task-id="' + task.id + '" title="' + escapeHtml(t('reassign.tooltip')) + '" aria-label="' + escapeHtml(t('reassign.tooltip')) + '">' + innerHTML + '</button>' +
       buildReassignMenuHTML(task) +
-      '</span>';
+      '</span>' + buildReviewerChipHTML(task);
+  }
+
+  // Le binôme se lit à côté de l'agent : son relecteur, ou l'invitation à en
+  // prendre un tant que la tâche n'est pas tranchée.
+  function buildReviewerChipHTML(task) {
+    var r = task.reviewerId && state.agentsById[task.reviewerId];
+    var done = task.status === 'accepted' || task.status === 'cancelled';
+    var list = reviewerCandidates(task.agentId).filter(function (a) { return a.id !== task.reviewerId; });
+    if (done || (!r && !list.length)) {
+      return r ? '<span class="agent-chip"><span class="agent-avatar-sm" style="background:' + softColor(r.color) + '">' + r.emoji + '</span>' + escapeHtml(r.name) + '</span>' : '';
+    }
+    var items = list.map(function (a) {
+      return '<button class="reassign-item" data-action="set-reviewer" data-task-id="' + task.id + '" data-agent-id="' + a.id + '">' +
+        '<span class="reassign-item-avatar" style="background:' + softColor(a.color) + '">' + a.emoji + '</span>' +
+        '<span class="reassign-item-info"><span class="reassign-item-name">' + escapeHtml(a.name) + '</span>' +
+        '<span class="reassign-item-model mono">' + escapeHtml(a.model || '') + '</span></span></button>';
+    }).join('');
+    if (r) items += '<button class="reassign-item" data-action="set-reviewer" data-task-id="' + task.id + '" data-agent-id="">' + escapeHtml(t('peer.remove')) + '</button>';
+    var label = r ? t('peer.change', { name: r.name }) : t('peer.add');
+    return '<span class="agent-chip-wrap">' +
+      '<button class="agent-chip agent-chip-btn' + (r ? '' : ' agent-chip-add') + '" data-action="toggle-reassign-menu" data-task-id="peer-' + task.id + '" title="' + escapeHtml(label) + '">' +
+      (r ? '<span class="agent-avatar-sm" style="background:' + softColor(r.color) + '">' + r.emoji + '</span>' + escapeHtml(r.name) : '+ ' + escapeHtml(t('peer.add'))) + '</button>' +
+      '<div class="reassign-menu hidden" data-reassign-menu="peer-' + task.id + '">' + items + '</div></span>';
   }
 
   function closeAllReassignMenus() {
@@ -5770,8 +6065,7 @@
         var approve = rvBtn(RV_PRIMARY, 'review-approve', id, t('review.action.' + (key === 'read' ? 'approve' : 'approveTest')), ' data-step="' + key + '"');
         var changes = rvBtn(RV_SECONDARY, 'review-request-changes', id, t('review.action.requestChanges'), ' data-step="' + key + '"');
         if (key === 'read') {
-          var diffBtn = state.panelTab === 'diff' ? '' : '<button class="' + RV_SECONDARY + '" data-action="set-tab" data-panel-tab="diff">' + escapeHtml(t('review.read.openDiff')) + '</button>';
-          v.actions = diffBtn + changes + approve;
+          v.actions = changes + approve;
         } else {
           // Un seul bouton, toujours à la même place : le verdict se rend dans
           // la fenêtre de la recette, là où l'on essaie (buildPreviewVerdictHTML).
@@ -5825,24 +6119,29 @@
     var foot = '';
     if (open) {
       var v = open.view;
+      // Le bouton dit déjà quoi faire. Un texte ne reste que s'il apprend
+      // quelque chose : la vérification, un échec, un verdict, une étape sautée.
+      var bad = open.step.state === 'fail' || open.step.state === 'stale';
+      var said = open.step.key === 'check' || bad || open.step.state === 'changes';
+      if (!bad && !v.warn) v.hint = '';
+      if (v.warn || !said) { v.title = ''; v.meta = ''; }
       foot = '<div class="rv-foot rv-foot-' + open.step.state + (v.warn ? ' rv-foot-warn' : '') + '">' +
         '<div class="rv-foot-row">' +
-          '<div class="rv-foot-text">' +
-            '<div class="rv-foot-title">' +
+          (v.title || v.hint ? '<div class="rv-foot-text">' +
+            (v.title ? '<div class="rv-foot-title">' +
               // Le titre d'une vérification terminée ouvre son journal : c'est
               // là qu'on clique pour savoir ce qui a tourné.
               (v.titleAction
                 ? '<button class="rv-foot-toggle" data-action="' + v.titleAction + '" data-task-id="' + task.id + '" aria-expanded="' + (checkLogOpen(task, info) ? 'true' : 'false') + '">' +
                   escapeHtml(v.title) + '<svg class="rv-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.25 8 9.75l3.5-3.5"/></svg></button>'
                 : escapeHtml(v.title)) +
-              (v.meta ? '<span class="rv-foot-meta">' + v.meta + '</span>' : '') + '</div>' +
+              (v.meta ? '<span class="rv-foot-meta">' + v.meta + '</span>' : '') + '</div>' : '') +
             (v.hint ? '<div class="rv-foot-hint">' + escapeHtml(v.hint) + '</div>' : '') +
-          '</div>' +
+          '</div>' : '') +
           (v.actions ? '<div class="rv-actions">' + v.actions + '</div>' : '') +
-        '</div>' + v.body +
-        '</div>';
+        '</div></div>';
     }
-    return '<div class="review-flow"><div class="rv-track">' + parts.join('') + '</div>' + foot + '</div>';
+    return { track: '<div class="rv-track">' + parts.join('') + '</div>', foot: foot, body: open ? open.view.body : '' };
   }
 
   function selectReviewStep(taskId, step) {
@@ -5939,7 +6238,7 @@
       var active = state.panelTab === tk;
       var isNew = tk === 'chat' && task.unread && !active;
       return '<button class="tab ' + (active ? 'tab-active' : '') + '" role="tab" data-tab="' + tabDataAttr[tk] + '" data-action="set-tab" data-panel-tab="' + tk + '">' +
-        escapeHtml(tabLabels[tk]) + '<span class="tab-count">' + tabCounts[tk] + '</span>' +
+        escapeHtml(tabLabels[tk]) + (tabCounts[tk] ? '<span class="tab-count">' + tabCounts[tk] + '</span>' : '') +
         (isNew ? '<span class="tab-dot"></span>' : '') + '</button>';
     }).join('');
 
@@ -6013,45 +6312,31 @@
     // reprend la main, c'est l'information du moment.
     var inReview = task.status === 'review' && !task.rebasing;
     var previewBtnHTML = buildTaskPreviewButtonHTML(task);
+    var flow = inReview ? buildReviewFlowHTML(task, secondaryBtnHTML) : null;
+    // À gauche ce qu'on lit (la tâche), à droite ce qu'on en fait : les étapes
+    // de la revue et les boutons de l'étape ouverte, ou l'état et son action.
     return '<div class="detail-head">' +
-        '<div class="detail-head-row">' +
-          buildTaskGlyphHTML(task) +
+        '<div class="detail-top">' +
           '<div class="detail-head-main">' +
-            '<div class="detail-title">' + escapeHtml(task.title) + '</div>' +
+            '<h1 class="detail-title">' + escapeHtml(task.title) + '</h1>' +
             '<div class="detail-meta">' +
               buildAgentChipHTML(task, agent, soft) +
-              '<span class="mono">' + escapeHtml(task.branch || '') + '</span>' +
               (multiRepo && task.repoName ? '<span class="repo-chip">' + escapeHtml(task.repoName) + '</span>' : '') +
-              (task.commitsCount ? '<span class="repo-chip">' + escapeHtml(tCount('ship.commits', task.commitsCount)) + '</span>' : '') +
+              '<span class="detail-branch mono" title="' + escapeHtml(task.branch || '') + '">' + escapeHtml(task.branch || '') + '</span>' +
+              menuHTML +
             '</div>' +
+            behindRow + waitingRow +
           '</div>' +
-          menuHTML +
-          '<button class="icon-btn" data-action="close-panel" aria-label="' + escapeHtml(t('common.close')) + '">✕</button>' +
+          '<div class="detail-decide">' +
+            (inReview ? flow.track + flow.foot
+              : buildStatusBadgeHTML(task) +
+                '<div class="action-row">' + '<span class="checks">' + renderChecks(task.checks) + '</span>' +
+                  previewBtnHTML + secondaryBtnHTML + primaryBtnHTML + buildNextReviewHTML(task) + '</div>') +
+          '</div>' +
         '</div>' +
-        (inReview
-          ? behindRow + buildReviewFlowHTML(task, secondaryBtnHTML)
-          : buildStatusBadgeHTML(task) +
-            behindRow +
-            waitingRow +
-            '<div class="action-row">' + primaryBtnHTML +
-              secondaryBtnHTML +
-              previewBtnHTML +
-              '<span class="checks">' + renderChecks(task.checks) + '</span>' +
-            '</div>') +
-        '<div class="tabs">' + tabsHTML + '</div>' +
+        (flow ? flow.body : '') +
+        '<div class="tabs" role="tablist">' + tabsHTML + '</div>' +
       '</div>';
-  }
-
-  // La poignée d'agrandissement se tient sur la frontière qu'elle déplace : le
-  // bord gauche du panneau, à mi-hauteur. Une flèche dit dans quel sens le
-  // panneau va partir ; F fait la même chose au clavier.
-  function panelHandleLabel() {
-    return (state.panelExpanded ? t('panel.collapse') : t('panel.expand')) + ' (F)';
-  }
-  function buildPanelHandleHTML() {
-    return '<button class="panel-handle" data-action="toggle-panel-expand" aria-label="' + escapeHtml(panelHandleLabel()) + '" title="' + escapeHtml(panelHandleLabel()) + '">' +
-      '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 3.5 5.5 8l4.5 4.5"/></svg>' +
-      '</button>';
   }
 
   function buildDetailPanelHTML(task) {
@@ -6064,12 +6349,11 @@
     else if (state.panelTab === 'files') bodyHTML = buildDeliverablesHTML(task);
     else if (state.panelTab === 'history') bodyHTML = buildHistoryHTML(task);
 
-    return '<aside class="detail-panel">' +
-      buildPanelHandleHTML() +
+    return '<section class="detail-panel">' +
       (err ? '<div class="detail-error">' + escapeHtml(err) + '</div>' : '') +
       buildDetailHeadHTML(task) +
-      '<div class="tab-body">' + bodyHTML + '</div>' +
-      '</aside>';
+      '<div class="tab-body tab-body-' + state.panelTab + '">' + bodyHTML + '</div>' +
+      '</section>';
   }
 
   // Rafraîchit uniquement l'en-tête du détail (glyphe, badge de statut,
@@ -6166,7 +6450,14 @@
     if (parseMarker('interrupted', m.text)) {
       return '<div class="msg-system msg-system-warning">' + escapeHtml(t('chat.interrupted')) + '</div>';
     }
+    if (parseMarker('peer-limit', m.text)) {
+      return '<div class="msg-system msg-system-warning">' + escapeHtml(t('peer.limit')) + '</div>';
+    }
     var isUser = m.author === 'user';
+    if (m.agentId) agent = state.agentsById[m.agentId] || { emoji: '', name: m.authorName, color: '#ccc' };
+    var toAgent = m.to && state.agentsById[m.to];
+    var tag = m.verdict ? '<span class="msg-verdict msg-verdict-' + escapeHtml(m.verdict) + '">' + escapeHtml(t('peer.verdict.' + m.verdict)) + '</span>'
+      : (toAgent ? '<span class="msg-to">' + escapeHtml(t('peer.to', { name: toAgent.name })) + '</span>' : '');
     var emoji = isUser ? '🙂' : (agent.emoji || '');
     var bg = isUser ? '#eeece6' : softColor(agent.color);
     var name = m.authorName || (isUser ? t('chat.you') : (agent.name || ''));
@@ -6182,7 +6473,7 @@
     return '<div class="message">' +
       '<span class="msg-avatar" style="background:' + bg + '">' + emoji + '</span>' +
       '<div class="msg-body">' +
-        '<div class="msg-head"><span class="msg-name">' + escapeHtml(name) + '</span><span class="msg-time">' + formatTime(m.createdAt) + '</span>' + actions + '</div>' +
+        '<div class="msg-head"><span class="msg-name">' + escapeHtml(name) + '</span>' + tag + '<span class="msg-time">' + formatTime(m.createdAt) + '</span>' + actions + '</div>' +
         (m.text ? '<div class="msg-text">' + renderMarkdown(m.text) + '</div>' : '') +
         buildMessageAttachmentsHTML(m) +
       '</div></div>';
@@ -6218,21 +6509,82 @@
   // travaille. Sans elle, un agent qui réfléchit trois minutes est indiscernable
   // d'un agent bloqué.
   function buildThinkingHTML(task, agent) {
-    if (!task || task.status !== 'running') return '';
-    return '<div class="msg-thinking" id="conversation-thinking">' +
+    agent = threadWorker(task, agent);
+    if (!agent) return '';
+    return '<div class="msg-thinking" id="conversation-thinking" data-agent-id="' + escapeHtml(agent.id || '') + '">' +
       '<span class="msg-avatar" style="background:' + softColor(agent.color) + '">' + (agent.emoji || '') + '</span>' +
       '<div class="msg-body">' +
         '<div class="msg-head"><span class="msg-name">' + escapeHtml(agent.name || '') + '</span>' +
-          '<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>' +
+          '<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+          (peerRunning(task) ? '<button class="thinking-stop" data-action="interrupt" data-task-id="' + task.id + '">' + escapeHtml(t('peer.stop')) + '</button>' : '') + '</div>' +
         '<div class="thinking-line" aria-live="polite">' + thinkingLineInnerHTML(task, agent) + '</div>' +
       '</div></div>';
+  }
+
+  // Le relecteur du binôme est au travail (relecture, ou réponse à l'humain).
+  function peerRunning(task) {
+    return !!(task && task.status !== 'running' && task.peer && task.peer.running);
+  }
+
+  // Qui a la parole dans le fil : l'agent de la tâche, son relecteur, personne.
+  function threadWorker(task, agent) {
+    if (!task) return null;
+    if (task.status === 'running') return agent;
+    return peerRunning(task) ? state.agentsById[task.reviewerId] || null : null;
+  }
+
+  // Une tâche que son relecteur lit n'attend pas encore l'humain.
+  function inPeerReview(task) {
+    return peerRunning(task) && task.peer.kind === 'review';
+  }
+
+  // À qui l'on parle : l'agent qui code, ou son relecteur. Changé en place pour
+  // ne pas perdre ce qui est déjà écrit.
+  function buildComposerToHTML(task, agent) {
+    var r = task.reviewerId && state.agentsById[task.reviewerId];
+    if (!r) return '<span class="composer-model"><span class="agent-avatar-sm" style="background:' + softColor(agent.color) + '">' + agent.emoji + '</span>' + escapeHtml(agent.model || '') + '</span>';
+    var to = state.composerTo[task.id] === r.id ? r.id : agent.id;
+    return '<span class="composer-to" role="group">' + [agent, r].map(function (a) {
+      return '<button class="composer-to-btn' + (a.id === to ? ' is-on' : '') + '" data-action="composer-to" data-task-id="' + task.id + '" data-agent-id="' + a.id + '" aria-pressed="' + (a.id === to) + '" title="' + escapeHtml(t('peer.talkTo', { name: a.name })) + '">' +
+        '<span class="agent-avatar-sm" style="background:' + softColor(a.color) + '">' + a.emoji + '</span><span>' + escapeHtml(a.name) + '</span></button>';
+    }).join('') + '</span>';
+  }
+
+  function setComposerTo(taskId, agentId) {
+    var task = state.tasksById[taskId];
+    if (!task) return;
+    state.composerTo[taskId] = agentId === task.reviewerId ? agentId : '';
+    var el = document.querySelector('.composer-to');
+    if (el) el.outerHTML = buildComposerToHTML(task, state.agentsById[task.agentId]);
+    var input = document.getElementById('composer-input');
+    if (!input) return;
+    input.placeholder = composerPlaceholder(task, state.agentsById[task.agentId]);
+    input.focus();
+  }
+
+  function composerPlaceholder(task, agent) {
+    var r = task.reviewerId && state.composerTo[task.id] === task.reviewerId && state.agentsById[task.reviewerId];
+    return r ? t('peer.placeholder', { name: r.name }) : t('chat.placeholder', { name: agent.name });
+  }
+
+  function setReviewer(taskId, agentId) {
+    closeAllReassignMenus();
+    api('/api/tasks/' + taskId + '/reviewer', { method: 'POST', body: { agentId: agentId || '' } }).then(function (task) {
+      state.composerTo[taskId] = '';
+      upsertTask(task);
+      renderMain();
+    }).catch(function (e) {
+      showDetailError(taskId, (e && e.message) || t('errors.reassignFailed'));
+    });
   }
 
   function thinkingLineInnerHTML(task, agent) {
     if (task.liveActivity) {
       return '<span class="live-line mono"><span class="live-dot"></span><span class="shimmer">' + escapeHtml(task.liveActivity) + '</span></span>';
     }
-    return '<span class="thinking-label shimmer">' + escapeHtml(t('chat.working')) + '</span>';
+    var key = !peerRunning(task) ? 'chat.working'
+      : (task.peer.kind === 'ask' ? 'peer.answering' : (task.checking ? 'peer.waitingCheck' : 'peer.reviewing'));
+    return '<span class="thinking-label shimmer">' + escapeHtml(t(key)) + '</span>';
   }
 
   // Met l'indicateur à jour sans toucher aux messages. Appelé sur chaque
@@ -6246,7 +6598,8 @@
     var task = state.tasksById[taskId];
     var agent = (task && state.agentsById[task.agentId]) || { emoji: '', name: '', color: '#ccc' };
     var existing = document.getElementById('conversation-thinking');
-    if (!task || task.status !== 'running') {
+    var worker = threadWorker(task, agent);
+    if (!worker) {
       if (existing) existing.remove();
       if (!container.children.length) {
         container.innerHTML = '<div class="empty-note">' + escapeHtml(t('conversation.empty')) + '</div>';
@@ -6254,6 +6607,7 @@
       return;
     }
     var atBottom = isScrolledToBottom(container) && !isSelectionActiveIn(container);
+    if (existing && existing.getAttribute('data-agent-id') !== (worker.id || '')) { existing.remove(); existing = null; }
     if (existing) {
       var line = existing.querySelector('.thinking-line');
       if (line) line.innerHTML = thinkingLineInnerHTML(task, agent);
@@ -6281,7 +6635,7 @@
       ? '<div class="composer-mode"><span>' + escapeHtml(t('review.changes.bar', { name: agent.name })) + '</span>' +
         '<button class="icon-btn composer-mode-close" data-action="review-cancel-changes" aria-label="' + escapeHtml(t('common.cancel')) + '" title="' + escapeHtml(t('common.cancel')) + '">✕</button></div>'
       : '';
-    var placeholder = changes ? t('review.changes.placeholder') : t('chat.placeholder', { name: agent.name });
+    var placeholder = changes ? t('review.changes.placeholder') : composerPlaceholder(task, agent);
     return '<div class="conversation" id="conversation-list">' + items + thinking + '</div>' +
       '<div class="composer-wrap">' + buildConvJumpHTML() + '<div class="composer' + (changes ? ' composer-changes' : '') + '">' +
         changesBar +
@@ -6292,7 +6646,7 @@
             ' title="' + escapeHtml(t('chat.attach')) + '" aria-label="' + escapeHtml(t('chat.attach')) + '">' + attachIconHTML() + '</button>' +
           '<input type="file" id="composer-file" class="hidden" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-scope="task:' + task.id + '">' +
           micButtonHTML('composer-input', task.id) +
-          '<span class="composer-model"><span class="agent-avatar-sm" style="background:' + softColor(agent.color) + '">' + agent.emoji + '</span>' + escapeHtml(agent.model || '') + '</span>' +
+          (changes ? '' : buildComposerToHTML(task, agent)) +
           '<button class="btn-send" data-action="send-message" data-task-id="' + task.id + '" disabled>' + escapeHtml(changes ? t('review.changes.send') : t('chat.send')) + '</button>' +
         '</div>' +
       '</div></div>';
@@ -6588,11 +6942,12 @@
   function micButtonHTML(target, taskId) {
     if (!SpeechRec || !window.isSecureContext) return '';
     var on = !!state.dictation && state.dictation.target === target;
-    return '<button class="composer-mic' + (on ? ' is-listening' : '') + '" data-action="toggle-dictation" data-target="' + target + '"' +
+    var big = target === 'new-task-title' || target === 'new-card-title';
+    return '<button class="composer-mic' + (big ? ' mic-big' : '') + (on ? ' is-listening' : '') + '" data-action="toggle-dictation" data-target="' + target + '"' +
       (taskId ? ' data-task-id="' + taskId + '"' : '') +
       ' title="' + escapeHtml(t('chat.speakHint')) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      (on ? '<span class="mic-live" aria-hidden="true"></span>' : uiIconHTML('mic', 14)) +
-      '<span>' + escapeHtml(on ? t('chat.listening') : t('chat.speak')) + '</span></button>';
+      (on ? '<span class="mic-live" aria-hidden="true"></span>' : uiIconHTML('mic', big ? 16 : 14)) +
+      '<span>' + escapeHtml(on ? t('chat.listening') : t(big ? 'chat.dictate' : 'chat.speak')) + '</span></button>';
   }
 
   function refreshMicButton() {
@@ -6633,12 +6988,14 @@
       }
       input.value = base + finalText + interim;
       if (target === 'composer-input') { autoGrowComposer(input); refreshComposerState(); }
+      if (target === 'new-task-title') autoGrowComposer(input);
+      if (target.indexOf('new-task-') === 0) prefillPullRequest();
     };
     rec.onerror = function (ev) {
       if (ev.error === 'no-speech' || ev.error === 'aborted') return;
       var msg = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? t('chat.micDenied') : t('chat.micError', { error: ev.error });
       if (taskId) { showDetailError(taskId, msg); return; }
-      var errEl = document.getElementById('new-task-error');
+      var errEl = document.getElementById('new-task-error') || document.getElementById('new-card-error');
       if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
     };
     rec.onend = function () {
@@ -6657,6 +7014,9 @@
     var text = el.value.trim();
     var attachments = attachPayload(taskId);
     if (!text && !attachments.length) return;
+    var tk = state.tasksById[taskId];
+    var to = state.changesModeTask !== taskId && tk && tk.reviewerId && state.composerTo[taskId] === tk.reviewerId ? tk.reviewerId : '';
+    if (to && attachments.length) { showDetailError(taskId, t('peer.noImage')); return; }
     el.value = '';
     // La bande de vignettes part avec le message : elle est rendue par le
     // composeur, donc il faut le reconstruire.
@@ -6679,14 +7039,89 @@
       if (sendBtn) sendBtn.textContent = t('chat.send');
     }
     verdict.then(function () {
-      return api('/api/tasks/' + taskId + '/messages', { method: 'POST', body: { text: text, attachments: attachments } });
+      return api('/api/tasks/' + taskId + '/messages', { method: 'POST', body: { text: text, attachments: attachments, to: to || undefined } });
     })
-      .catch(function () {})
+      .catch(function (e) {
+        // Rien n'est parti : le texte revient dans le champ, avec la raison.
+        var back = document.getElementById('composer-input');
+        if (back && !back.value) back.value = text;
+        showDetailError(taskId, (e && e.message) || t('review.error'));
+      })
       .then(function () {
         var el2 = document.getElementById('composer-input');
         if (el2) el2.disabled = false;
         syncComposer();
       });
+  }
+
+  // ---------------------------------------------------------------------
+  // Infobulles : tout attribut title devient une bulle maison
+  // ---------------------------------------------------------------------
+
+  // Le code continue d'écrire des `title`, rien d'autre à apprendre. Au premier
+  // passage, la bulle retire l'attribut pour que celle du navigateur ne vienne
+  // pas par-dessus, et garde un nom accessible à ce qui n'a pas de texte. La
+  // première attend un instant ; les suivantes, tant qu'on parcourt, non.
+  var tip = { el: null, target: null, timer: 0, hiddenAt: 0 };
+
+  function tipTarget(node) {
+    var el = node && node.closest && node.closest('[title], [data-tip]');
+    if (!el) return null;
+    if (el.hasAttribute('title')) {
+      var text = el.getAttribute('title');
+      el.removeAttribute('title');
+      if (text) el.setAttribute('data-tip', text); else el.removeAttribute('data-tip');
+      if (text && !el.textContent.trim() && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', text);
+    }
+    return el.getAttribute('data-tip') ? el : null;
+  }
+
+  function showTip(el) {
+    if (!el.isConnected) return;
+    if (!tip.el) {
+      tip.el = document.createElement('div');
+      tip.el.className = 'tip';
+      tip.el.id = 'tip';
+      tip.el.setAttribute('role', 'tooltip');
+      document.body.appendChild(tip.el);
+    }
+    var text = el.getAttribute('data-tip');
+    // Un raccourci entre parenthèses, en fin de phrase, devient une touche.
+    var m = /^(.*\S)\s*\(((?:Ctrl|Cmd|⌘|Alt|Maj|Shift)[^()]*|[A-Z])\)$/.exec(text);
+    tip.el.innerHTML = escapeHtml(m ? m[1] : text) + (m ? '<kbd>' + escapeHtml(m[2]) + '</kbd>' : '');
+    el.setAttribute('aria-describedby', 'tip');
+    tip.target = el;
+    var r = el.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    var w = tip.el.offsetWidth, h = tip.el.offsetHeight;
+    var below = r.bottom + 8 + h <= window.innerHeight - 6;
+    tip.el.style.left = Math.round(Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2))) + 'px';
+    tip.el.style.top = Math.round(below ? r.bottom + 8 : Math.max(6, r.top - h - 8)) + 'px';
+    tip.el.classList.toggle('tip-up', !below);
+    tip.el.classList.add('tip-on');
+  }
+
+  function hideTip() {
+    clearTimeout(tip.timer);
+    if (tip.target) { tip.target.removeAttribute('aria-describedby'); tip.target = null; tip.hiddenAt = Date.now(); }
+    if (tip.el) tip.el.classList.remove('tip-on');
+  }
+
+  function wireTips() {
+    function enter(node, now) {
+      var el = tipTarget(node);
+      if (el === tip.target && el) return;
+      hideTip();
+      if (!el) return;
+      tip.timer = setTimeout(function () { showTip(el); }, now || Date.now() - tip.hiddenAt < 400 ? 0 : 320);
+    }
+    document.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') enter(e.target); });
+    document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches(':focus-visible') && !isTypingTarget(e.target)) enter(e.target); });
+    document.addEventListener('focusout', hideTip);
+    document.addEventListener('pointerdown', hideTip, true);
+    document.addEventListener('keydown', hideTip, true);
+    document.addEventListener('scroll', hideTip, true);
+    // Un rendu venu d'un agent peut emporter l'élément survolé.
+    new MutationObserver(function () { if (tip.target && !tip.target.isConnected) hideTip(); }).observe(document.body, { childList: true, subtree: true });
   }
 
   // ---------------------------------------------------------------------
@@ -6699,8 +7134,10 @@
     state.loading[key] = true;
     api('/api/tasks/' + taskId + '/diff').then(function (data) {
       state.diffByTask[taskId] = data || { files: [] };
-    }).catch(function () {
-      state.diffByTask[taskId] = { files: [] };
+    }).catch(function (e) {
+      // Un diff illisible n'est pas un diff vide : « Aucune modification » au
+      // moment d'accepter serait un mensonge.
+      state.diffByTask[taskId] = { files: [], error: (e && e.message) || t('diff.error') };
     }).then(function () {
       delete state.loading[key];
       renderMain();
@@ -6874,6 +7311,9 @@
     if (!diff) {
       loadDiff(task.id);
       return '<div class="conv-loading">' + escapeHtml(t('common.loading')) + '</div>';
+    }
+    if (diff.error) {
+      return '<div class="empty-note diff-error">' + escapeHtml(t('diff.error')) + '<div class="mono">' + escapeHtml(diff.error) + '</div></div>';
     }
     if (!diff.files || diff.files.length === 0) {
       return '<div class="empty-note">' + escapeHtml(t('diff.empty')) + '</div>';
@@ -7337,9 +7777,16 @@
     var prevScroll = prevConv ? prevConv.scrollTop : null;
     var prevDiff = document.getElementById('diff-scroll');
     var prevDiffScroll = prevDiff ? prevDiff.scrollTop : null;
+    // Même écran, même endroit : un événement d'agent ne remonte pas la liste.
+    var prevBody = mainEl.querySelector('.view-body, .task-list-pane');
+    var prevBodyScroll = prevBody && mainEl.dataset.route === location.hash ? prevBody.scrollTop : 0;
+    mainEl.dataset.route = location.hash;
 
     document.documentElement.setAttribute('data-tint', state.projectId ? String(projectTint(state.projectId)) : 'none');
     mainEl.innerHTML = buildMainHTML();
+
+    var newBody = prevBodyScroll && mainEl.querySelector('.view-body, .task-list-pane');
+    if (newBody) newBody.scrollTop = prevBodyScroll;
 
     var newDiff = document.getElementById('diff-scroll');
     if (newDiff) {
@@ -7420,21 +7867,21 @@
     var html = '';
     if (projects.length) {
       html += '<div class="search-group-label">' + escapeHtml(t('common.projects')) + '</div>' + projects.map(function (p) {
-        return '<button class="search-result" data-action="search-goto-project" data-project-id="' + p.id + '"><span class="hash">#</span>' + escapeHtml(p.name) + '</button>';
+        return '<button class="search-result" data-action="search-goto-project" data-project-id="' + p.id + '">' + projectFaceHTML(p) + escapeHtml(p.name) + '</button>';
       }).join('');
     }
     if (cards.length) {
       html += '<div class="search-group-label">' + escapeHtml(t('common.workstreamsWord')) + '</div>' + cards.map(function (c) {
         var p = state.projectsById[c.projectId];
-        return '<button class="search-result" data-action="search-goto-card" data-card-id="' + c.id + '"><span class="mono">#' + c.ref + '</span> ' +
-          escapeHtml(c.title) + '<span class="muted-sm">' + (p ? escapeHtml(p.name) : '') + '</span></button>';
+        return '<button class="search-result" data-action="search-goto-card" data-card-id="' + c.id + '">' + faceHTML(uiIconHTML('projects', 13), 'face-empty') +
+          '<span class="search-title">' + escapeHtml(c.title) + '</span>' + '<span class="muted-sm">' + (p ? escapeHtml(p.name) : '') + '</span></button>';
       }).join('');
     }
     if (tasks.length) {
       html += '<div class="search-group-label">' + escapeHtml(t('common.tasksWord')) + '</div>' + tasks.map(function (t) {
         var p = state.projectsById[t.projectId];
-        return '<button class="search-result" data-action="search-goto-task" data-task-id="' + t.id + '"><span class="mono">#' + t.ref + '</span> ' +
-          escapeHtml(t.title) + '<span class="muted-sm">' + (p ? escapeHtml(p.name) : '') + '</span></button>';
+        return '<button class="search-result" data-action="search-goto-task" data-task-id="' + t.id + '">' + taskFaceHTML(t) +
+          '<span class="search-title">' + escapeHtml(t.title) + '</span>' + '<span class="muted-sm">' + (p ? escapeHtml(p.name) : '') + '</span></button>';
       }).join('');
     }
     return html;
@@ -7557,7 +8004,7 @@
       ] },
       { label: t('shortcuts.sectionTask'), rows: [
         [['⏎'], t('shortcuts.sendMessage')],
-        [['F'], t('shortcuts.expandPanel')],
+        [['J', 'K'], t('shortcuts.inboxNav')],
         [['J', 'K'], t('shortcuts.diffNav')]
       ] }
     ];
@@ -7592,19 +8039,77 @@
       agentWarningExtrasHTML(agent.warning, agent.id) + '</div>';
   }
 
-  // Groupe de radios : un seul arrêt de tabulation, les flèches changent
-  // d'agent (tabindex roulant, cf. moveAgentChoice). Partagé par la modale de
-  // création de tâche et celle du plan de tâches, qui n'en montre qu'une partie.
+  // On choisit un collègue, pas une configuration : un visage et un prénom, le
+  // modèle en infobulle. Groupe de radios : un seul arrêt de tabulation, les
+  // flèches changent d'agent (tabindex roulant, cf. moveAgentChoice). Partagé
+  // par la modale de création de tâche et celle du plan de tâches. Les agents
+  // mal installés passent en dernier, estompés.
   function buildAgentChoicesHTML(agents) {
-    return agents.map(function (a) {
+    return sortUsable(agents).map(function (a) {
       var isSel = a.id === modalAgentId;
-      var warn = a.warning ? '<span class="agent-warning" title="' + escapeHtml(agentWarningText(a.warning)) + '">⚠</span>' : '';
-      return '<button class="agent-choice ' + (isSel ? 'selected' : '') + '" data-action="pick-agent" data-agent-id="' + a.id + '"' +
-        ' role="radio" aria-checked="' + (isSel ? 'true' : 'false') + '" tabindex="' + (isSel ? '0' : '-1') + '">' +
+      return '<button class="agent-choice ' + (isSel ? 'selected' : '') + (a.warning ? ' is-broken' : '') + '" data-action="pick-agent" data-agent-id="' + a.id + '"' +
+        ' role="radio" aria-checked="' + (isSel ? 'true' : 'false') + '" tabindex="' + (isSel ? '0' : '-1') + '"' +
+        ' title="' + escapeHtml(a.warning ? agentWarningText(a.warning) : (a.model || a.name)) + '">' +
         '<span class="agent-choice-avatar" style="background:' + softColor(a.color) + '">' + a.emoji + '</span>' +
-        '<span class="agent-choice-info"><span class="agent-choice-name">' + escapeHtml(a.name) + warn + '</span>' +
-        '<span class="agent-choice-model mono">' + escapeHtml(a.model || '') + '</span></span></button>';
+        '<span class="agent-choice-name">' + escapeHtml(a.name) + '</span></button>';
     }).join('');
+  }
+
+  function sortUsable(agents) {
+    return agents.filter(function (a) { return !a.warning; }).concat(agents.filter(function (a) { return a.warning; }));
+  }
+
+  // Qui peut relire : les agents dont la lecture seule est garantie, sauf
+  // celui qui code.
+  function reviewerCandidates(coderId) {
+    return sortUsable(planCapableAgents().filter(function (a) { return a.id !== coderId; }));
+  }
+
+  function buildReviewerChoicesHTML() {
+    if (modalReviewerId === modalAgentId) modalReviewerId = '';
+    var list = reviewerCandidates(modalAgentId);
+    if (!list.length) return '';
+    var none = { id: '', name: t('newTask.reviewerNone'), emoji: '🙂', color: '#b8b8b8' };
+    var r = state.agentsById[modalReviewerId];
+    return '<div class="nt-label">' + escapeHtml(t('newTask.reviewer')) + '</div>' +
+      '<div class="agent-choices agent-choices-sm" role="group" aria-label="' + escapeHtml(t('newTask.reviewer')) + '">' +
+      [none].concat(list).map(function (a) {
+        var on = a.id === modalReviewerId;
+        return '<button class="agent-choice ' + (on ? 'selected' : '') + (a.warning ? ' is-broken' : '') + '" data-action="pick-reviewer" data-agent-id="' + a.id + '" aria-pressed="' + on + '"' +
+          ' title="' + escapeHtml(a.warning ? agentWarningText(a.warning) : (a.model || a.name)) + '">' +
+          '<span class="agent-choice-avatar" style="background:' + softColor(a.color) + '">' + a.emoji + '</span>' +
+          '<span class="agent-choice-name">' + escapeHtml(a.name) + '</span></button>';
+      }).join('') + '</div>' +
+      (r ? '<div class="nt-hint">' + escapeHtml(t('newTask.reviewerHint', { name: r.name })) + '</div>' : '') +
+      buildAgentChoiceWarningHTML(r);
+  }
+
+  function pickReviewerInModal(agentId) {
+    modalReviewerId = agentId || '';
+    refreshReviewerChoices();
+    var el = document.querySelector('#reviewer-choices .agent-choice.selected');
+    if (el) el.focus();
+  }
+
+  function refreshReviewerChoices() {
+    var el = document.getElementById('reviewer-choices');
+    if (el) el.innerHTML = buildReviewerChoicesHTML();
+  }
+
+  // Un champ facultatif se replie derrière un bouton qui dit son nom, et ne
+  // prend de place que pour qui en a besoin. Le champ reste dans le DOM.
+  function foldHTML(id, label, inner, open) {
+    return '<button class="fold-btn' + (open ? ' hidden' : '') + '" data-action="unfold" data-fold="' + id + '">+ ' + escapeHtml(label) + '</button>' +
+      '<div class="fold' + (open ? '' : ' hidden') + '" id="fold-' + id + '">' + inner + '</div>';
+  }
+
+  function unfold(id, focus) {
+    var el = document.getElementById('fold-' + id);
+    if (!el) return;
+    el.classList.remove('hidden');
+    document.querySelectorAll('[data-fold="' + id + '"]').forEach(function (b) { b.classList.add('hidden'); });
+    var field = focus !== false && el.querySelector('textarea, input, select, button');
+    if (field) field.focus();
   }
 
   function buildNewTaskModalHTML(card) {
@@ -7618,8 +8123,7 @@
       var repoOptions = repos.map(function (r) {
         return '<option value="' + escapeHtml(r.name) + '"' + (r.name === draft.repoName ? ' selected' : '') + '>' + escapeHtml(r.name) + '</option>';
       }).join('');
-      repoSelectHTML = '<div class="modal-label">' + escapeHtml(t('newTask.repoLabel')) + '</div>' +
-        '<select id="new-task-repo" class="modal-input">' + repoOptions + '</select>';
+      repoSelectHTML = '<select id="new-task-repo" class="nt-select" aria-label="' + escapeHtml(t('newTask.repoLabel')) + '" title="' + escapeHtml(t('newTask.repoLabel')) + '">' + repoOptions + '</select>';
     }
     // Importer une issue GitHub, c'est remplir ce formulaire-là : un titre et
     // une consigne, relus et corrigés avant qu'un agent démarre. D'où une
@@ -7627,10 +8131,8 @@
     // tâches. Visible seulement si un dépôt du projet est sur github.com.
     var githubRepos = (project && project.githubRepos) || [];
     var importHTML = githubRepos.length && !newTaskSignalId
-      ? '<div class="modal-import-row">' +
-        '<button class="attach-btn" data-action="open-issue-picker" data-card-id="' + card.id + '" title="' + escapeHtml(t('issues.importTooltip')) + '">' +
-        issueIconHTML() + '<span>' + escapeHtml(t('issues.import')) + '</span></button>' +
-        '</div>'
+      ? '<button class="attach-btn" data-action="open-issue-picker" data-card-id="' + card.id + '" title="' + escapeHtml(t('issues.importTooltip')) + '">' +
+        issueIconHTML() + '<span>' + escapeHtml(t('newTask.fromIssue')) + '</span></button>'
       : '';
     // Partir d'une pull request existante : sa branche devient celle du
     // chantier, la livraison pousse dessus au lieu d'en ouvrir une autre. Ça ne
@@ -7657,48 +8159,43 @@
       waitsForSelectHTML = '<div class="modal-label">' + escapeHtml(t('newTask.waitsForLabel')) + '</div>' +
         '<select id="new-task-waits-for" class="modal-input">' + waitOptions + '</select>';
     }
-    return '<div class="modal">' +
-      '<div class="modal-head"><span class="modal-title">' + escapeHtml(t('newTask.title')) + '</span><span class="modal-sub">' + escapeHtml(card.title) + '</span>' +
+    var options = prFieldHTML + waitsForSelectHTML;
+    // Un titre, un visage, Lancer. Le reste se déplie : la description, une
+    // image, une issue, et les options que la plupart des tâches n'ont pas.
+    return '<div class="modal nt-modal">' +
+      '<div class="modal-head"><span class="modal-sub">' + escapeHtml(t('newTask.title') + ' · ' + card.title) + '</span>' +
       '<button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
-      importHTML +
-      '<input id="new-task-title" class="modal-input" placeholder="' + escapeHtml(t('newTask.titlePlaceholder')) + '" value="' + escapeHtml(draft.title) + '">' +
-      // Plus de lignes quand la consigne est déjà là : une issue importée se
-      // relit, et trois lignes avec un ascenseur ne se relisent pas.
-      '<textarea id="new-task-prompt" class="modal-textarea" placeholder="' + escapeHtml(t('newTask.promptPlaceholder')) + '" rows="' + (draft.prompt ? 8 : 3) + '">' + escapeHtml(draft.prompt) + '</textarea>' +
-      // Joindre une image dès la création : le trombone et la bande de
-      // vignettes du composeur, au même endroit de la lecture (sous le champ
-      // qu'elles accompagnent).
-      '<div class="modal-attach-row">' +
-        // Le libellé fait partie du bouton : une icône seule de 14px est une
-        // cible trop petite, et le texte à côté donnait envie de cliquer là où
-        // il ne se passait rien.
-        '<button class="attach-btn" data-action="attach-image" data-target="new-task-file">' +
-          attachIconHTML() + '<span>' + escapeHtml(t('newTask.attachHint')) + '</span></button>' +
+      '<div class="nt-title-row">' +
+        '<textarea id="new-task-title" class="nt-title" rows="1" placeholder="' + escapeHtml(t('newTask.titlePlaceholder')) + '" aria-label="' + escapeHtml(t('newTask.titlePlaceholder')) + '">' + escapeHtml(draft.title) + '</textarea>' +
+        micButtonHTML('new-task-title') +
+      '</div>' +
+      '<div class="nt-tools">' +
+        '<button class="attach-btn' + (draft.prompt ? ' hidden' : '') + '" data-action="unfold" data-fold="prompt">' + uiIconHTML('edit', 13) + '<span>' + escapeHtml(t('newTask.addPrompt')) + '</span></button>' +
+        '<button class="attach-btn" data-action="attach-image" data-target="new-task-file" title="' + escapeHtml(t('newTask.imageHint')) + '">' +
+          attachIconHTML() + '<span>' + escapeHtml(t('newTask.image')) + '</span></button>' +
         '<input type="file" id="new-task-file" class="hidden" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-scope="new-task">' +
+        importHTML +
+        (options ? '<button class="attach-btn' + (draft.pullRequest || draft.waitsForTaskId ? ' hidden' : '') + '" data-action="unfold" data-fold="options">' + uiIconHTML('settings', 13) + '<span>' + escapeHtml(t('newTask.addOptions')) + '</span></button>' : '') +
+        repoSelectHTML +
+      '</div>' +
+      '<div class="fold nt-prompt' + (draft.prompt ? '' : ' hidden') + '" id="fold-prompt">' +
+        '<textarea id="new-task-prompt" class="modal-textarea" placeholder="' + escapeHtml(t('newTask.promptPlaceholder')) + '" rows="' + (draft.prompt ? 8 : 4) + '">' + escapeHtml(draft.prompt) + '</textarea>' +
         micButtonHTML('new-task-prompt') +
       '</div>' +
+      (options ? '<div class="fold' + (draft.pullRequest || draft.waitsForTaskId ? '' : ' hidden') + '" id="fold-options">' + options + '</div>' : '') +
       '<div class="attach-strip" id="new-task-attach-strip">' + buildAttachStripHTML(modalAttachments, 'new-task') + '</div>' +
-      repoSelectHTML +
-      prFieldHTML +
-      '<div class="modal-label modal-label-row"><span>' + escapeHtml(t('newTask.agentLabel')) + '</span>' +
-      '<span class="modal-label-hint">' + escapeHtml(t('newTask.agentHint')) + '</span></div>' +
-      '<div class="agent-choices" id="agent-choices" role="radiogroup" aria-label="' + escapeHtml(t('newTask.agentLabel')) + '">' + agentChoices + '</div>' +
+      '<div class="nt-label">' + escapeHtml(t('newTask.who')) + '</div>' +
+      '<div class="agent-choices" id="agent-choices" role="radiogroup" aria-label="' + escapeHtml(t('newTask.who')) + '">' + agentChoices + '</div>' +
       '<div id="agent-choice-warning">' + buildAgentChoiceWarningHTML(selected) + '</div>' +
-      (project && project.contextPrompt ? '<div class="project-context-note">' + escapeHtml(t('newTask.projectContextNote')) + '</div>' : '') +
-      (card && card.contextPrompt ? '<div class="project-context-note">' + escapeHtml(t('newTask.workstreamContextNote')) + '</div>' : '') +
-      waitsForSelectHTML +
+      '<div id="reviewer-choices">' + buildReviewerChoicesHTML() + '</div>' +
       '<div id="new-task-error" class="modal-error hidden"></div>' +
       '<div id="new-task-note" class="modal-note modal-note-success hidden" role="status" aria-live="polite"></div>' +
-      // Pas d'indice ici : les deux libellés de boutons disent déjà ce qui suit
-      // la création, et trois boutons remplissent la largeur de la modale.
       '<div class="modal-foot">' +
-      '<button class="btn-outline" data-action="close-modal">' + escapeHtml(t('common.cancel')) + '</button>' +
-      '<button class="btn-neutral" data-action="submit-new-task-another" data-card-id="' + card.id + '"' +
-      ' title="' + escapeHtml(t('newTask.submitAnotherTooltip', { mod: modKeyLabel() })) + '">' + escapeHtml(t('newTask.submitAnother')) +
-      '<span class="kbd kbd-in-btn" aria-hidden="true">' + escapeHtml(modKeyLabel()) + '⇧⏎</span></button>' +
+      '<button class="btn-quiet" data-action="submit-new-task-another" data-card-id="' + card.id + '"' +
+      ' title="' + escapeHtml(t('newTask.submitAnotherTooltip', { mod: modKeyLabel() })) + '">' + escapeHtml(t('newTask.submitAnother')) + '</button>' +
       '<button class="btn-green" data-action="submit-new-task" data-card-id="' + card.id + '"' +
       ' title="' + escapeHtml(t('newTask.submitTooltip', { mod: modKeyLabel() })) + '">' + escapeHtml(t('newTask.submit')) +
-      '<span class="kbd kbd-in-btn" aria-hidden="true">' + escapeHtml(modKeyLabel()) + '⏎</span></button></div>' +
+      '<span class="kbd kbd-in-btn" aria-hidden="true">⏎</span></button></div>' +
       '</div>';
   }
 
@@ -7730,6 +8227,8 @@
     var project = state.projectsById[prEl.getAttribute('data-project-id')];
     var found = detectPullRequest(titleEl.value + '\n' + promptEl.value, project);
     prEl.value = found ? found.number : '';
+    // Le numéro deviné se voit avant l'envoi : c'est lui qui décide où l'on pousse.
+    if (found) unfold('options', false);
     var repoEl = document.getElementById('new-task-repo');
     if (found && found.repoName && repoEl) repoEl.value = found.repoName;
   }
@@ -7754,6 +8253,7 @@
     var defaultAgent = preferredAgent(state.agents);
     modalAgentId = defaultAgent ? defaultAgent.id : null;
     modalAttachments = [];
+    modalReviewerId = '';
     newTaskDraft = draft || null;
     renderNewTaskModal('', draft && draft.prompt ? 'new-task-prompt' : 'new-task-title');
   }
@@ -7766,6 +8266,7 @@
     var defaultAgent = preferredAgent(state.agents);
     modalAgentId = defaultAgent ? defaultAgent.id : null;
     modalAttachments = [];
+    modalReviewerId = '';
     newTaskDraft = null;
     renderNewTaskModal(cardId, 'new-task-title');
   }
@@ -7782,6 +8283,7 @@
     // laisse filer les premières frappes de qui tape juste après N.
     var el = document.getElementById(focusId || 'new-task-title');
     if (!el) return;
+    autoGrowComposer(document.getElementById('new-task-title'));
     el.focus();
     if (el.value) el.setSelectionRange(el.value.length, el.value.length);
   }
@@ -7827,6 +8329,7 @@
 
   function pickAgentInModal(agentId, focusIt) {
     modalAgentId = agentId;
+    refreshReviewerChoices();
     document.querySelectorAll('#agent-choices .agent-choice').forEach(function (el) {
       var isSel = el.getAttribute('data-agent-id') === agentId;
       el.classList.toggle('selected', isSel);
@@ -7860,8 +8363,14 @@
     var errEl = document.getElementById('new-task-error');
     var noteEl = document.getElementById('new-task-note');
     if (!titleEl || !promptEl) return;
-    var title = titleEl.value.trim();
+    var title = titleEl.value.replace(/\s+/g, ' ').trim();
     var prompt = promptEl.value.trim();
+    // On dicte volontiers tout dans le titre : au-delà d'une ligne, le texte
+    // entier devient la consigne et le titre en garde le début.
+    if (title.length > 110) {
+      prompt = title + (prompt ? '\n\n' + prompt : '');
+      title = title.slice(0, 80).replace(/\s+\S*$/, '') + '…';
+    }
     if (!title) { errEl.textContent = t('newTask.errorTitleRequired'); errEl.classList.remove('hidden'); titleEl.focus(); return; }
     if (!modalAgentId) { errEl.textContent = t('newTask.errorAgentRequired'); errEl.classList.remove('hidden'); return; }
     errEl.classList.add('hidden');
@@ -7870,6 +8379,7 @@
     else body.projectId = newTaskProjectId;
     if (!cardId && newTaskSignalId) body.signalId = newTaskSignalId;
     if (prompt) body.prompt = prompt;
+    if (modalReviewerId) body.reviewerId = modalReviewerId;
     if (modalAttachments.length) body.attachments = attachPayloadOf(modalAttachments);
     var repoEl = document.getElementById('new-task-repo');
     if (repoEl && repoEl.value) body.repoName = repoEl.value;
@@ -7884,6 +8394,7 @@
       if (!cardId) newTaskSignalId = null;
       if (mode === 'another') {
         titleEl.value = '';
+        autoGrowComposer(titleEl);
         promptEl.value = '';
         // Une PR n'a qu'un chantier : la tâche suivante n'en hérite pas.
         if (prEl) { prEl.value = ''; delete prEl.dataset.touched; }
@@ -8149,7 +8660,7 @@
       '<input id="new-project-path" class="modal-input mono" placeholder="' + escapeHtml(t('newProject.pathPlaceholder')) + '">' +
       '<div class="modal-note">' + escapeHtml(t('newProject.hint')) + '</div>' +
       '<div id="new-project-error" class="modal-error hidden"></div>' +
-      '<div class="modal-foot"><button class="btn-outline" data-action="close-modal">' + escapeHtml(t('common.cancel')) + '</button>' +
+      '<div class="modal-foot">' +
       '<button class="btn-green" data-action="submit-new-project">' + escapeHtml(t('common.create')) + '</button></div>' +
       '</div>';
   }
@@ -8179,16 +8690,15 @@
 
   function buildNewCardModalHTML() {
     return '<div class="modal modal-sm">' +
-      '<div class="modal-head"><span class="modal-title">' + escapeHtml(t('newCard.title')) + '</span><button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
-      '<div class="modal-label">' + escapeHtml(t('newCard.titleLabel')) + '</div><input id="new-card-title" class="modal-input" placeholder="' + escapeHtml(t('newCard.titlePlaceholder')) + '">' +
-      '<div class="modal-label">' + escapeHtml(t('project.contextPrompt')) + '</div>' +
-      '<textarea id="new-card-context" class="modal-textarea" rows="3" placeholder="' + escapeHtml(t('project.contextPromptPlaceholder')) + '"></textarea>' +
+      '<div class="modal-head"><span class="modal-sub">' + escapeHtml(t('newCard.title')) + '</span><button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
+      '<div class="nt-title-row"><input id="new-card-title" class="nt-title" placeholder="' + escapeHtml(t('newCard.titlePlaceholder')) + '" aria-label="' + escapeHtml(t('newCard.titleLabel')) + '">' + micButtonHTML('new-card-title') + '</div>' +
+      foldHTML('card-context', t('newCard.addContext'), '<textarea id="new-card-context" class="modal-textarea" rows="3" placeholder="' + escapeHtml(t('project.contextPromptPlaceholder')) + '"></textarea>') +
       '<div id="new-card-error" class="modal-error hidden"></div>' +
-      '<div class="modal-foot"><button class="btn-outline" data-action="close-modal">' + escapeHtml(t('common.cancel')) + '</button>' +
+      '<div class="modal-foot">' +
       // Planifier tout de suite est le prolongement naturel de la création :
       // le titre du chantier vient d'être écrit, c'est là qu'on sait le moins
       // par quoi commencer.
-      '<button class="btn-neutral" data-action="submit-new-card-plan" title="' + escapeHtml(t('newCard.submitAndPlanTooltip')) + '">' + escapeHtml(t('newCard.submitAndPlan')) + '</button>' +
+      '<button class="btn-quiet" data-action="submit-new-card-plan" title="' + escapeHtml(t('newCard.submitAndPlanTooltip')) + '">' + escapeHtml(t('newCard.submitAndPlan')) + '</button>' +
       '<button class="btn-green" data-action="submit-new-card">' + escapeHtml(t('common.create')) + '</button></div>' +
       '</div>';
   }
@@ -8248,17 +8758,15 @@
         '<select id="plan-repo" class="modal-input">' + repoOptions + '</select>';
     }
     return '<div class="modal-hint">' + escapeHtml(t('plan.intro')) + '</div>' +
-      '<div class="modal-label">' + escapeHtml(t('plan.extraLabel')) + '</div>' +
-      '<textarea id="plan-extra" class="modal-textarea" rows="3" placeholder="' + escapeHtml(t('plan.extraPlaceholder')) + '"' + (planBusy ? ' disabled' : '') + '>' + escapeHtml(planExtra) + '</textarea>' +
+      foldHTML('plan-extra', t('plan.extraLabel'), '<textarea id="plan-extra" class="modal-textarea" rows="3" placeholder="' + escapeHtml(t('plan.extraPlaceholder')) + '"' + (planBusy ? ' disabled' : '') + '>' + escapeHtml(planExtra) + '</textarea>', !!planExtra) +
       repoSelectHTML +
-      '<div class="modal-label modal-label-row"><span>' + escapeHtml(t('plan.agentLabel')) + '</span>' +
-      '<span class="modal-label-hint">' + escapeHtml(t('plan.agentHint')) + '</span></div>' +
+      '<div class="nt-label">' + escapeHtml(t('plan.agentLabel')) + '</div>' +
       '<div class="agent-choices" id="agent-choices" role="radiogroup" aria-label="' + escapeHtml(t('plan.agentLabel')) + '">' +
       buildAgentChoicesHTML(agents) + '</div>' +
       '<div id="agent-choice-warning">' + buildAgentChoiceWarningHTML(state.agentsById[modalAgentId]) + '</div>' +
       '<div id="plan-error" class="modal-error hidden"></div>' +
       buildPlanThinkingHTML() +
-      '<div class="modal-foot"><button class="btn-outline" data-action="close-modal">' + escapeHtml(t('common.cancel')) + '</button>' +
+      '<div class="modal-foot">' +
       '<button class="btn-green" data-action="submit-plan"' + (planBusy ? ' disabled' : '') + '>' +
       (planBusy ? planPendingLabelHTML(t('plan.proposing')) : escapeHtml(t('plan.propose'))) + '</button></div>';
   }
@@ -8823,11 +9331,10 @@
         '<div><div class="modal-label">' + escapeHtml(t('agent.cli')) + '</div><select id="agent-cli" class="modal-input">' + cliOptions + '</select></div>' +
       '</div>' +
       '<div class="modal-label">' + escapeHtml(t('agent.model')) + '</div><input id="agent-model" class="modal-input mono" value="' + (agent ? escapeHtml(agent.model || '') : '') + '">' +
-      '<div class="modal-label">' + escapeHtml(t('agent.contextPrompt')) + '</div><textarea id="agent-context" class="modal-textarea" rows="4">' + (agent ? escapeHtml(agent.contextPrompt || '') : '') + '</textarea>' +
+      foldHTML('agent-context', t('agent.addContext'), '<div class="modal-label">' + escapeHtml(t('agent.contextPrompt')) + '</div><textarea id="agent-context" class="modal-textarea" rows="4">' + (agent ? escapeHtml(agent.contextPrompt || '') : '') + '</textarea>', !!(agent && agent.contextPrompt)) +
       '<div id="agent-modal-error" class="modal-error hidden"></div>' +
       deleteRow +
       '<div class="modal-foot">' +
-        '<button class="btn-outline" data-action="close-modal">' + escapeHtml(t('common.cancel')) + '</button>' +
         '<button class="btn-green" data-action="submit-agent" data-agent-id="' + (agent ? agent.id : '') + '">' + escapeHtml(isEdit ? t('common.save') : t('common.create')) + '</button>' +
       '</div>' +
       '</div>';
@@ -9484,7 +9991,6 @@
       '<div id="project-modal-error" class="modal-error hidden"></div>' +
       '<div class="modal-foot">' +
         '<span id="project-unsaved" class="modal-hint' + (projectDraftDirty ? '' : ' hidden') + '">' + escapeHtml(t('project.unsaved')) + '</span>' +
-        '<button class="btn-outline" data-action="close-modal">' + escapeHtml(t('common.cancel')) + '</button>' +
         '<button class="btn-green" data-action="submit-project-edit" data-project-id="' + project.id + '">' + escapeHtml(t('common.save')) + '</button>' +
       '</div>' +
       '</div>';
@@ -9711,10 +10217,7 @@
   function buildPreferencesSectionHTML() {
     var settings = state.settings || {};
     return fieldRowHTML('preferences.displayNamePlaceholder', 'settings-display-name',
-        '<div class="workspace-remote-row">' +
-          '<input id="settings-display-name" class="modal-input" value="' + escapeHtml(settings.displayName || '') + '">' +
-          '<button class="link-save-btn" data-action="save-display-name">' + escapeHtml(t('common.save')) + '</button>' +
-        '</div>') +
+        '<input id="settings-display-name" class="modal-input" value="' + escapeHtml(settings.displayName || '') + '">') +
       '<div class="field-row"><span class="modal-label">' + escapeHtml(t('preferences.langLabel')) + '</span>' +
         '<div class="field-row-input">' + buildLangSwitchHTML() + '</div></div>' +
       '<div id="workspace-modal-error" class="modal-error hidden"></div>';
@@ -9789,7 +10292,7 @@
         ? '<span class="agent-warning-sm" title="' + escapeHtml(agentWarningText(a.warning)) + '">⚠</span>'
         : '';
       return '<button class="agent-manage-row" data-action="edit-agent" data-agent-id="' + a.id + '">' +
-        '<span class="agent-avatar" style="background:' + softColor(a.color) + '">' + a.emoji + '</span>' +
+        faceHTML(a.emoji, '', 'background:' + softColor(a.color)) +
         '<span class="agent-manage-main">' +
           '<span class="agent-manage-name">' + escapeHtml(a.name) + warn + '</span>' +
           '<span class="agent-manage-model">' + escapeHtml(a.model || a.cli || '') + '</span>' +
@@ -10047,9 +10550,8 @@
       return '<button class="update-line update-line-available" data-action="open-update-modal">' +
         '<span class="update-dot"></span>' + escapeHtml(t('update.sidebarAvailable')) + '</button>';
     }
-    if (u.method === 'dev') return '';
-    return '<button class="update-line" data-action="open-update-modal">' +
-      escapeHtml(t('update.currentVersion', { version: u.current })) + '</button>';
+    // Sans mise à jour, la version est dans les réglages.
+    return '';
   }
 
   function updateMethodLabel(u) {
@@ -10387,7 +10889,9 @@
     var pid = list[0].projectId;
     state.cards = state.cards.filter(function (c) { return c.projectId !== pid; }).concat(list);
     reindex();
-    renderSidebar(); renderMain();
+    renderSidebar();
+    if (state.screen === 'inbox' && refreshInboxQueue()) return;
+    renderMain();
   }
 
   function onAgentsEvent(list) {
@@ -10564,6 +11068,11 @@
       case 'vigie-notify':
         if (canNotify()) Notification.requestPermission().then(function () { refreshVigie(); });
         break;
+      case 'inbox-fold':
+        state.inboxOpen[el.getAttribute('data-fold')] = !state.inboxOpen[el.getAttribute('data-fold')];
+        if (!refreshInboxQueue()) renderMain();
+        break;
+      case 'vigie-tab': navigateTo(el.getAttribute('data-tab') === 'projects' ? '#/vigie?tab=projects' : '#/vigie'); break;
       case 'vigie-log-toggle': state.vigieLogOpen = !state.vigieLogOpen; renderMain(); break;
       case 'signal-dismiss': dismissSignal(el.getAttribute('data-signal-id')); break;
       case 'signal-stop': stopSignal(el.getAttribute('data-signal-id')); break;
@@ -10586,7 +11095,6 @@
       case 'go-back': goBack(); break;
       case 'open-task': openTask(el.getAttribute('data-task-id')); break;
       case 'close-panel': closePanel(); break;
-      case 'toggle-panel-expand': togglePanelExpand(); break;
       case 'set-filter': setFilter(el.getAttribute('data-filter')); break;
       case 'set-tab': setTab(el.getAttribute('data-panel-tab')); break;
       case 'toggle-card-menu': toggleCardMenu(el.getAttribute('data-card-id')); break;
@@ -10598,11 +11106,11 @@
       case 'toggle-project-sidebar-visibility': toggleProjectSidebarVisibility(el.getAttribute('data-project-id')); break;
       case 'move-card': moveCard(el.getAttribute('data-card-id'), el.getAttribute('data-column')); break;
       case 'archive-card': archiveCard(el.getAttribute('data-card-id'), el.getAttribute('data-archived') === 'true'); break;
-      case 'toggle-archived':
-        state.showArchived[state.projectId] = !state.showArchived[state.projectId];
-        renderMain();
-        break;
       case 'open-new-card': openNewCardModal(); break;
+      case 'ask-dictate':
+        if (state.cardId) openNewTaskModal(state.cardId); else if (state.projectId) openNewTaskInProject(state.projectId);
+        toggleDictation('new-task-title');
+        break;
       case 'open-new-task': if (state.cardId) openNewTaskModal(state.cardId); break;
       case 'open-new-project-task': if (state.projectId) openNewTaskInProject(state.projectId); break;
       case 'open-plan': if (state.cardId) openPlanModal(state.cardId); break;
@@ -10636,6 +11144,10 @@
       case 'edit-agent': openEditAgentModal(el.getAttribute('data-agent-id')); break;
       case 'submit-agent': submitAgent(el.getAttribute('data-agent-id') || null); break;
       case 'close-modal': closeModal(); break;
+      case 'pick-reviewer': pickReviewerInModal(el.getAttribute('data-agent-id')); break;
+      case 'unfold': unfold(el.getAttribute('data-fold')); break;
+      case 'composer-to': setComposerTo(el.getAttribute('data-task-id'), el.getAttribute('data-agent-id')); break;
+      case 'set-reviewer': setReviewer(el.getAttribute('data-task-id'), el.getAttribute('data-agent-id')); break;
       case 'pick-agent': pickAgentInModal(el.getAttribute('data-agent-id')); break;
       case 'submit-new-task': submitNewTask(el.getAttribute('data-card-id'), 'chat'); break;
       case 'submit-new-task-another': submitNewTask(el.getAttribute('data-card-id'), 'another'); break;
@@ -10718,7 +11230,6 @@
       case 'set-settings-tab': setSettingsTab(el.getAttribute('data-settings-tab')); break;
       case 'save-workspace-remote': saveWorkspaceRemote(); break;
       case 'toggle-autosync': saveAutoSync(el.checked); break;
-      case 'save-display-name': saveDisplayName(); break;
       case 'activate-workspace-git': activateWorkspaceGit(); break;
       case 'toggle-onboarding-card': toggleOnboardingCard(el.getAttribute('data-key')); break;
       case 'submit-onboarding': submitOnboarding(el.getAttribute('data-mode')); break;
@@ -10790,7 +11301,7 @@
       return;
     }
     // Entrée dans un champ d'une ligne (jamais dans un textarea) : valider.
-    if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.tagName === 'INPUT' && modal.contains(e.target)) {
+    if (e.key === 'Enter' && !e.shiftKey && e.target && (e.target.tagName === 'INPUT' || e.target.id === 'new-task-title') && modal.contains(e.target)) {
       // Sauf dans le champ d'ajout d'un lien, dont la validation est l'ajout :
       // enregistrer le projet y perdrait l'URL qu'on vient de taper.
       if (e.target.id === 'new-link-url') { e.preventDefault(); addLinkRow(); return; }
@@ -10805,7 +11316,7 @@
       if (primary) { e.preventDefault(); primary.click(); }
       return;
     }
-    if (modal.querySelector('#agent-choices') && AGENT_ARROW_KEYS[e.key] && !isTypingTarget(e.target)) {
+    if (modal.querySelector('#agent-choices') && !e.target.closest('#reviewer-choices') && AGENT_ARROW_KEYS[e.key] && !isTypingTarget(e.target)) {
       e.preventDefault();
       moveAgentChoice(AGENT_ARROW_KEYS[e.key]);
     }
@@ -10829,6 +11340,8 @@
       e.target.value = '';
       return;
     }
+    // Le prénom s'enregistre en quittant le champ.
+    if (e.target && e.target.id === 'settings-display-name') { saveDisplayName(); return; }
     if (e.target && e.target.id === 'default-agent-select') {
       api('/api/settings', { method: 'PATCH', body: { defaultAgentId: e.target.value } }).then(function (settings) {
         state.settings = settings || state.settings;
@@ -10873,6 +11386,7 @@
       return;
     }
     if (e.target && (e.target.id === 'new-task-title' || e.target.id === 'new-task-prompt')) {
+      if (e.target.id === 'new-task-title') autoGrowComposer(e.target);
       prefillPullRequest();
       return;
     }
@@ -10970,7 +11484,9 @@
       return;
     }
     if (e.key === '/') { e.preventDefault(); openSearch(); return; }
-    if (state.taskId && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); togglePanelExpand(); return; }
+    if (state.screen === 'inbox' && !state.taskId && (e.key === 'j' || e.key === 'k')) {
+      e.preventDefault(); stepInbox(e.key === 'j' ? 1 : -1); return;
+    }
     if (state.taskId && state.panelTab === 'diff' && (e.key === 'j' || e.key === 'k')) {
       e.preventDefault(); stepDiffFile(e.key === 'j' ? 1 : -1); return;
     }
@@ -10991,6 +11507,7 @@
     var form = document.getElementById('login-form');
     if (form) form.addEventListener('submit', onLoginSubmit);
     document.addEventListener('click', onGlobalClick);
+    wireTips();
     document.addEventListener('change', onGlobalChange);
     document.addEventListener('input', onGlobalInput);
     document.addEventListener('paste', onGlobalPaste);

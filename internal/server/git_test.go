@@ -399,7 +399,9 @@ func newDeliveryFixture(t *testing.T, delivery Delivery) *deliveryFixture {
 	// avant eux (LIFO) : on attend, puis on supprime.
 	t.Cleanup(func() {
 		srv.waitRebases()
+		srv.runner.waitPeers()
 		srv.runner.waitTasks()
+		srv.runner.waitChecks()
 	})
 	return &deliveryFixture{srv: srv, repo: repo, bare: bare, dataDir: dataDir, project: project, card: card}
 }

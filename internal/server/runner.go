@@ -109,6 +109,10 @@ type Runner struct {
 	// mu. checkWG est son pendant de runWG pour les tests.
 	checks  map[string]*checkHandle
 	checkWG sync.WaitGroup
+
+	// peers : relecteur au travail par tâche (peer.go), protégé par mu.
+	peers  map[string]*peerHandle
+	peerWG sync.WaitGroup
 }
 
 // waitTasks attend la fin des agents en cours. Réservé aux tests : en
@@ -117,7 +121,7 @@ func (r *Runner) waitTasks() { r.runWG.Wait() }
 
 // NewRunner crée un runner lié à un store et un hub SSE.
 func NewRunner(store *Store, hub *Hub) *Runner {
-	return &Runner{procs: map[string]*procHandle{}, pending: map[string][]string{}, checks: map[string]*checkHandle{}, store: store, hub: hub}
+	return &Runner{procs: map[string]*procHandle{}, pending: map[string][]string{}, checks: map[string]*checkHandle{}, peers: map[string]*peerHandle{}, store: store, hub: hub}
 }
 
 // Message ajoute un message utilisateur à la tâche et le transmet à l'agent :
@@ -126,6 +130,7 @@ func NewRunner(store *Store, hub *Hub) *Runner {
 // jointes : le fil garde le texte tel quel, le CLI reçoit leurs chemins en
 // plus (voir withAttachmentPaths).
 func (r *Runner) Message(taskID, text string, atts ...Attachment) (queued bool, err error) {
+	r.resetPeerRounds(taskID)
 	r.mu.Lock()
 	_, running := r.procs[taskID]
 	if running {
@@ -248,10 +253,17 @@ func (r *Runner) Start(taskID string, initial bool, text string, atts ...Attachm
 // la conversation, en excluant les messages utilisateur en fin de fil (ce sont
 // eux qui forment la nouvelle instruction, déjà portée par text).
 func (r *Runner) prepareCliInput(task Task, text string) string {
+	msgs := r.store.GetMessages(task.ID)
 	if task.SessionID != "" {
+		// Le dernier message est l'instruction elle-même (celle de l'humain, ou
+		// la relecture que text transmet déjà).
+		if len(msgs) > 0 {
+			if side := sideTalk(msgs[:len(msgs)-1]); side != "" {
+				return "Said in this thread since your last turn:\n" + side + "\n\nNow for you:\n" + text
+			}
+		}
 		return text
 	}
-	msgs := r.store.GetMessages(task.ID)
 	// Après « Repartir de zéro », rien d'avant ne compte.
 	for i := len(msgs) - 1; i >= 0; i-- {
 		if strings.HasPrefix(msgs[i].Text, "[restarted:") {
@@ -283,8 +295,15 @@ func (r *Runner) startQueued(taskID, text string) {
 		return
 	}
 	r.CancelCheck(taskID)
-	task, err := r.store.UpdateTask(taskID, func(t *Task) { t.Status = "running"; t.LiveActivity = nil })
-	if err != nil {
+	started := false
+	task, err := r.store.UpdateTask(taskID, func(t *Task) {
+		// Acceptée ou refusée entre-temps : on ne la rouvre pas.
+		if started = t.Status == "review" || t.Status == "running"; started {
+			t.Status = "running"
+			t.LiveActivity = nil
+		}
+	})
+	if err != nil || !started {
 		return
 	}
 	r.publishTask(task)
@@ -307,7 +326,7 @@ func (r *Runner) startQueued(taskID, text string) {
 // markerPrefixes liste les préfixes des messages marqueurs posés par le
 // backend (le frontend les remplace par une ligne système localisée). Ce ne
 // sont pas des tours de conversation : ils sont exclus du transcript rejoué.
-var markerPrefixes = []string{"[restarted:", "[reassigned:", "[accepted:", "[auto-accepted:", "[merge-conflict:", "[tool-denied:", "[interrupted:"}
+var markerPrefixes = []string{"[restarted:", "[reassigned:", "[accepted:", "[auto-accepted:", "[merge-conflict:", "[tool-denied:", "[interrupted:", "[peer-limit:"}
 
 func isMarkerMessage(text string) bool {
 	for _, prefix := range markerPrefixes {
@@ -400,6 +419,7 @@ func (r *Runner) RestartTask(taskID string) (Task, Message, error) {
 		t.CommandLog = nil
 		t.LiveActivity = nil
 		t.Unread = false
+		t.Peer = nil
 	}); err != nil {
 		return Task{}, Message{}, err
 	}
@@ -421,6 +441,11 @@ func (r *Runner) Interrupt(taskID string) (Task, error) {
 	handle, ok := r.procs[taskID]
 	r.mu.Unlock()
 	if !ok {
+		// Pas d'agent qui code, mais peut-être un relecteur : même geste.
+		if r.cancelPeer(taskID) {
+			task, _ := r.store.GetTask(taskID)
+			return task, nil
+		}
 		return Task{}, fmt.Errorf("no agent is running for this task")
 	}
 	handle.interrupted.Store(true)
@@ -667,6 +692,7 @@ func (r *Runner) run(task Task, agent Agent, handle *procHandle, cliInput string
 	// terminé qu'une fois tout son travail écrit. Un message mis en file relance
 	// un agent depuis le defer ci-dessous, hors de ce compteur : un test qui
 	// s'appuie sur la file doit se synchroniser lui-même.
+	healthy := false // l'agent a fini sans erreur : son relecteur peut lire
 	defer r.runWG.Done()
 	defer func() {
 		r.mu.Lock()
@@ -677,6 +703,8 @@ func (r *Runner) run(task Task, agent Agent, handle *procHandle, cliInput string
 		close(handle.done)
 		if len(queued) > 0 && !handle.interrupted.Load() {
 			go r.startQueued(task.ID, strings.Join(queued, "\n\n"))
+		} else if healthy && !handle.interrupted.Load() && !r.StartPeerReview(task.ID) {
+			r.handBack(task.ID)
 		}
 	}()
 
@@ -711,14 +739,16 @@ func (r *Runner) run(task Task, agent Agent, handle *procHandle, cliInput string
 		}
 	}
 
-	r.finalize(task.ID)
+	healthy = runErr == nil
+	r.finalize(task.ID, healthy && !handle.interrupted.Load())
 }
 
 // finalize clôt l'exécution : compteurs et empreinte relus depuis git, passage
 // en revue, puis vérification projet lancée en tâche de fond (check.go). La
 // tâche est relisible tout de suite ; le résultat de la vérification arrive
 // par SSE quand elle a fini.
-func (r *Runner) finalize(taskID string) {
+// handover : le relecteur va lire, l'humain n'est pas encore appelé.
+func (r *Runner) finalize(taskID string, handover bool) {
 	task, ok := r.store.GetTask(taskID)
 	if !ok {
 		return
@@ -730,7 +760,7 @@ func (r *Runner) finalize(taskID string) {
 	updated, err := r.store.UpdateTask(taskID, func(t *Task) {
 		if t.Status == "running" {
 			t.Status = "review"
-			t.Unread = true
+			t.Unread = !handover || t.ReviewerID == ""
 		}
 		t.LiveActivity = nil
 		t.FilesCount = filesCount

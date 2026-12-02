@@ -480,6 +480,13 @@ type Task struct {
 	// base de son diff une fois acceptée (TaskDiffBase).
 	AcceptedBase string      `json:"acceptedBase,omitempty"`
 	Review       *TaskReview `json:"review"`
+	// ReviewerID est l'agent relecteur (binôme, voir peer.go), vide sans
+	// relecture automatique. Peer est l'état de sa relecture.
+	ReviewerID string      `json:"reviewerId,omitempty"`
+	Peer       *PeerReview `json:"peer,omitempty"`
+	// Prompt est la consigne de création : le relecteur en a besoin, et le fil
+	// ne la porte pas.
+	Prompt string `json:"prompt,omitempty"`
 	// Tested est le verdict de recette (le dépôt a une commande de recette et
 	// l'humain a essayé le résultat), mêmes règles que Review.
 	Tested *TaskReview `json:"tested"`
@@ -547,6 +554,16 @@ type PreviewLogEvent struct {
 	Line  string `json:"line"`
 }
 
+// PeerReview est l'état de la relecture d'une tâche par un second agent.
+type PeerReview struct {
+	Running   bool       `json:"running"`             // volatile, éteint au chargement
+	Kind      string     `json:"kind,omitempty"`      // review|ask
+	StartedAt *time.Time `json:"startedAt,omitempty"` // tant que Running
+	Verdict   string     `json:"verdict,omitempty"`   // approve|changes|error
+	Sha       string     `json:"sha,omitempty"`       // WorkSha jugé
+	Rounds    int        `json:"rounds"`              // relectures depuis le dernier message humain
+}
+
 type Message struct {
 	ID          string       `json:"id"`
 	TaskID      string       `json:"taskId"`
@@ -555,6 +572,12 @@ type Message struct {
 	Text        string       `json:"text"`
 	CreatedAt   time.Time    `json:"createdAt"`
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Binôme (peer.go). AgentID : le relecteur qui parle (vide pour l'agent de
+	// la tâche). Verdict : approve|changes sur une relecture. To : le relecteur
+	// à qui l'humain s'adresse.
+	AgentID string `json:"agentId,omitempty"`
+	Verdict string `json:"verdict,omitempty"`
+	To      string `json:"to,omitempty"`
 }
 
 // Attachment est une image jointe à un message. Le fichier vit sur le disque

@@ -5,8 +5,8 @@
    2. le verre : les surfaces translucides et floutées (panneau, modales, menus)
       qui laissent deviner l'ambiance sans jamais la donner à lire ;
    3. l'encre : le texte et les traits, seuls éléments franchement contrastés.
-   Une règle en découle : rien ne bouge au survol. Un décor immobile est ce qui
-   permet à l'attention de se poser sur le contenu. */
+   Le survol répond d'un geste court (voir « Survol ») ; hors de lui, le décor
+   est immobile, pour que l'attention se pose sur le contenu. */
 :root {
   /* Le fond est franchement plus soutenu que les surfaces qui s'y posent : c'est
      la seule façon pour du verre de se voir. Un fond aussi clair que le panneau
@@ -262,6 +262,8 @@ button, input, textarea { font-family: inherit; }
   /* Même l'enfoncement disparaît : c'est du mouvement, et il n'apporte aucune
      information que la teinte ne donne pas déjà. */
   *:active { transform: none !important; }
+  *, *:hover, *:hover * { translate: none !important; }
+  .project-dot, .nav-icon .ui-icon { scale: none !important; }
 }
 
 /* ---------- Layout ---------- */
@@ -755,17 +757,6 @@ button, input, textarea { font-family: inherit; }
    finissait à 2000 px de son titre, et l'œil faisait l'aller-retour à chaque
    ligne. */
 .task-list-pane > * { max-width: 1080px; margin-left: auto; margin-right: auto; }
-/* Agrandir anime la largeur du panneau ; la liste s'efface pendant qu'elle se
-   fait pousser, puis sort de l'arbre d'accessibilité une fois cachée. */
-.work-body.has-panel .task-list-pane { transition: opacity .2s ease, padding .34s cubic-bezier(.2, .7, .2, 1), visibility 0s; }
-.work-body.panel-expanded .task-list-pane {
-  opacity: 0; visibility: hidden; overflow: hidden; padding-left: 0; padding-right: 0;
-  transition: opacity .14s ease, padding .34s cubic-bezier(.2, .7, .2, 1), visibility 0s .34s;
-}
-.work-body.panel-expanded .detail-panel { width: 100%; min-width: 0; }
-/* En grand, le bouton principal garde une taille de bouton, pas d'une barre. */
-.work-body.panel-expanded .action-row .btn-action { flex: 0 1 340px; }
-
 .filter-pills-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .filter-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 /* Les deux boutons de création se tiennent ensemble à droite : sans ce
@@ -908,15 +899,6 @@ button, input, textarea { font-family: inherit; }
 
 /* ---------- Bandeau des chantiers à livrer (boîte de réception) ---------- */
 
-.awaiting-ship-banner { flex: none; border-bottom: 1px solid var(--border-2); background: var(--green-soft-bg); }
-.awaiting-ship-head { padding: 8px 20px 2px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--green-live); }
-.awaiting-ship-row {
-  display: flex; align-items: center; gap: 8px; padding: 7px 20px; cursor: pointer;
-  font-size: 12.5px; color: var(--text-2);
-}
-.awaiting-ship-row:hover { background: var(--hover); }
-.awaiting-ship-title { font-weight: 600; }
-.awaiting-ship-project { color: var(--muted-3); }
 
 /* ---------- Barre de livraison d'un chantier ---------- */
 
@@ -999,11 +981,7 @@ button, input, textarea { font-family: inherit; }
 
 /* Panneau de détail : plus dense que le panneau qui le porte, pour que le
    passage de la liste au détail se sente sans qu'un trait ait à le dire. */
-.detail-panel {
-  position: relative; flex: 0 0 auto; width: min(560px, 50%); min-width: 340px; border-left: 1px solid var(--border-2);
-  background: rgba(255, 255, 255, 0.55); display: flex; flex-direction: column; min-height: 0;
-  animation: om-fade .22s ease; transition: width .34s cubic-bezier(.2, .7, .2, 1);
-}
+.detail-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
 .detail-error {
   margin: 10px 14px 0; padding: 9px 12px; background: var(--red-bg); color: var(--red); border-radius: 9px; font-size: 12px;
 }
@@ -1193,7 +1171,6 @@ button, input, textarea { font-family: inherit; }
 .attach-strip:empty { display: none; }
 /* Modale de création : le trombone et son libellé forment un seul bouton, sous
    le champ de description, la bande de vignettes juste dessous. */
-.modal-attach-row { display: flex; align-items: center; margin-top: 7px; margin-bottom: 8px; }
 .attach-btn {
   display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px 0 8px;
   border: 0; border-radius: 8px; background: transparent; color: var(--muted-2);
@@ -1374,20 +1351,7 @@ button, input, textarea { font-family: inherit; }
 .dl-del .dw { background: rgba(176, 57, 47, 0.26); border-radius: 3px; }
 .diff-end { padding: 6px 4px 0; font-size: 11px; color: var(--muted-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Poignée d'agrandissement : sur le bord gauche du panneau, à mi-hauteur. */
-.panel-handle {
-  position: absolute; z-index: 6; left: -13px; top: 50%; width: 26px; height: 56px; margin-top: -28px;
-  display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
-  border: 1px solid var(--border-3); border-radius: 13px; background: var(--glass-float); color: var(--muted-2);
-  box-shadow: var(--shadow-2); backdrop-filter: var(--blur);
-}
-.panel-handle:hover { color: var(--text); background: #fff; }
-.panel-handle:active { transform: scale(0.92); }
 .diff-tree-row:active, .diff-file-toggle:active, .diff-summary:active { transform: scale(0.985); }
-.panel-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.panel-handle svg { transition: transform .34s cubic-bezier(.2, .7, .2, 1); }
-.work-body.panel-expanded .panel-handle { left: 4px; }
-.work-body.panel-expanded .panel-handle svg { transform: rotate(180deg); }
 
 /* ---------- Deliverables ---------- */
 
@@ -1433,8 +1397,7 @@ button, input, textarea { font-family: inherit; }
 }
 .modal {
   width: min(560px, 100%);
-  background: var(--glass-float);
-  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  background: #fff;
   border: 1px solid var(--border); border-top-color: var(--glass-line);
   border-radius: 20px; padding: 24px 24px 20px;
   box-shadow: var(--shadow-3); animation: om-rise .22s ease;
@@ -1571,6 +1534,25 @@ div.panel-group > .modal-label:first-child { margin-top: 0; }
 .catchup-conflict-item:first-child { margin-top: 0; padding-top: 0; border-top: none; }
 .catchup-conflict-repo { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
 .catchup-conflict-item .btn-green { margin-top: 9px; height: 32px; }
+/* Nouvelle tâche, nouveau chantier : une question, une réponse. Le titre est le
+   formulaire, le reste se déplie. */
+.nt-title-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; }
+.nt-title {
+  flex: 1; min-width: 0; padding: 4px 0; border: 0; background: none; outline: none; resize: none; overflow-y: auto; max-height: 160px;
+  font: inherit; font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; color: var(--text);
+}
+.nt-title::placeholder { color: var(--muted-4); font-weight: 500; }
+.nt-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin: 10px 0 0 -8px; }
+.nt-select { margin-left: auto; height: 28px; max-width: 160px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted-2); cursor: pointer; }
+.nt-prompt { position: relative; }
+.nt-prompt .modal-textarea { padding-bottom: 36px; }
+.nt-prompt .composer-mic { position: absolute; right: 8px; bottom: 12px; }
+.nt-label { margin-top: 24px; font-size: 13px; font-weight: 600; }
+.nt-hint { margin-top: 6px; font-size: 12px; color: var(--muted-3); }
+.fold-btn { margin: 12px 0 0 -8px; padding: 6px 8px; border: 0; border-radius: var(--radius-btn); background: none; font: inherit; font-size: 12.5px; color: var(--muted-2); cursor: pointer; }
+.fold-btn:hover { background: var(--hover); color: var(--text); }
+.modal-foot .btn-quiet { margin-left: auto; height: 36px; }
+.modal-foot .btn-quiet + .btn-green { margin-left: 0; }
 .modal-foot { display: flex; align-items: center; gap: 9px; margin-top: 18px; flex-wrap: wrap; }
 .modal-hint { font-size: 12px; color: var(--muted-3); }
 .modal-foot .btn-outline, .modal-foot .btn-green { margin-left: auto; height: 36px; padding: 0 18px; }
@@ -1671,18 +1653,27 @@ div.panel-group > .modal-label:first-child { margin-top: 0; }
   background: rgba(255, 255, 255, 0.7); border: 1px solid var(--border-3); border-radius: 6px; padding: 0 5px;
 }
 
-.agent-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+/* Le choix d'un collègue : un visage, un prénom. La sélection est un anneau
+   autour de l'avatar, rien d'autre ne bouge. */
+.agent-choices { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px -8px 0; }
 .agent-choice {
-  display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--border-3);
-  background: var(--glass-card); border-radius: 12px; cursor: pointer; text-align: left;
-  transition: background-color .18s ease, border-color .18s ease;
+  width: 78px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 9px 4px 7px;
+  border: 0; background: none; border-radius: var(--radius-btn); cursor: pointer; font: inherit; color: var(--muted-2);
 }
-.agent-choice:hover { background: var(--glass-float); border-color: var(--muted-5); }
-.agent-choice.selected { border-color: var(--text); background: var(--glass-float); }
-.agent-choice-avatar { flex: none; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
-.agent-choice-info { flex: 1; min-width: 0; }
-.agent-choice-name { display: block; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
-.agent-choice-model { display: block; margin-top: 2px; font-size: 10.5px; color: var(--muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-choice-avatar {
+  width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 23px;
+  transition: box-shadow .16s ease, scale .16s ease;
+}
+.agent-choice:hover .agent-choice-avatar { scale: 1.07; }
+.agent-choice:hover { color: var(--text); }
+.agent-choice.selected { color: var(--text); }
+.agent-choice.selected .agent-choice-avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--solid); }
+.agent-choice-name { max-width: 100%; font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-choice.selected .agent-choice-name { font-weight: 600; }
+.agent-choice.is-broken:not(.selected) { opacity: .45; }
+.agent-choices-sm .agent-choice { width: 66px; gap: 6px; padding: 7px 2px 5px; }
+.agent-choices-sm .agent-choice-avatar { width: 34px; height: 34px; font-size: 16px; }
+.agent-choices-sm .agent-choice-name { font-size: 11.5px; }
 .agent-choice-warning { margin-top: 10px; padding: 11px 13px; background: var(--amber-bg); border-radius: 11px; font-size: 12.5px; line-height: 1.5; color: var(--amber); }
 .project-context-note { margin-top: 8px; font-size: 11.5px; color: var(--muted-3); }
 
@@ -1998,9 +1989,7 @@ div.panel-group > .modal-label:first-child { margin-top: 0; }
 
   .kanban-columns { grid-template-columns: 1fr; }
 
-  .work-body.has-panel .task-list-pane { display: none; }
   .detail-panel { width: 100%; min-width: 0; border-left: 0; }
-  .panel-handle { display: none; }
   .kanban-stats { margin-left: 0; }
 }
 
@@ -2043,9 +2032,6 @@ div.panel-group > .modal-label:first-child { margin-top: 0; }
   .crumb-title-wrap { order: 10; flex: 1 0 100%; padding: 2px 6px 10px; }
   .crumb-title { font-size: 19px; font-weight: 700; letter-spacing: -0.024em; white-space: normal; line-height: 1.25; }
   .crumb-branch, .back-crumb-project, .ship-commit-chip { display: none; }
-  /* Une tâche ouverte prend tout l'écran : son titre suffit, celui du
-     chantier au-dessus ferait deux titres empilés. */
-  .main:has(.work-body.has-panel) .crumb-title-wrap { display: none; }
   .topbar-actions { gap: 6px; }
   .preview-btn, .preview-task-btn, .preview-counter { display: none; }
   .ship-pr-label { display: none; }
@@ -2164,13 +2150,12 @@ div.panel-group > .modal-label:first-child { margin-top: 0; }
 }
 .btn-quiet:hover { background: var(--hover); color: var(--text-2); }
 .btn-quiet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.vigie-foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border); }
-.vigie-foot-head { display: flex; align-items: baseline; gap: 10px; font-size: 11.5px; font-weight: 600; color: var(--muted-3); margin-bottom: 6px; }
+.vigie-tabs { margin: 0 0 18px; }
+.vigie-tab-error { display: inline-flex; color: var(--red); }
 .vigie-checked { align-self: center; font-size: 12px; color: var(--muted-3); }
 .vigie-projects { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 10px; }
 .vigie-project { padding: 4px 0; }
 .vigie-project-line { display: flex; align-items: center; gap: 10px; min-height: 34px; }
-.vigie-project-line .hash { color: var(--muted-5); }
 .vigie-project-name { flex: 1; min-width: 0; font-size: 13.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vigie-agent { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-3); }
 .vigie-agent-select { width: auto; height: 29px; margin: 0; padding: 0 8px; font-size: 12.5px; }
@@ -2178,17 +2163,6 @@ div.panel-group > .modal-label:first-child { margin-top: 0; }
 .nav-label { flex: 1; }
 
 /* ---------- Boîte de réception : ce qui attend sur GitHub ---------- */
-.inbox-signal-row {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 7px 20px; border: 0; background: transparent;
-  font: inherit; font-size: 12.5px; color: var(--text-2); text-align: left; cursor: pointer;
-}
-.inbox-signals { background: transparent; }
-.inbox-signals .awaiting-ship-head { color: var(--muted-3); }
-.inbox-signal-row:hover { background: var(--hover); }
-.inbox-signal-row .signal-decision { margin-right: 0; flex: none; }
-.inbox-signal-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inbox-signal-ref { flex: none; font-size: 11.5px; color: var(--muted-3); }
 .sidebar-agents-setup {
   display: block; margin: 2px 10px 0; padding: 4px 8px; border: 0; background: transparent;
   font: inherit; font-size: 12px; color: var(--muted-3); text-align: left; cursor: pointer; border-radius: 6px;
@@ -2203,27 +2177,14 @@ a.btn-primary, a.btn-quiet { display: inline-flex; align-items: center; text-dec
    l'œil n'a pas à traverser 2000 px de vide pour trouver la marge. */
 .page-col { max-width: 1240px; margin: 0 auto; }
 .vigie-body .signal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
-.vigie-body .vigie-foot { max-width: 820px; }
 .kanban-body > * { max-width: 1680px; margin-left: auto; margin-right: auto; }
 .all-projects-body .project-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .project-pulse-you { color: var(--text); font-weight: 500; }
 
-/* Boîte de réception : une colonne centrée tant qu'aucune tâche n'est ouverte. */
-.inbox-body:not(.has-panel) .task-list-pane {
-  padding-left: max(22px, calc((100% - 1040px) / 2));
-  padding-right: max(22px, calc((100% - 1040px) / 2));
-}
+/* L'accueil. */
 .inbox-hello { padding: 22px 2px 18px; }
 .inbox-hello h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.025em; }
 .inbox-hello p { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
-.task-list-pane .awaiting-ship-banner {
-  margin: 0 0 14px; border: 1px solid var(--border); border-top-color: var(--glass-line);
-  border-radius: 14px; overflow: hidden; background: var(--glass-card);
-}
-.task-list-pane .awaiting-ship-banner.inbox-signals { background: var(--glass-card); }
-.task-list-pane .awaiting-ship-head { padding-top: 12px; }
-.task-list-pane .awaiting-ship-banner > :last-child { margin-bottom: 6px; }
-
 /* ---------- Fiche d'un signal ---------- */
 .sd-page {
   max-width: 1180px; margin: 0 auto; padding: 12px 8px 40px;
@@ -2393,10 +2354,10 @@ a.btn-primary, a.btn-quiet { display: inline-flex; align-items: center; text-dec
 
 /* ---------- Matière : une toile, un panneau ---------- */
 
-/* Deux plans, pas trois. La toile est un neutre chaud, uni, sans tache ni
+/* Deux plans, pas trois. La toile est un neutre froid, presque blanc, uni, sans tache ni
    texture ; la barre latérale s'y fond, puisqu'elle commande et ne porte pas
-   le travail. Le travail est sur un seul panneau blanc qui flotte au-dessus,
-   détaché par l'ombre et non par un cadre. La beauté vient de la typographie,
+   le travail. Le travail est sur un seul panneau blanc posé dessus,
+   détaché par un filet d'un pixel, sans ombre portée. La beauté vient de la typographie,
    de l'espace et de la précision des filets, pas d'un effet.
    La couleur du projet est un accent, jamais un fond : sa pastille, la ligne
    ouverte, rien d'autre. */
@@ -2405,15 +2366,23 @@ a.btn-primary, a.btn-quiet { display: inline-flex; align-items: center; text-dec
 
 :root {
   --tint: #a8916f;
-  --canvas: #f2f0eb;
+  --canvas: #fafafa;
   --surface: #ffffff;
-  --well: #f6f5f1;
-  --hairline: rgba(28, 26, 22, 0.07);
-  --hairline-2: rgba(28, 26, 22, 0.1);
-  --ink: #1b1a17;
-  --lift-1: 0 0 0 1px rgba(28, 26, 22, 0.06), 0 1px 2px rgba(28, 26, 22, 0.04);
-  --lift-2: 0 0 0 1px rgba(28, 26, 22, 0.07), 0 2px 4px rgba(28, 26, 22, 0.04), 0 12px 28px -14px rgba(28, 26, 22, 0.18);
-  --lift-panel: 0 0 0 1px rgba(28, 26, 22, 0.05), 0 1px 3px rgba(28, 26, 22, 0.04), 0 24px 64px -32px rgba(28, 26, 22, 0.20);
+  --well: #f7f7f8;
+  --hairline: rgba(24, 24, 27, 0.09);
+  --hairline-2: rgba(24, 24, 27, 0.15);
+  --ink: #18181b;
+  --lift-1: 0 0 0 1px var(--hairline), 0 1px 2px rgba(24, 24, 27, 0.04);
+  --lift-2: 0 0 0 1px var(--hairline-2), 0 2px 5px rgba(24, 24, 27, 0.06);
+  --lift-panel: 0 0 0 1px var(--hairline);
+  /* Encres et traits neutres : plus de teinte chaude dans les gris. */
+  --text: #18181b; --text-2: #3f3f46; --text-3: #52525b;
+  --muted: #5f5f68; --muted-2: #67676f; --muted-3: #71717a; --muted-4: #85858e; --muted-5: #b4b4bb;
+  --border: rgba(24, 24, 27, 0.09); --border-2: rgba(24, 24, 27, 0.08); --border-3: rgba(24, 24, 27, 0.16);
+  --hover: rgba(24, 24, 27, 0.045);
+  --solid: #18181b; --solid-hover: #303036; --solid-fill: #18181b; --solid-fill-hover: #303036;
+  --solid-lift: 0 1px 2px rgba(24, 24, 27, 0.18);
+  --radius-frame: 10px; --radius-row: 7px; --radius-btn: 7px;
   --bg: var(--canvas);
   transition: --tint .6s var(--ease-out);
 }
@@ -2446,12 +2415,12 @@ body { background: var(--canvas); }
   background: var(--tint);
 }
 
-/* Le panneau : blanc, grand rayon, une ombre longue et diluée. */
+/* Le panneau : blanc, petit rayon, un filet. */
 .main {
   margin: 8px 8px 8px 0;
   background: var(--surface); background-image: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
-  border: 0; border-radius: 16px;
+  border: 0; border-radius: 10px;
   box-shadow: var(--lift-panel);
 }
 .topbar { border-bottom: 0; min-height: 56px; }
@@ -2462,7 +2431,7 @@ body { background: var(--canvas); }
 .work-hero { padding: 30px 12px 30px; }
 .work-hero-row { display: flex; align-items: center; gap: 8px; }
 .work-hero-title {
-  margin: 0; font-size: 36px; font-weight: 650; letter-spacing: -0.038em; line-height: 1.08;
+  margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.024em; line-height: 1.15;
   color: var(--ink); text-wrap: balance;
 }
 .work-hero-edit { opacity: 0; transition: opacity .18s ease; }
@@ -2471,7 +2440,6 @@ body { background: var(--canvas); }
 .work-hero-branch { margin-top: 10px; font-size: 12px; color: var(--muted-4); }
 .main:has(.work-hero) .crumb-title-wrap,
 .main:has(.work-hero) .topbar > [data-action="open-edit-card"] { display: none; }
-.work-body.has-panel .work-hero-title { font-size: 28px; }
 
 /* La liste : des lignes, des filets qui partent du texte, beaucoup d'air. */
 .task-list-pane { display: flex; flex-direction: column; }
@@ -2491,12 +2459,6 @@ body { background: var(--canvas); }
 .pill:hover { background: rgba(28, 26, 22, 0.045); }
 .pill-active { background: var(--ink); color: #fff; box-shadow: none; font-weight: 550; }
 
-/* Le détail : le même blanc, séparé par un seul filet. Une surface de plus
-   serait une couche de plus à comprendre. */
-.detail-panel {
-  margin: 0; border-left: 1px solid var(--hairline); border-radius: 0;
-  background: var(--surface); box-shadow: none;
-}
 .conversation {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent);
   mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent);
@@ -2507,11 +2469,11 @@ body { background: var(--canvas); }
 .composer:focus-within { background: var(--surface); border-color: var(--hairline-2); box-shadow: var(--lift-2); }
 
 /* Kanban : des colonnes en creux très léger, des fiches blanches nettes. */
-.kanban-head h1 { font-size: 40px; font-weight: 650; letter-spacing: -0.04em; color: var(--ink); }
-.kanban-col { background: var(--well); border-radius: 16px; padding: 12px 10px 10px; min-height: 132px; }
+.kanban-head h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.024em; color: var(--ink); }
+.kanban-col { background: var(--well); border-radius: var(--radius-frame); padding: 10px 5px 5px; min-height: 132px; box-shadow: inset 0 0 0 1px var(--hairline); }
 .col-head { padding: 0 6px 6px; }
 .col-label { font-size: 13px; }
-.kanban-card { background: var(--surface); border: 0; box-shadow: var(--lift-1); border-radius: 12px; }
+.kanban-card { background: var(--surface); border: 0; box-shadow: var(--lift-1); border-radius: var(--radius-row); }
 .kanban-card:hover { background: var(--surface); box-shadow: var(--lift-2); }
 .add-card-btn { border-color: var(--hairline-2); background: transparent; }
 
@@ -2521,9 +2483,9 @@ body { background: var(--canvas); }
 }
 @media (max-width: 600px) {
   .work-hero { padding: 6px 8px 18px; }
-  .work-hero-title { font-size: 28px; }
+  .work-hero-title { font-size: 24px; }
   .work-hero-branch { display: none; }
-  .kanban-head h1 { font-size: 32px; }
+  .kanban-head h1 { font-size: 24px; }
   .kanban-col { min-height: 0; }
   .task-row { padding: 16px 10px; }
   .task-row + .task-row::before { left: 44px; right: 10px; }
@@ -2531,12 +2493,6 @@ body { background: var(--canvas); }
 
 /* ---------- Revue d'une tâche ---------- */
 
-/* Sur un écran de bureau, le détail prend les deux tiers : c'est là qu'on lit
-   le diff et qu'on tranche, la liste n'a besoin que des titres. En dessous de
-   1100 px, il garde sa largeur d'origine pour laisser la liste lisible. */
-@media (min-width: 1101px) {
-  .detail-panel { width: 66.667%; }
-}
 /* La liste, réduite à un tiers, perd d'abord ce qui ne décide de rien. */
 .task-list-pane { container-type: inline-size; container-name: tasklist; }
 @container tasklist (max-width: 620px) {
@@ -2546,17 +2502,9 @@ body { background: var(--canvas); }
   .task-row-actions:not(.task-row-actions-busy) { display: none; }
 }
 
-/* La revue d'une tâche tient dans une carte blanche. En tête, les étapes en
-   ligne : un rond (vert coché quand l'étape est acquise, rouge quand elle
-   échoue, numéroté sinon), le nom, l'état en deux mots, et un trait continu
-   jusqu'à l'étape suivante, vert sous une étape acquise. L'étape ouverte se
-   pose sur une pastille grise. Au pied, sur un fond à peine teinté, l'étape
-   ouverte : ce qui se passe et quoi faire à gauche, les boutons à droite. */
-.review-flow {
-  margin-top: 14px; border-radius: 14px; background: var(--surface);
-  box-shadow: 0 0 0 1px var(--hairline-2), 0 1px 2px rgba(28, 26, 22, 0.04);
-  overflow: hidden;
-}
+/* Les étapes de la revue, en haut à droite : un rond (vert coché, rouge, ou
+   numéroté), le nom, et l'état en deux mots pour l'étape ouverte. Dessous, ses
+   boutons. */
 .rv-track { display: flex; align-items: center; padding: 10px 10px; gap: 0; }
 .rv-step {
   flex: none; display: flex; align-items: center; gap: 10px; min-width: 0;
@@ -2592,7 +2540,7 @@ body { background: var(--canvas); }
 .rv-fail .rv-short { color: var(--red); font-weight: 550; }
 .rv-stale .rv-short, .rv-changes .rv-short { color: var(--amber); }
 
-.rv-foot { border-top: 1px solid var(--hairline); background: #fbfaf8; padding: 14px 18px; }
+.rv-foot { border-top: 1px solid var(--hairline); background: var(--well); padding: 14px 18px; }
 .rv-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
 .rv-foot-text { flex: 1 1 320px; min-width: 0; }
 .rv-foot-title { font-size: 14.5px; font-weight: 650; letter-spacing: -0.012em; color: var(--ink); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
@@ -2720,9 +2668,22 @@ body { background: var(--canvas); }
   content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--red);
   animation: om-mic 1.4s ease-out infinite;
 }
-/* Dans la modale de nouvelle tâche, à côté de Joindre et à sa taille. */
-.modal-attach-row { gap: 4px; }
-.modal-attach-row .composer-mic { height: 28px; font-size: 11.5px; }
+/* Dicter un titre : la seconde façon de remplir le champ, donc un vrai bouton. */
+.composer-mic.mic-big { height: 38px; padding: 0 15px 0 12px; gap: 7px; font-size: 13.5px; font-weight: 550; background: var(--hover); color: var(--text); }
+.composer-mic.mic-big:hover { background: var(--solid); color: #fff; }
+.composer-mic.mic-big.is-listening { background: var(--red-bg); color: var(--red); }
+/* Le fil à trois : qui parle à qui, et le verdict du relecteur. */
+.composer-to { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border-radius: var(--radius-btn); background: var(--hover); }
+.composer-to-btn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 5px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12px; color: var(--muted-2); cursor: pointer; }
+.composer-to-btn.is-on { background: #fff; color: var(--text); font-weight: 550; box-shadow: 0 0 0 1px var(--border); }
+.composer-to + .btn-send { margin-left: 0; }
+.msg-verdict { padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 550; }
+.msg-verdict-approve { background: var(--green-bg); color: var(--green); }
+.msg-verdict-changes { background: var(--amber-bg); color: var(--amber); }
+.msg-to { font-size: 12px; color: var(--muted-3); }
+.thinking-stop { margin-left: 6px; padding: 0 6px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12px; color: var(--muted-3); cursor: pointer; }
+.thinking-stop:hover { background: var(--hover); color: var(--text); }
+.agent-chip-add { color: var(--muted-3); }
 @keyframes om-mic { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.6); opacity: 0; } }
 
 /* Archives : un geste discret dans l'en-tête de « Livré », et les chantiers
@@ -2757,6 +2718,430 @@ body { background: var(--canvas); }
 
 .signal-closed { display: flex; align-items: center; gap: 6px; color: var(--green); font-weight: 550; }
 
+/* ---------- Cadres et lignes ---------- */
+
+/* Une liste est un cadre fin qui contient des lignes blanches, chacune avec
+   son propre filet et un jour de quelques pixels entre elles. Le cadre dit
+   « ces lignes vont ensemble », la ligne dit « ceci s'ouvre ». */
+.frame {
+  display: flex; flex-direction: column; gap: 4px; padding: 4px;
+  background: var(--well); border-radius: var(--radius-frame); box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.frame-row { background: var(--surface); border-radius: var(--radius-row); box-shadow: var(--lift-1); padding: 12px 14px; }
+.frame-row[data-action] { cursor: pointer; }
+.frame-row[data-action]:hover { box-shadow: var(--lift-2); }
+
+.signal-group + .signal-group { margin-top: 28px; }
+.signal-group-head { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.signal-group-count { font-size: 12px; font-weight: 500; color: var(--muted-3); font-variant-numeric: tabular-nums; }
+.signal-row { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.signal-row-icon { flex: none; display: inline-flex; color: var(--tint); }
+/* Le titre seul, pour choisir d'un coup d'œil. Le début du constat vient à sa
+   suite au survol, sur la même ligne : rien ne change de hauteur. */
+.signal-row-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px 14px; }
+.signal-row-text h3 { flex: 0 1 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: 14px; font-weight: 550; letter-spacing: -0.01em; color: var(--ink); }
+.signal-row .signal-card-verdict { margin: 0; font-size: 13px; color: var(--muted); }
+.signal-row .signal-peek { flex: 1 1 0; font-size: 13px; color: var(--muted); min-width: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0; translate: -6px 0; transition: opacity .2s ease, translate .25s var(--ease-out); }
+.signal-row:hover .signal-peek, .signal-row:focus-within .signal-peek { opacity: 1; translate: none; }
+@media (hover: none), (max-width: 760px) { .signal-row .signal-peek { display: none; } }
+.signal-row .signal-verdict-pending { display: flex; }
+.signal-row-low .signal-row-text h3 { font-weight: 450; color: var(--text-3); }
+.signal-row-low .signal-row-icon { opacity: .55; }
+.signal-row-meta { flex: none; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted-3); }
+.signal-card-verdict code, .sd-verdict code { padding: 0; background: none; font-size: .92em; color: var(--text-2); }
+.vigie-body { max-width: 980px; }
+.vigie-project-line { min-height: 32px; }
+.vigie-projects .vigie-upkeep { padding: 4px 0 0 18px; }
+.vigie-project-error { margin-left: 18px; }
+@media (max-width: 700px) {
+  .signal-row { flex-wrap: wrap; }
+  .signal-row-text { flex-basis: calc(100% - 30px); flex-wrap: wrap; }
+  .signal-row-meta { margin-left: 26px; }
+  .vigie-project-line { flex-wrap: wrap; }
+}
+
+/* ---------- Précision des contours ---------- */
+
+/* Un seul rayon pour ce qui se clique, un seul pour ce qui contient. */
+.btn-primary, .btn-green, .btn-outline, .btn-neutral, .btn-action, .btn-danger, .btn-quiet,
+.row-btn, .rv-btn, .btn-action-secondary, .autoconf-pill, .search-btn, .nav-item, .project-item,
+.modal-input, .modal-textarea, .add-card-btn, .col-action, .pill, .btn-send { border-radius: var(--radius-btn); }
+.btn-outline, .btn-neutral, .detail-panel .action-row .btn-neutral { background: var(--surface); border-color: var(--hairline-2); box-shadow: 0 1px 1px rgba(24, 24, 27, 0.04); }
+.btn-outline:hover, .btn-neutral:hover { background: var(--well); }
+.search-btn { background: var(--surface); border-color: var(--hairline-2); }
+.search-btn:hover { background: var(--surface); border-color: var(--muted-5); }
+.main .composer, .modal { border-radius: var(--radius-frame); }
+.task-row { border-radius: var(--radius-row); }
+.tab { padding: 0 2px; margin-right: 16px; }
+.sd-section.sd-review, .sd-aside > * { border-radius: var(--radius-frame); }
+/* Le liseré clair du haut était celui du verre : sur du blanc, il efface le filet. */
+:root { --glass-line: var(--border); }
+.signal-row .signal-decision-upgrade { display: none; }
+
+/* ---------- Page d'une tâche ---------- */
+
+/* Pleine page. Une bande blanche porte le titre à gauche, la décision à droite
+   et les onglets en grand au pied ; dessous, la toile, avec un seul contenu. */
+.detail-head { padding: 10px 28px 0; border-bottom: 1px solid var(--hairline); background: var(--surface); container-type: inline-size; container-name: taskhead; }
+.detail-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; align-items: start; }
+.detail-title {
+  margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.022em; line-height: 1.25; color: var(--ink); text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.detail-meta { flex-wrap: nowrap; margin-top: 8px; gap: 10px; }
+.detail-meta > * { flex: none; }
+.detail-meta .detail-branch { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-3); }
+.detail-meta .detail-menu { left: 0; right: auto; }
+.detail-decide { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; max-width: 620px; }
+.detail-decide .status-badge, .detail-decide .action-row { margin-top: 0; }
+.detail-decide .action-row { flex-wrap: wrap; justify-content: flex-end; }
+.detail-decide .action-row > button { flex: none; height: 34px; padding: 0 15px; font-size: 13px; font-weight: 550; }
+.detail-decide .rv-track { padding: 0; }
+.detail-decide .rv-line { flex: none; width: 22px; min-width: 0; margin: 0 2px; }
+.detail-decide .rv-step { padding: 4px 11px 4px 5px; gap: 8px; border-radius: var(--radius-btn); }
+.detail-decide .rv-node { width: 22px; height: 22px; }
+.detail-decide .rv-head { flex-direction: row; align-items: baseline; gap: 6px; }
+.detail-decide .rv-step:not(.rv-open):not(.rv-fail):not(.rv-stale):not(.rv-changes) .rv-short { display: none; }
+.diff-error { color: var(--red); }
+.diff-error .mono { margin-top: 8px; font-size: 12px; color: var(--muted-3); overflow-wrap: anywhere; }
+.task-page .diff-view { background: var(--surface); }
+.detail-decide .rv-foot { padding: 0; border: 0; background: none; }
+.detail-decide .rv-foot-row { flex-direction: column; align-items: flex-end; gap: 10px; }
+.detail-decide .rv-foot-text { flex: none; text-align: right; max-width: 520px; }
+.detail-decide .rv-foot-title { justify-content: flex-end; font-size: 13px; font-weight: 550; }
+.detail-decide .rv-foot-hint { font-size: 12.5px; }
+.detail-decide .rv-actions { justify-content: flex-end; }
+.detail-head .tabs { margin-top: 20px; gap: 6px; border-bottom: 0; }
+.detail-head .tab { height: 46px; margin: 0 22px 0 0; padding: 0; font-size: 14.5px; font-weight: 500; gap: 7px; }
+.detail-head .tab::after { bottom: -1px; }
+.detail-head .tab-active { font-weight: 600; }
+.detail-head .tab-count { height: 19px; min-width: 20px; background: var(--hover); color: var(--text-3); }
+.task-page .tab-body { background: var(--canvas); }
+/* Le texte se lit en colonne ; la zone qui défile garde toute la largeur, pour
+   que la barre soit au bord de l'écran. Le diff prend tout. */
+.task-page .conversation, .task-page .composer-wrap, .task-page .commits-list, .task-page .history-list, .task-page .deliverables {
+  padding-left: max(20px, calc((100% - 800px) / 2)); padding-right: max(20px, calc((100% - 800px) / 2));
+}
+.task-page .conversation { padding-top: 26px; }
+.task-page .commits-list, .task-page .history-list, .task-page .deliverables { padding-top: 22px; padding-bottom: 40px; }
+.task-page .conv-loading, .task-page .tab-body > .empty-note { padding: 40px 20px; text-align: center; }
+.task-page .composer { background: var(--surface); border-color: var(--hairline-2); }
+.task-page .check-log { margin: 14px 0 0; }
+
+.task-crumb { display: flex; align-items: center; min-width: 0; }
+.crumb-sep { margin: 0 4px; color: var(--muted-5); }
+.crumb-switch {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: 30px; padding: 0 8px; border: 0; border-radius: var(--radius-btn);
+  background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer;
+}
+.crumb-switch:hover { background: var(--hover); }
+.crumb-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.crumb-switch .ui-icon { flex: none; color: var(--muted-3); }
+.crumb-switch-label { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crumb-count { flex: none; font-weight: 400; color: var(--muted-3); }
+.crumb-menu.detail-menu { top: 36px; left: 12px; right: auto; width: 420px; max-width: calc(100vw - 40px); max-height: 60vh; overflow-y: auto; }
+.crumb-task { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; }
+.crumb-task-on { background: var(--hover); }
+.crumb-task-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crumb-task-state { flex: none; font-size: 12px; color: var(--muted-3); }
+.crumb-menu-sep { height: 1px; margin: 4px 0; background: var(--hairline); }
+
+@container taskhead (max-width: 900px) {
+  .detail-top { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .detail-decide, .detail-decide .rv-foot-row { align-items: flex-start; }
+  .detail-decide { max-width: none; }
+  .detail-decide .rv-foot-text { text-align: left; }
+  .detail-decide .rv-foot-title, .detail-decide .rv-actions, .detail-decide .action-row { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  .detail-head { padding: 6px 16px 0; }
+  .detail-title { font-size: 19px; }
+  .detail-meta .detail-branch { display: none; }
+  .detail-head .tab { margin-right: 14px; }
+  .detail-decide .rv-line { width: 10px; }
+  .task-page .conversation, .task-page .composer-wrap { padding-left: 14px; padding-right: 14px; }
+  .crumb-switch-label { max-width: 46vw; }
+  .crumb-count { display: none; }
+}
+
+/* ---------- Boîte de réception ---------- */
+
+/* Une seule ligne pour tout ce qui attend. Les tâches sont au blanc, les
+   suggestions dans le creux du cadre : ce qu'on finit, ce qu'on pourrait
+   commencer. La même mise en colonnes partout, pour lire en diagonale. */
+.inbox-queue { max-width: 880px; margin: 0 auto; padding: 14px 0 56px; }
+.inbox-hello { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 2px 30px; }
+.inbox-hello p { text-wrap: balance; }
+.inbox-start { flex: none; height: 36px; padding: 0 18px; }
+.queue-project { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
+.queue-project:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.queue-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 12px 9px 14px;
+  border: 0; font: inherit; color: inherit; text-align: left;
+}
+.queue-icon { flex: none; width: 16px; display: inline-flex; justify-content: center; color: var(--tint); }
+.queue-icon svg { width: 16px; height: 16px; }
+.queue-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.queue-title, .queue-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-title { font-size: 14px; font-weight: 550; letter-spacing: -0.01em; color: var(--ink); }
+.queue-new .queue-title::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--green-live); vertical-align: 2px; }
+.queue-sub { font-size: 12.5px; color: var(--muted-3); }
+.queue-sub code { font-size: .94em; }
+.queue-state { flex: none; font-size: 12.5px; font-weight: 500; color: var(--text-3); }
+.queue-state:empty { display: none; }
+.queue-state-ready { color: var(--green); }
+.queue-state-checkFailed { color: var(--red); }
+.queue-state-changes, .queue-state-reviewAgain, .queue-state-testAgain { color: var(--amber); }
+.queue-when { flex: none; min-width: 78px; text-align: right; font-size: 12px; color: var(--muted-3); font-variant-numeric: tabular-nums; }
+.queue-go { flex: none; display: inline-flex; color: var(--muted-5); transition: translate .25s var(--ease-out), rotate .25s var(--ease-out), color .2s ease; }
+.queue-idea .queue-title { font-weight: 500; }
+.queue-fold {
+  display: flex; align-items: center; gap: 12px; width: 100%; height: 36px; padding: 0 12px 0 15px; border: 0; border-radius: var(--radius-row);
+  background: transparent; font: inherit; font-size: 12.5px; color: var(--muted); text-align: left; cursor: pointer;
+}
+.queue-fold:hover { background: var(--hover); color: var(--text); }
+.queue-fold[aria-expanded="true"] .queue-go { rotate: 90deg; }
+.queue-fold-label { flex: none; font-weight: 500; }
+.queue-fold-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-4); }
+.queue-row:focus-visible, .queue-fold:focus-visible, .queue-project:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn-next-review { flex: none; height: 44px; padding: 0 18px; }
+.btn-action.btn-neutral { border: 1px solid var(--border-3); box-shadow: none; }
+/* Une suggestion n'attend personne : son compteur est plus pâle que celui des tâches. */
+[data-action="nav-vigie"] .badge-unread { background: var(--hover); color: var(--text-3); }
+@media (hover: hover) { .queue-row:hover .queue-go { translate: 2px 0; color: var(--ink); } }
+@media (max-width: 600px) {
+  .inbox-hello { flex-direction: column; align-items: stretch; gap: 16px; padding-bottom: 22px; }
+  .queue-when, .queue-row .queue-go { display: none; }
+  .queue-title { white-space: normal; }
+  .queue-state { max-width: 84px; text-align: right; }
+}
+
+.task-project-tag { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-project-tag .project-dot { display: inline-block; margin: 0 6px 0 2px; vertical-align: 1px; }
+.task-main { min-width: 0; }
+/* Les boutons révélés au survol gardent leur place : avant l'étiquette, sinon
+   elle flotte au milieu de la ligne. */
+.task-row .review-pill { order: 1; }
+.task-row .task-counts { order: 2; min-width: 190px; justify-content: flex-end; }
+
+/* ---------- Survol ---------- */
+
+/* Ce qui s'ouvre se soulève d'un pixel ou deux et son trait prend la teinte du
+   projet ; ce qui navigue anime son icône ; un onglet déplie son trait. Le
+   mouvement passe par `translate` et `scale`, jamais `transform`, que l'appui
+   utilise : les deux se cumulent. Rien ne change de place dans la mise en page,
+   et rien au doigt, où le survol reste collé après un appui. */
+.project-dot, .nav-icon .ui-icon, .signal-kind-icon, .external-icon { transition: scale .25s var(--ease-out), translate .25s var(--ease-out), opacity .2s ease; }
+.tab { position: relative; border-bottom-color: transparent; }
+.tab::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px;
+  background: var(--muted-5); scale: 0 1; transform-origin: left; transition: scale .28s var(--ease-out), background-color .2s ease;
+}
+.tab-active { border-bottom-color: transparent; }
+.tab-active::after { scale: 1 1; background: var(--ink); }
+.signal-row { position: relative; }
+.signal-row::before {
+  content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--tint); scale: 1 0; transition: scale .25s var(--ease-out);
+}
+@media (hover: hover) {
+  .kanban-card:hover, .project-tile:hover, .frame-row[data-action]:hover, .agent-choice:hover, .choice-card:hover {
+    translate: 0 -2px;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--tint) 45%, var(--hairline-2)), 0 8px 20px -10px rgba(24, 24, 27, 0.22);
+  }
+  .agent-choice.selected:hover { translate: none; box-shadow: none; }
+  .signal-row:hover::before { scale: 1 1; }
+  .signal-row:hover .signal-kind-icon { scale: 1.15; }
+  .btn-primary:not(:disabled):hover, .btn-green:not(:disabled):hover { translate: 0 -1px; box-shadow: 0 6px 14px -6px rgba(24, 24, 27, 0.5); }
+  .btn-outline:not(:disabled):hover, .btn-neutral:not(:disabled):hover { translate: 0 -1px; border-color: var(--muted-5); box-shadow: 0 3px 8px -4px rgba(24, 24, 27, 0.25); }
+  .nav-item:hover .nav-icon .ui-icon { scale: 1.14; }
+  .project-item:hover .project-dot, .signal-group-head:hover .project-dot, .project-tile:hover .project-dot, .frame-row:hover .project-dot { scale: 1.4; }
+  .add-card-btn:hover { border-color: var(--tint); color: var(--ink); background: var(--surface); }
+  .task-row:not(.selected):hover { background: color-mix(in oklab, var(--tint) 6%, var(--surface)); }
+  .task-row:hover .task-title { color: var(--ink); }
+  a:hover > .external-icon { translate: 1.5px -1.5px; }
+  .tab:not(.tab-active):hover::after { scale: 1 1; }
+}
+
+/* Un écran qui arrive monte de quelques pixels, une fois, au changement de
+   route seulement (classe posée par applyRoute) : un rendu déclenché par un
+   agent ne rejoue rien. Les lignes d'une liste se suivent de près. */
+@keyframes om-enter { from { opacity: 0; translate: 0 8px; } }
+.view-enter .kanban-col, .view-enter .signal-group, .view-enter .vigie-project, .view-enter .project-tile,
+.view-enter .task-row, .view-enter .sd-section, .view-enter .sd-aside > * {
+  animation: om-enter .34s var(--ease-out) backwards;
+}
+.view-enter :is(.kanban-col, .signal-group, .vigie-project, .project-tile, .task-row, .sd-section):nth-child(2) { animation-delay: .04s; }
+.view-enter :is(.kanban-col, .signal-group, .vigie-project, .project-tile, .task-row, .sd-section):nth-child(3) { animation-delay: .08s; }
+.view-enter :is(.kanban-col, .signal-group, .vigie-project, .project-tile, .task-row, .sd-section):nth-child(n+4) { animation-delay: .12s; }
+
+/* ---------- Listes ---------- */
+
+/* Une liste n'a pas de cadre : des lignes, un visage à gauche, le blanc entre
+   elles. Le survol pose un fond, rien ne se soulève. C'est la même ligne dans
+   l'accueil, un projet, un chantier, la Vigie et la liste des projets. */
+.page-col, .inbox-queue, .vigie-body, .task-list-pane > * { max-width: 860px; }
+.view-body > .page-col { padding-top: 22px; }
+.page-head { display: flex; align-items: center; gap: 16px; min-height: 36px; margin-bottom: 26px; }
+.page-head h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); }
+.page-head-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.icon-btn-lg { width: 36px; height: 36px; border-radius: var(--radius-btn); }
+.is-spinning svg { animation: om-spin 1.2s linear infinite; }
+
+.rows { display: flex; flex-direction: column; margin: 0 -12px; }
+.row {
+  position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 12px;
+  border: 0; border-radius: 12px; background: none; font: inherit; color: inherit; text-align: left;
+}
+.row[data-action] { cursor: pointer; }
+.row[data-action]:hover, .row-wrap:hover > .row, .row:focus-visible { background: var(--well); }
+.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rows > .row + .row::after, .rows > .row-wrap + .row::after, .rows > .row + .row-wrap::after, .rows > .row-wrap + .row-wrap::after {
+  content: ''; position: absolute; top: 0; left: 64px; right: 12px; height: 1px; background: var(--border-2); pointer-events: none;
+}
+.rows > :hover::after, .rows > :hover + ::after { opacity: 0; }
+.row::before { display: none; }
+.row-wrap { position: relative; }
+.row-menu, .row-wrap .project-menu-btn.row-menu {
+  position: absolute; top: 50%; right: 10px; width: 30px; height: 30px; margin-top: -15px; padding: 0; border: 0; border-radius: var(--radius-btn);
+  background: var(--well); color: var(--muted-2); font-size: 15px; cursor: pointer; opacity: 0;
+}
+.row-wrap:hover .row-menu, .row-menu:focus-visible, .row-menu.project-menu-btn-open { opacity: 1; }
+.row-menu:hover { color: var(--text); background: var(--hover); }
+.row-wrap:hover .queue-when { visibility: hidden; }
+.row-wrap .card-menu { top: calc(50% + 18px); right: 10px; }
+
+.face, .face-wrap .face {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.face-wrap { position: relative; flex: none; display: inline-flex; }
+.face-wrap .face-mini { position: absolute; right: -5px; bottom: -3px; width: 20px; height: 20px; font-size: 10.5px; box-shadow: 0 0 0 2px var(--surface); }
+.face-wrap.is-busy::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--hairline); border-top-color: var(--ink); animation: om-spin 1.6s linear infinite; }
+.face-sm { width: 26px; height: 26px; font-size: 13px; }
+.face-kind, .signal-row-icon.face { background: color-mix(in oklab, var(--tint) 13%, #fff); color: var(--tint); }
+.face-project { background: color-mix(in oklab, var(--tint) 16%, #fff); color: color-mix(in oklab, var(--tint) 78%, #000); font-size: 15px; font-weight: 600; }
+.face-ship, .face-done { background: var(--green-bg); color: var(--green); }
+.face-empty { background: none; box-shadow: inset 0 0 0 1.5px var(--hairline-2); color: var(--muted-4); }
+.face .btn-icon { margin: 0; vertical-align: 0; }
+
+.queue-title { font-size: 14.5px; }
+.queue-sub { font-size: 13px; }
+.queue-sub .shimmer { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.queue-when { min-width: 66px; }
+.row-you { white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: var(--solid); color: #fff; font-size: 12px; }
+.row-done .queue-title { font-weight: 450; color: var(--text-3); }
+.row-done .face { opacity: .75; }
+.queue-fold { height: 46px; padding: 0 12px; gap: 14px; border-radius: 12px; font-size: 13px; }
+.queue-fold .queue-go { width: 38px; justify-content: center; }
+.list-group + .list-group, .signal-group + .signal-group { margin-top: 34px; }
+.signal-group-head { margin: 0 0 6px; min-height: 24px; font-size: 13px; }
+.signal-group-head .col-action { margin-left: auto; }
+.lane-you .signal-group-count { min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--solid); color: #fff; font-size: 11px; text-align: center; }
+.signal-group-head { gap: 8px; }
+.inbox-queue { padding-top: 22px; }
+
+/* Confier : la question de la modale, posée sur l'écran. */
+.ask { display: flex; align-items: center; gap: 6px; height: 60px; margin-bottom: 34px; padding: 0 10px 0 4px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--hairline-2), 0 6px 20px -12px rgba(24, 24, 27, .18); transition: box-shadow .2s ease; }
+.ask:hover { box-shadow: 0 0 0 1px var(--muted-5), 0 10px 26px -12px rgba(24, 24, 27, .26); }
+.ask-field { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 500; letter-spacing: -0.015em; color: var(--muted-4); text-align: left; cursor: text; border-radius: 16px; }
+.ask-field .kbd { margin-left: auto; }
+.ask-mic { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--hover); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color .2s ease, color .2s ease, scale .2s ease; }
+.ask-mic:hover { background: var(--solid); color: #fff; scale: 1.05; }
+.kanban-head { margin-bottom: 22px; }
+.kanban-title-row { min-height: 36px; }
+.kanban-new-card { margin-left: auto; }
+
+.work-hero { padding: 22px 0 24px; }
+.filter-pills-row { margin-bottom: 8px; }
+.task-row { display: flex; padding: 10px 12px; border-radius: 12px; min-height: 64px; }
+.task-row:hover, .task-row:not(.selected):hover { background: var(--well); }
+.task-list.rows { width: auto; }
+.task-list-pane > .task-list { width: 100%; max-width: 884px; margin-left: auto; margin-right: auto; }
+.modal-tabbed > .modal-foot .btn-green { margin-left: auto; }
+.ask-field .kbd { padding: 2px 8px; border-radius: 6px; background: var(--well); font-size: 12px; }
+.queue-when:empty { display: none; }
+.list-group:not(:has(.signal-group-head)) + .list-group:not(:has(.signal-group-head)) { margin-top: 0; }
+.ship-bar { max-width: none; }
+
+.signal-row { min-height: 60px; }
+.signal-row-text h3 { font-size: 14.5px; }
+.vigie-tabs { margin-bottom: 14px; }
+.vigie-project:not(.is-on) .queue-title { color: var(--text-3); font-weight: 500; }
+.vigie-project:not(.is-on) .face-project { opacity: .55; }
+.vigie-projects .vigie-upkeep { padding: 0; gap: 4px; display: flex; flex-wrap: nowrap; font-size: 13px; }
+.vigie-project .icon-btn-sm { opacity: 0; }
+.vigie-project:hover .icon-btn-sm, .vigie-project .icon-btn-sm:focus-visible { opacity: 1; }
+.vigie-project-error { margin: 0; color: var(--red); }
+.vigie-agent { position: relative; padding: 4px; border-radius: 999px; }
+.vigie-agent:hover { background: var(--hover); }
+.vigie-agent-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.vigie-agent:focus-within { outline: 2px solid var(--accent); }
+
+.switch, .workspace-autosync-row input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 38px; height: 22px; margin: 0; padding: 0; border: 0; border-radius: 999px;
+  background: var(--muted-5); cursor: pointer; transition: background-color .2s ease;
+}
+.switch::after, .workspace-autosync-row input[type="checkbox"]::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: translate .2s var(--ease-out);
+}
+.switch[aria-checked="true"], .workspace-autosync-row input[type="checkbox"]:checked { background: var(--solid); }
+.switch[aria-checked="true"]::after, .workspace-autosync-row input[type="checkbox"]:checked::after { translate: 16px 0; }
+.switch:focus-visible, .workspace-autosync-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.workspace-autosync-row input:disabled { opacity: .4; cursor: default; }
+
+/* Réglages : la taille du contenu, des champs sans boîte. */
+.modal-tabbed { width: min(960px, 100%); height: min(660px, calc(94vh - 24px)); }
+.ptabs-panel .modal-input, .ptabs-panel .modal-textarea { background: var(--well); border-color: transparent; font-size: 14px; }
+.ptabs-panel .modal-input:focus, .ptabs-panel .modal-textarea:focus { background: #fff; border-color: var(--hairline-2); }
+.lang-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-btn); background: var(--well); }
+.lang-btn { height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; color: var(--muted-2); cursor: pointer; }
+.lang-btn.active { background: #fff; color: var(--text); font-weight: 550; box-shadow: 0 0 0 1px var(--border); }
+
+.tip {
+  position: fixed; z-index: 90; top: 0; left: 0; max-width: min(320px, calc(100vw - 16px)); padding: 7px 11px; border-radius: 9px;
+  background: #18181b; color: #fff; font-size: 12.5px; font-weight: 450; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere;
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .35); pointer-events: none; opacity: 0; translate: 0 -4px; transition: opacity .14s ease, translate .18s var(--ease-out);
+}
+.tip.tip-up { translate: 0 4px; }
+.tip.tip-on { opacity: 1; translate: none; }
+.tip kbd { margin-left: 8px; padding: 1px 6px; border-radius: 5px; background: rgba(255, 255, 255, .16); font-family: var(--font-ui); font-size: 11.5px; white-space: nowrap; }
+
+@media (hover: none) { .row-menu, .vigie-project .icon-btn-sm { opacity: .7; background: none; } .row-wrap .queue-when { display: none; } .row-wrap > .row { padding-right: 48px; } }
+@media (max-width: 600px) {
+  .view-body { padding: 8px 18px 48px; }
+  .view-body > .page-col, .inbox-queue { padding-top: 4px; }
+  .page-head { margin-bottom: 16px; }
+  .ask { height: 54px; margin-bottom: 26px; }
+  .ask-field { font-size: 16px; }
+  .ask-field .kbd { display: none; }
+  .queue-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .signal-row { flex-wrap: nowrap; }
+  .signal-row-text { flex-basis: auto; }
+  .signal-row-meta { display: none; }
+  .modal-overlay { padding: 16px 12px; }
+  .queue-state.row-you { max-width: none; }
+  .agent-choices:not(.agent-choices-sm) .agent-choice { width: 72px; }
+  .agent-choices { margin: 6px -10px 0; gap: 0; }
+  .detail-decide .rv-foot, .detail-decide .rv-foot-row, .detail-decide .rv-actions { width: 100%; align-items: stretch; }
+  .detail-decide .rv-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
+  .detail-decide .rv-actions > button { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 8px; font-size: 13.5px; }
+  .modal { max-height: calc(100dvh - 32px); }
+  .nt-title, .ask-field, .modal-input, .modal-textarea, #composer-input { font-size: max(16px, 1em); }
+  .nt-title { font-size: 20px; }
+}
+.view-enter .row { animation: om-enter .34s var(--ease-out) backwards; }
+
+.search-box { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.search-result { display: flex; align-items: center; gap: 12px; }
+.search-result .face, .search-result .face-wrap .face { width: 28px; height: 28px; font-size: 14px; }
+.search-result .face-mini { display: none; }
+.search-result.active { box-shadow: none; }
+.search-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-result .muted-sm { margin-left: auto; flex: none; }
+.agent-manage-row { gap: 12px; padding: 10px 12px; border-color: transparent; background: none; }
+.agent-manage-row:hover { background: var(--well); border-color: transparent; }
+.choice-card-active { background: var(--well); }
+
 /* ---------- Transitions des éléments cliquables ---------- */
 
 /* Ce bloc doit rester le dernier du fichier. `transition` est un raccourci :
@@ -2770,13 +3155,13 @@ body { background: var(--canvas); }
 .kanban-card, .project-tile, .task-row, .agent-choice, .choice-card,
 .add-card-btn, .project-tile-add, .icon-btn, .icon-btn-sm, .search-btn,
 .search-result, .card-menu-item, .project-menu-item, .reassign-item, .ptab,
-.onboarding-card-head, .diff-file-tab, .agent-manage-row, .composer, .panel-handle, .diff-tree-row, .diff-file-toggle, .diff-summary,
+.onboarding-card-head, .diff-file-tab, .agent-manage-row, .composer, .diff-tree-row, .diff-file-toggle, .diff-summary,
 .msg-actions, .msg-copy, .code-copy, .conv-jump, .composer-attach,
-.attach-remove, .attach-btn, .msg-image, .issue-row, .btn-quiet, .inbox-signal-row, .sidebar-agents-setup, .sd-github, .autoconf-pill,
+.attach-remove, .attach-btn, .msg-image, .issue-row, .btn-quiet, .frame-row, .sidebar-agents-setup, .sd-github, .autoconf-pill,
 #login-form button[type="submit"] {
-  transition-property: background-color, box-shadow, border-color, color, opacity, filter, transform;
+  transition-property: background-color, box-shadow, border-color, color, opacity, filter, transform, translate;
   transition-duration: .2s;
-  transition-timing-function: ease;
+  transition-timing-function: var(--ease-out);
 }
 /* L'enfoncement, lui, est plus court que le reste : un appui doit répondre tout
    de suite, c'est le relâchement qui a le droit d'être doux. */
@@ -2788,7 +3173,7 @@ body { background: var(--canvas); }
 .icon-btn:active, .icon-btn-sm:active, .search-btn:active, .search-result:active,
 .card-menu-item:active, .project-menu-item:active, .reassign-item:active,
 .ptab:active, .tab:active, .diff-file-tab:active, .agent-manage-row:active, .diff-tree-row:active, .diff-file-toggle:active, .diff-summary:active,
-.issue-row:active, .btn-quiet:active, .inbox-signal-row:active, .sidebar-agents-setup:active, .sd-github:active, .autoconf-pill:active,
+.issue-row:active, .btn-quiet:active, .sidebar-agents-setup:active, .sd-github:active, .autoconf-pill:active,
 .msg-copy:active, .code-copy:active, .conv-jump:active,
 #login-form button[type="submit"]:active {
   transition-duration: .06s;

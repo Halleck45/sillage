@@ -215,6 +215,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/tasks/{id}", s.handleDeleteTask)
 	mux.HandleFunc("GET /api/tasks/{id}", s.handleGetTask)
 	mux.HandleFunc("POST /api/tasks/{id}/messages", s.handlePostMessage)
+	mux.HandleFunc("POST /api/tasks/{id}/reviewer", s.handleSetReviewer)
 	mux.HandleFunc("POST /api/tasks/{id}/interrupt", s.handleInterrupt)
 	mux.HandleFunc("POST /api/tasks/{id}/restart", s.handleRestartTask)
 	mux.HandleFunc("POST /api/tasks/{id}/start", s.handleStartWaitingTask)
@@ -1131,6 +1132,8 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		// branche devient celle du chantier (première tâche du chantier sur ce
 		// dépôt seulement). Déduit du signal quand il porte sur une PR.
 		PullRequest int `json:"pullRequest"`
+		// ReviewerID : second agent qui relit et fait ses retours (peer.go).
+		ReviewerID string `json:"reviewerId"`
 	}
 	if err := decodeJSON(r, &body); err != nil || (body.CardID == "" && body.ProjectID == "") || body.Title == "" || body.AgentID == "" {
 		writeError(w, http.StatusBadRequest, "cardId (or projectId), title and agentId are required")
@@ -1138,6 +1141,10 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 	}
 	if _, ok := s.store.GetAgent(body.AgentID); !ok {
 		writeError(w, http.StatusBadRequest, "agent not found")
+		return
+	}
+	if err := s.store.checkReviewer(body.ReviewerID, body.AgentID); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if body.CardID == "" {
@@ -1237,6 +1244,13 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		removeTaskAttachments(s.dataDir, id)
 		writeError(w, http.StatusInternalServerError, "failed to create task")
 		return
+	}
+
+	if updated, err := s.store.UpdateTask(task.ID, func(t *Task) {
+		t.Prompt = body.Prompt
+		t.ReviewerID = body.ReviewerID
+	}); err == nil {
+		task = updated
 	}
 
 	// Les images jointes à la création entrent dans le fil : le prompt initial
@@ -1412,11 +1426,16 @@ func (s *Server) handlePostMessage(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Text        string            `json:"text"`
 		Attachments []attachmentInput `json:"attachments"`
+		To          string            `json:"to"` // relecteur à qui parler, vide pour l'agent de la tâche
 	}
 	// Une image seule vaut instruction ("regarde ça") : le texte n'est exigé
 	// que si le message est vide par ailleurs.
 	if err := decodeJSON(r, &body); err != nil || (strings.TrimSpace(body.Text) == "" && len(body.Attachments) == 0) {
 		writeError(w, http.StatusBadRequest, "text is required")
+		return
+	}
+	if body.To != "" {
+		s.askReviewer(w, id, body.To, body.Text, len(body.Attachments) > 0)
 		return
 	}
 	atts, err := saveAttachments(s.dataDir, id, body.Attachments)
@@ -1807,6 +1826,8 @@ func (s *Server) rebaseOneTask(task Task, cardBranch CardBranch) {
 			}
 		}
 		s.runner.StartCheck(task.ID)
+		// Un relecteur interrompu par le rebase reprend sur la nouvelle base.
+		s.runner.StartPeerReview(task.ID)
 	}
 	if err != nil {
 		if len(conflicts) == 0 {

@@ -104,7 +104,7 @@ func (r *Runner) StartCheck(taskID string) bool {
 // alors que le process de l'agent est encore compté (il a fini, mais le defer
 // de run ne l'a pas encore retiré).
 func (r *Runner) startCheck(taskID string) bool {
-	r.CancelCheck(taskID)
+	r.cancelCheckOnly(taskID)
 	task, ok := r.store.GetTask(taskID)
 	if !ok || task.WorktreeDir == "" {
 		return false
@@ -186,7 +186,13 @@ func (r *Runner) runCheckJob(ctx context.Context, handle *checkHandle, task Task
 
 // CancelCheck arrête la vérification en cours d'une tâche et attend qu'elle ait
 // rendu la main (processus tués, état écrit). Sans effet s'il n'y en a pas.
+// Le relecteur (peer.go), qui lit le même worktree, s'arrête avec elle.
 func (r *Runner) CancelCheck(taskID string) {
+	r.cancelPeer(taskID)
+	r.cancelCheckOnly(taskID)
+}
+
+func (r *Runner) cancelCheckOnly(taskID string) {
 	r.mu.Lock()
 	handle := r.checks[taskID]
 	if handle != nil {

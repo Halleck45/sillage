@@ -21,7 +21,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 14
+const stateFormatVersion = 15
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -176,6 +176,12 @@ func migrateAgentSeeds(s *Store) {
 func resetTransientTaskFlags(s *Store) {
 	var interrupted []string
 	for id, t := range s.Tasks {
+		if t.Peer != nil && t.Peer.Running {
+			p := *t.Peer
+			p.Running, p.StartedAt = false, nil
+			t.Peer = &p
+			s.Tasks[id] = t
+		}
 		if t.Rebasing || t.Checking {
 			t.Rebasing = false
 			t.Checking = false
@@ -654,7 +660,10 @@ func (s *Store) recomputeCard(cardID string) {
 		case "accepted":
 			done++
 		case "review":
-			review++
+			// Pendant qu'un relecteur la lit (peer.go), elle n'attend personne.
+			if t.Peer == nil || !t.Peer.Running || t.Peer.Kind != "review" {
+				review++
+			}
 		}
 	}
 	progress := 0
@@ -753,7 +762,7 @@ func (s *Store) recomputeAgent(agentID string) {
 	}
 	active := false
 	for _, t := range s.Tasks {
-		if t.AgentID == agentID && t.Status == "running" {
+		if t.AgentID == agentID && t.Status == "running" || t.ReviewerID == agentID && t.Peer != nil && t.Peer.Running {
 			active = true
 			break
 		}
@@ -2054,6 +2063,9 @@ func (s *Store) updateTask(id string, fn func(t *Task), bumpUpdatedAt bool) (Tas
 	s.recomputeCard(t.CardID)
 	s.recomputeProject(t.ProjectID)
 	s.recomputeAgent(t.AgentID)
+	if t.ReviewerID != "" {
+		s.recomputeAgent(t.ReviewerID)
+	}
 	if err := s.save(); err != nil {
 		return Task{}, err
 	}
@@ -2131,7 +2143,28 @@ func (s *Store) ReassignTask(id, agentID string) (Task, error) {
 	return s.UpdateTask(id, func(t *Task) {
 		t.AgentID = agentID
 		t.SessionID = ""
+		if t.ReviewerID == agentID {
+			t.ReviewerID = "" // on ne relit pas son propre travail
+		}
 	})
+}
+
+// AddThreadMessage ajoute un message du binôme (AgentID, Verdict ou To).
+func (s *Store) AddThreadMessage(taskID string, msg Message) (Message, Task, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m, ok := s.appendMessage(taskID, msg.Author, msg.AuthorName, msg.Text)
+	if !ok {
+		return Message{}, Task{}, fmt.Errorf("task not found")
+	}
+	m.AgentID, m.Verdict, m.To = msg.AgentID, msg.Verdict, msg.To
+	thread := s.Messages[taskID]
+	thread[len(thread)-1] = m
+	s.recomputeCard(s.Tasks[taskID].CardID)
+	if err := s.save(); err != nil {
+		return Message{}, Task{}, err
+	}
+	return m, s.Tasks[taskID], nil
 }
 
 // AddMessage ajoute un message au fil d'une tâche et retourne le message et la tâche mises à jour.
@@ -2276,7 +2309,7 @@ func (s *Store) DeleteAgent(id string) error {
 		return fmt.Errorf("agent not found")
 	}
 	for _, t := range s.Tasks {
-		if t.AgentID == id {
+		if t.AgentID == id || t.ReviewerID == id {
 			return fmt.Errorf("agent is referenced by a task")
 		}
 	}
