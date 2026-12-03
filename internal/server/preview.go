@@ -289,6 +289,14 @@ func (p *PreviewSupervisor) StopAll() {
 	wg.Wait()
 }
 
+// IsRunningIn indique qu'une recette tourne dans ce worktree.
+func (p *PreviewSupervisor) IsRunningIn(dir string) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	proc, ok := p.runs[dir]
+	return ok && proc.run.Status == "running"
+}
+
 // RunningCount retourne le nombre de recettes en cours.
 func (p *PreviewSupervisor) RunningCount() int {
 	p.mu.Lock()

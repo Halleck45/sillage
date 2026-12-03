@@ -40,6 +40,7 @@ Project { "id": "p1", "name": "sillage", "description": "...", "repos": [Repo, .
           "tokens": Tokens, "checkCmd": "go test ./...", "contextPrompt": "...",
           "allowedTools": ["Bash(pytest:*)", "Bash(ruff:*)"],
           "permissionProfiles": ["ruby", "node"],
+          "reuseDependencies": false, "sharedCache": false,
           "delivery": Delivery, "deliveryWarning": "...", "githubRepos": ["api"], "githubSlugs": {"api": "owner/repo"},
           "hiddenFromSidebar": false }
           // description : une phrase, affichée sous le nom. checkCmd/contextPrompt/description peuvent être vides.
@@ -47,6 +48,11 @@ Project { "id": "p1", "name": "sillage", "description": "...", "repos": [Repo, .
           // du socle du binaire (voir "Outils autorisés aux agents"). Vide par défaut.
           // permissionProfiles : profils technologiques explicitement activés par l'humain
           // (git|gh|ruby|node|php|python|go|rust|docker). Vide par défaut ; voir plus bas.
+          // reuseDependencies : les `vendor`, `node_modules` et `bower_components` installés
+          // (et ignorés par git) du dépôt d'origine sont copiés dans le worktree avant le
+          // départ de l'agent, et avant une recette. Ils en sont effacés quand la tâche est
+          // tranchée. sharedCache : les téléchargements des profils sont communs aux tâches
+          // du projet au lieu d'être propres à chacune. Faux par défaut tous les deux.
           // links : au plus 12, http(s) uniquement (voir "Liens épinglés" ci-dessous).
           // deliveryWarning : calculé à chaque lecture (jamais persisté), vide si tout va
           // bien ; voir "Santé de la livraison" ci-dessous.
@@ -324,7 +330,7 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 | DELETE | `/api/agents/{id}` | | 204 (400 si une tâche référence encore l'agent) |
 | POST | `/api/agents/{id}/fix-warning` | | AgentOut, avertissement recalculé (donc vide si le correctif a marché). Applique le seul correctif de configuration machine que Sillage sait poser, dans `~/.gemini/antigravity-cli/settings.json` : `"toolPermission": "proceed-in-sandbox"` et les règles `read_file(<dataDir>/worktrees)` / `write_file(<dataDir>/worktrees)` ajoutées à `permissions.allow`. 404 agent inconnu, 400 `"no automatic fix for this agent"` si `cli != "agy"`, 500 si le fichier existe mais n'est pas du JSON valide (il n'est alors **pas** écrasé). Les autres clés et les règles déjà présentes sont conservées ; l'opération est idempotente. SSE : `agents` |
 | POST | `/api/projects` | `{name?, path}` ou `{name?, repos:[{name?,path}, ...], description?, contextPrompt?, links?:[{url,title?}, ...], delivery?}` | Project (400 si aucun dépôt, un path invalide/pas un dépôt git, noms de repo dupliqués, mode de livraison inconnu, ou lien invalide/en trop grand nombre). Seul le chemin d'un dépôt est requis : `name` absent ou vide = basename du premier dépôt, `delivery` absent = déduit des remotes des dépôts (voir « Livraison d'un chantier ») |
-| PATCH | `/api/projects/{id}` | `{name?, description?, checkCmd?, contextPrompt?, allowedTools?, permissionProfiles?, repos?, links?, delivery?, hiddenFromSidebar?}` | Project (repos/links/allowedTools/permissionProfiles, si fournis, remplacent la liste entière ; profil inconnu refusé en 400 ; retirer un repo ne casse pas les tâches existantes ; changer le `path` d'un repo (dossier de code déplacé) valide le nouveau chemin comme à la création et répare best-effort les worktrees de tâches/chantiers déjà créés sur ce dépôt (`git worktree repair`) ; `previewCmd`/`previewUrl` se posent sur chaque Repo, et une `previewUrl` qui n'est ni http(s) ni file:/// est refusée en 400) |
+| PATCH | `/api/projects/{id}` | `{name?, description?, checkCmd?, contextPrompt?, allowedTools?, permissionProfiles?, reuseDependencies?, sharedCache?, repos?, links?, delivery?, hiddenFromSidebar?}` | Project (repos/links/allowedTools/permissionProfiles, si fournis, remplacent la liste entière ; profil inconnu refusé en 400 ; retirer un repo ne casse pas les tâches existantes ; changer le `path` d'un repo (dossier de code déplacé) valide le nouveau chemin comme à la création et répare best-effort les worktrees de tâches/chantiers déjà créés sur ce dépôt (`git worktree repair`) ; `previewCmd`/`previewUrl` se posent sur chaque Repo, et une `previewUrl` qui n'est ni http(s) ni file:/// est refusée en 400) |
 | DELETE | `/api/projects/{id}` | `{confirm:true}` | 204 (voir « Suppressions » ci-dessous). **Validation humaine obligatoire** : refus 400 sans `confirm` |
 | POST | `/api/projects/{id}/mark-all-read` | | 204 (marque `unread=false` sur toutes les tâches non lues du projet, ne modifie jamais `updatedAt` : même règle que `/api/tasks/{id}/read`). **Aucune confirmation** : action locale et réversible |
 | GET | `/api/projects/{id}/issues?repoName=&q=` | | IssueListResponse : les issues **ouvertes** d'un dépôt du projet, lues via `gh`. **Lecture seule de bout en bout** : rien n'est écrit sur la forge, rien n'est créé dans l'état. `repoName` optionnel si le projet n'a qu'un dépôt, sinon obligatoire (mêmes règles et mêmes erreurs 400 que `POST /api/tasks`). `q` est passé à la recherche GitHub. 404 projet inconnu ; 502 si le dépôt n'est pas sur github.com (`"origin remote is not a github repository"`), si `gh` manque au PATH, expire (20 s) ou échoue. Voir « Import d'une issue GitHub » ci-dessous |

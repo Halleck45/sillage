@@ -3,6 +3,7 @@ package server
 import (
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 // --- Recette manuelle (voir docs/SPEC-RECETTE.md) ---
@@ -45,6 +46,9 @@ func (s *Server) handleCardPreview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if strings.TrimSpace(repo.PreviewCmd) != "" {
+		seedDependencies(s.dataDir, project, repo, branch.WorktreeDir, func() bool { return r.Context().Err() != nil })
+	}
 	run, err := s.previews.Start(previewTarget{
 		projectID: project.ID,
 		cardID:    card.ID,
@@ -83,6 +87,9 @@ func (s *Server) handleTaskPreview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if strings.TrimSpace(repo.PreviewCmd) != "" {
+		seedDependencies(s.dataDir, project, repo, task.WorktreeDir, func() bool { return r.Context().Err() != nil })
+	}
 	run, err := s.previews.Start(previewTarget{
 		projectID: project.ID,
 		cardID:    task.CardID,

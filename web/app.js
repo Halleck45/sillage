@@ -106,6 +106,9 @@
       'project.name': 'Nom',
       'project.baseBranch': 'Branche de base',
       'project.baseBranchHint': 'Les chantiers partent de cette branche et y retournent à la livraison. Vide : branche par défaut du dépôt.',
+      'project.reuseDependencies': 'Copier vendor et node_modules dans chaque tâche',
+      'project.sharedCache': 'Partager le cache de paquets entre les tâches',
+      'project.sharedCacheHint': 'Une tâche peut alors modifier les paquets que les autres utilisent.',
       'project.checkCmd': 'Commande de vérification',
       'project.permissionProfilesHint': 'Ce que les agents Claude peuvent lancer dans ce projet. Les téléchargements d\'un langage vont dans un cache Sillage, hors du dépôt.',
       'project.profile.ruby': 'Ruby',
@@ -1039,6 +1042,9 @@
       'project.name': 'Name',
       'project.baseBranch': 'Base branch',
       'project.baseBranchHint': 'Workstreams branch off this branch and ship back into it. Empty: the repository default branch.',
+      'project.reuseDependencies': 'Copy vendor and node_modules into each task',
+      'project.sharedCache': 'Share the package cache between tasks',
+      'project.sharedCacheHint': 'A task can then alter packages the others use.',
       'project.checkCmd': 'Check command',
       'project.permissionProfilesHint': 'What Claude agents may run in this project. A language\'s downloads go to a Sillage cache, outside the repository.',
       'project.profile.ruby': 'Ruby',
@@ -8619,7 +8625,8 @@
       '</div>' +
       '<div id="repo-rows">' + buildRepoRowsHTML() + '</div>' +
       '<button class="add-repo-link" data-action="add-repo-row">' + escapeHtml(t('project.addRepo')) + '</button>' +
-      buildBaseBranchFieldHTML();
+      buildBaseBranchFieldHTML() +
+      buildReuseSectionHTML();
   }
   function collectReposForSubmit() {
     captureRepoRowsFromDOM();
@@ -9994,6 +10001,18 @@
     { id: 'docker', labelKey: 'project.profile.docker', descKey: 'project.profile.dockerDesc' }
   ];
 
+  function buildReuseSectionHTML() {
+    function row(id, key) {
+      return '<label class="workspace-autosync-row">' +
+        '<input type="checkbox" id="' + id + '"' + (projectDraft[key] ? ' checked' : '') + '>' +
+        '<span>' + escapeHtml(t('project.' + key)) + '</span></label>';
+    }
+    return '<div class="panel-group">' +
+      row('project-reuse-dependencies', 'reuseDependencies') +
+      row('project-shared-cache', 'sharedCache') +
+      '<div class="modal-note">' + escapeHtml(t('project.sharedCacheHint')) + '</div></div>';
+  }
+
   function buildProjectPermissionsPanelHTML() {
     var selected = projectDraft.permissionProfiles || [];
     var cards = PERMISSION_PROFILES.map(function (profile) {
@@ -10106,6 +10125,10 @@
         return input.checked;
       }).map(function (input) { return input.value; });
     }
+    var reuseEl = document.getElementById('project-reuse-dependencies');
+    if (reuseEl) projectDraft.reuseDependencies = reuseEl.checked;
+    var sharedEl = document.getElementById('project-shared-cache');
+    if (sharedEl) projectDraft.sharedCache = sharedEl.checked;
     captureRepoRowsFromDOM();
     captureLinksFromDOM();
   }
@@ -10133,6 +10156,8 @@
       // Une entrée par ligne dans le champ, une liste côté API.
       allowedTools: (project.allowedTools || []).join('\n'),
       permissionProfiles: (project.permissionProfiles || []).slice(),
+      reuseDependencies: !!project.reuseDependencies,
+      sharedCache: !!project.sharedCache,
       mode: (project.delivery && project.delivery.mode) || 'pr'
     };
     var repos = (project.repos && project.repos.length) ? project.repos : [{ name: '', path: '' }];
@@ -10180,6 +10205,7 @@
       description: projectDraft.description.trim(), contextPrompt: projectDraft.contextPrompt.trim(),
       allowedTools: splitAllowedTools(projectDraft.allowedTools),
       permissionProfiles: projectDraft.permissionProfiles.slice(),
+      reuseDependencies: projectDraft.reuseDependencies, sharedCache: projectDraft.sharedCache,
       links: linksToBody(links),
       delivery: { mode: projectDraft.mode, target: projectDraft.target.trim() }
     };

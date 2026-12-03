@@ -18,6 +18,11 @@ type permissionProfile struct {
 	Denied []string
 	// Environment est nil pour un profil sans cache (git, gh).
 	Environment func(string) map[string]string
+	// Shared nomme les variables de Environment qui ne désignent que des
+	// téléchargements ou un cache de build, sûrs en accès concurrent : elles
+	// seules passent au niveau du projet avec Project.SharedCache. Binaires,
+	// outils globaux et configuration restent propres à la tâche.
+	Shared []string
 }
 
 // ghWriteDenied remplace Bash(gh:*) dans le refus quand le profil gh est
@@ -111,7 +116,8 @@ var permissionProfiles = []permissionProfile{
 		},
 	},
 	{
-		ID: "ruby",
+		ID:     "ruby",
+		Shared: []string{"BUNDLE_USER_CACHE"},
 		AllowedTools: []string{
 			"Bash(bundle:*)", "Bash(bundler:*)", "Bash(gem:*)",
 			"Bash(rake:*)", "Bash(ruby:*)",
@@ -127,7 +133,8 @@ var permissionProfiles = []permissionProfile{
 		},
 	},
 	{
-		ID: "node",
+		ID:     "node",
+		Shared: []string{"NPM_CONFIG_CACHE", "YARN_CACHE_FOLDER"},
 		AllowedTools: []string{
 			"Bash(node:*)", "Bash(npm:*)", "Bash(npx:*)",
 			"Bash(pnpm:*)", "Bash(yarn:*)",
@@ -143,7 +150,8 @@ var permissionProfiles = []permissionProfile{
 		},
 	},
 	{
-		ID: "php",
+		ID:     "php",
+		Shared: []string{"COMPOSER_CACHE_DIR"},
 		AllowedTools: []string{
 			"Bash(composer:*)", "Bash(php:*)",
 		},
@@ -155,7 +163,8 @@ var permissionProfiles = []permissionProfile{
 		},
 	},
 	{
-		ID: "python",
+		ID:     "python",
+		Shared: []string{"PIP_CACHE_DIR", "POETRY_CACHE_DIR", "UV_CACHE_DIR"},
 		AllowedTools: []string{
 			"Bash(pip:*)", "Bash(pip3:*)", "Bash(pytest:*)",
 			"Bash(python:*)", "Bash(python3:*)", "Bash(ruff:*)", "Bash(uv:*)",
@@ -171,7 +180,8 @@ var permissionProfiles = []permissionProfile{
 		},
 	},
 	{
-		ID: "go",
+		ID:     "go",
+		Shared: []string{"GOCACHE", "GOMODCACHE"},
 		AllowedTools: []string{
 			"Bash(go:*)", "Bash(gofmt:*)", "Bash(golangci-lint:*)",
 		},
@@ -267,6 +277,8 @@ type permissionRuntime struct {
 // preparePermissionRuntime creates task-scoped package caches outside Git
 // worktrees. This keeps downloads reusable across follow-up turns without
 // letting one task poison another task's toolchain or polluting reviewed diffs.
+// Project.SharedCache lifts downloads (profile.Shared) to the project: faster,
+// at the price of that isolation, hence an explicit human choice.
 // WritableDirs lets the Codex sandbox expose only the selected caches.
 func preparePermissionRuntime(dataDir string, task Task, project Project) (permissionRuntime, error) {
 	if len(project.PermissionProfiles) == 0 {
@@ -293,6 +305,17 @@ func preparePermissionRuntime(dataDir string, task Task, project Project) (permi
 		writableDirs = append(writableDirs, root)
 		for key, value := range profile.Environment(root) {
 			overrides[key] = value
+		}
+		if project.SharedCache && len(profile.Shared) > 0 {
+			shared := filepath.Join(filepath.Dir(cacheRoot), sharedCachePrefix+project.ID, profile.ID)
+			if err := os.MkdirAll(shared, 0o700); err != nil {
+				return permissionRuntime{}, fmt.Errorf("cannot prepare %s shared cache: %w", profile.ID, err)
+			}
+			writableDirs = append(writableDirs, shared)
+			env := profile.Environment(shared)
+			for _, key := range profile.Shared {
+				overrides[key] = env[key]
+			}
 		}
 		switch profile.ID {
 		case "ruby":

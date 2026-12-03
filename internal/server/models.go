@@ -91,6 +91,14 @@ type Project struct {
 	// caches without granting access to system directories.
 	PermissionProfiles []string `json:"permissionProfiles"`
 
+	// ReuseDependencies copie dans chaque worktree les vendor et node_modules
+	// déjà installés du dépôt d'origine (dependencies.go).
+	ReuseDependencies bool `json:"reuseDependencies"`
+
+	// SharedCache partage entre les tâches du projet les téléchargements des
+	// profils (permissionProfile.Shared), au prix de leur isolation.
+	SharedCache bool `json:"sharedCache"`
+
 	// Delivery définit ce que livrer veut dire pour ce projet (voir Delivery).
 	Delivery Delivery `json:"delivery"`
 

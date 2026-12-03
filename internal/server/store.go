@@ -21,7 +21,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 15
+const stateFormatVersion = 16
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -1634,6 +1634,28 @@ func (s *Store) UpdateProject(id string, name, description, checkCmd, contextPro
 	}
 	if permissionProfiles != nil {
 		p.PermissionProfiles = normalizedPermissionProfiles
+	}
+	s.Projects[id] = p
+	if err := s.save(); err != nil {
+		return Project{}, err
+	}
+	return p, nil
+}
+
+// SetProjectReuse règle ce que les tâches d'un projet partagent (dépendances
+// installées, téléchargements). Un champ nil n'est pas modifié.
+func (s *Store) SetProjectReuse(id string, dependencies, sharedCache *bool) (Project, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[id]
+	if !ok {
+		return Project{}, fmt.Errorf("project not found")
+	}
+	if dependencies != nil {
+		p.ReuseDependencies = *dependencies
+	}
+	if sharedCache != nil {
+		p.SharedCache = *sharedCache
 	}
 	s.Projects[id] = p
 	if err := s.save(); err != nil {

@@ -66,6 +66,8 @@ internal/server/
   acp_runner.go             runACP : l'adaptateur commun des agents ACP (un acpAgentSpec par agent)
   copilot.go                adaptateur copilot (par ACP) : règles d'outils, COPILOT_HOME isolé par tâche
   package_cache.go          effacement des caches de paquets des tâches tranchées ou supprimées
+  dependencies.go           reprise des dépendances installées (vendor, node_modules) : copie dans le worktree,
+                            pas d'overlayfs ni de liens physiques (le pourquoi est en tête du fichier)
   peer.go                   binôme : un second agent relit en lecture seule et renvoie ses retours, boucle bornée
   preview.go                recette manuelle : un process par worktree, journal en mémoire
   preview_handlers.go       routes de recette (lancer, arrêter, journal)
@@ -229,4 +231,4 @@ Le parser de diff se teste sur une fixture inline (`TestParseDiffFixture`).
 
 ## Données à l'exécution
 
-`~/.local/share/sillage/` : `sillage.lock` (verrou d'instance et adresse du serveur en cours), `state.json` (tout l'état), `config.json` (`passwordHash`), `worktrees/<taskId>/` (un worktree git par tâche), `worktrees/ws-<cardId>-<repo>/` (un par branche de chantier), `worktrees/.merge-<cardId>-<repo>/` (transitoire, mode de livraison « fusion locale »), `worktrees/.upkeep-<projectId>-<repo>/` (transitoire, veille d'entretien), `attachments/<taskId>/` (les images jointes aux messages, supprimées avec la tâche), `package-cache/<taskId>/<profil>/` (caches de toolchain hors diff, effacés dès que la tâche est acceptée, refusée ou supprimée, balayés au démarrage), `agent-homes/<taskId>/copilot/` (dossier de configuration isolé de Copilot, où vit sa session, supprimé avec la tâche), et optionnellement un dépôt git de l'espace de travail qui ne versionne que `state.json`, `config.json` et `.gitignore`.
+`~/.local/share/sillage/` : `sillage.lock` (verrou d'instance et adresse du serveur en cours), `state.json` (tout l'état), `config.json` (`passwordHash`), `worktrees/<taskId>/` (un worktree git par tâche), `worktrees/ws-<cardId>-<repo>/` (un par branche de chantier), `worktrees/.merge-<cardId>-<repo>/` (transitoire, mode de livraison « fusion locale »), `worktrees/.upkeep-<projectId>-<repo>/` (transitoire, veille d'entretien), `attachments/<taskId>/` (les images jointes aux messages, supprimées avec la tâche), `package-cache/<taskId>/<profil>/` (caches de toolchain hors diff, effacés dès que la tâche est acceptée, refusée ou supprimée, balayés au démarrage), `package-cache/.shared-<projectId>/` (téléchargements communs, `Project.sharedCache`), `worktrees/.deps/` (copies de dépendances en cours et marqueurs), `agent-homes/<taskId>/copilot/` (dossier de configuration isolé de Copilot, où vit sa session, supprimé avec la tâche), et optionnellement un dépôt git de l'espace de travail qui ne versionne que `state.json`, `config.json` et `.gitignore`.

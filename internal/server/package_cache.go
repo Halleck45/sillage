@@ -15,6 +15,8 @@ const (
 	// Un cache écarté porte ce préfixe le temps d'être effacé : aucun
 	// identifiant de tâche ne commence par un point.
 	discardedCachePrefix = ".trash-"
+	// Téléchargements partagés d'un projet (Project.SharedCache).
+	sharedCachePrefix = ".shared-"
 )
 
 // removeAllWritable est os.RemoveAll pour une arborescence qui contient des
@@ -70,6 +72,9 @@ func (r *Runner) discardTaskCache(taskID string) {
 	if r.IsRunning(taskID) || !r.cacheIsDisposable(taskID) {
 		return
 	}
+	if task, ok := r.store.GetTask(taskID); ok {
+		r.releaseTaskDependencies(task)
+	}
 	root := filepath.Join(r.store.DataDir(), packageCacheDir)
 	trash := filepath.Join(root, fmt.Sprintf("%s%s-%d", discardedCachePrefix, taskID, time.Now().UnixNano()))
 	if err := os.Rename(filepath.Join(root, taskID), trash); err != nil {
@@ -102,6 +107,10 @@ func (r *Runner) sweepPackageCaches() {
 	for _, e := range entries {
 		if strings.HasPrefix(e.Name(), discardedCachePrefix) {
 			r.removeInBackground(filepath.Join(root, e.Name()))
+		} else if id, ok := strings.CutPrefix(e.Name(), sharedCachePrefix); ok {
+			if project, exists := r.store.GetProject(id); !exists || !project.SharedCache {
+				r.removeInBackground(filepath.Join(root, e.Name()))
+			}
 		} else if e.IsDir() {
 			r.discardTaskCache(e.Name())
 		}

@@ -103,8 +103,10 @@ type Runner struct {
 	// après le retour d'Interrupt. waitTasks donne aux tests le point d'attente
 	// qui manque, sans quoi t.TempDir() supprime un répertoire pendant qu'un
 	// agent y écrit encore.
-	runWG   sync.WaitGroup
-	cacheWG sync.WaitGroup // effacements de caches de paquets en cours
+	runWG sync.WaitGroup
+	// worktreeBusy dit si une recette tourne dans un worktree (posé par Server).
+	worktreeBusy func(dir string) bool
+	cacheWG      sync.WaitGroup // effacements de caches de paquets en cours
 
 	// checks : vérification projet en cours par tâche (check.go), protégé par
 	// mu. checkWG est son pendant de runWG pour les tests.
@@ -539,6 +541,7 @@ func (r *Runner) deleteTaskQuiet(taskID string) (Task, error) {
 		}
 	}
 
+	_ = os.Remove(depsMarker(r.store.DataDir(), task.WorktreeDir))
 	removeTaskAttachments(r.store.DataDir(), taskID)
 	if task.ID != "" {
 		homeDir := filepath.Join(r.store.DataDir(), agentHomesDir, task.ID)
@@ -596,6 +599,7 @@ func (r *Runner) removeCardWorktrees(card Card) {
 	for _, b := range card.Branches {
 		if repo, ok := repoByName(project, b.RepoName); ok {
 			RemoveWorktree(repo.Path, b.WorktreeDir)
+			_ = os.Remove(depsMarker(r.store.DataDir(), b.WorktreeDir))
 		}
 	}
 }
@@ -644,6 +648,11 @@ func (r *Runner) DeleteProject(projectID string) error {
 	}
 	if _, err := r.store.DeleteProject(projectID); err != nil {
 		return err
+	}
+	root := filepath.Join(r.store.DataDir(), packageCacheDir)
+	trash := filepath.Join(root, fmt.Sprintf("%s%s-%d", discardedCachePrefix, projectID, time.Now().UnixNano()))
+	if err := os.Rename(filepath.Join(root, sharedCachePrefix+projectID), trash); err == nil {
+		r.removeInBackground(trash)
 	}
 	r.publishProjectDeleted(projectID)
 	return nil
@@ -715,10 +724,13 @@ func (r *Runner) run(task Task, agent Agent, handle *procHandle, cliInput string
 
 	project, _ := r.store.GetProject(task.ProjectID)
 	card, _ := r.store.GetCard(task.CardID)
+	note := r.seedTaskDependencies(task, project, handle.interrupted.Load)
+	project.ContextPrompt = joinNonEmpty(project.ContextPrompt, note)
 	runtime, runtimeErr := preparePermissionRuntime(r.store.DataDir(), task, project)
 
 	var runErr error
 	switch {
+	case handle.interrupted.Load(): // arrêté pendant la copie des dépendances
 	case runtimeErr != nil:
 		runErr = runtimeErr
 	case agent.Cli == "claude":

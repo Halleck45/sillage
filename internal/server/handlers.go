@@ -94,7 +94,9 @@ func NewServer(store *Store, passwordHash, dataDir string, webFS fs.FS) *Server 
 		autoconf:     newAutoconfTracker(),
 	}
 	// Avant d'écouter : aucun agent ne peut encore être lancé.
+	s.runner.worktreeBusy = s.previews.IsRunningIn
 	s.runner.sweepPackageCaches()
+	s.runner.sweepDependencies()
 	if store.GetWorkspace().AutoSync {
 		s.startAutoSync()
 	}
@@ -878,6 +880,8 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 		Delivery           *Delivery `json:"delivery"`
 		HiddenFromSidebar  *bool     `json:"hiddenFromSidebar"`
 		PermissionProfiles *[]string `json:"permissionProfiles"`
+		ReuseDependencies  *bool     `json:"reuseDependencies"`
+		SharedCache        *bool     `json:"sharedCache"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
@@ -911,6 +915,12 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, statusForStoreError(err), err.Error())
 		return
+	}
+	if body.ReuseDependencies != nil || body.SharedCache != nil {
+		if project, err = s.store.SetProjectReuse(id, body.ReuseDependencies, body.SharedCache); err != nil {
+			writeError(w, statusForStoreError(err), err.Error())
+			return
+		}
 	}
 	if body.Repos != nil {
 		repairMovedRepoWorktrees(before.Repos, project.Repos)

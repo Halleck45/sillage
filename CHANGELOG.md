@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Two project settings, under Repositories: copy `vendor` and `node_modules` from your checkout into each task, and share one package cache between the tasks of a project. Both are off by default.
 - Package caches no longer pile up on disk. A task's cache is removed once the task is accepted, refused or deleted, and leftovers are cleaned at startup. Go module caches, which are read-only, used to survive even the deletion of their task.
 - One way to create work: "New task". A subject too big for one task is split from the same dialog, which creates the workstream and starts the plan right away, instead of leaving you with an empty workstream.
 - Markdown tables are rendered as tables in conversations and lookout reviews.
