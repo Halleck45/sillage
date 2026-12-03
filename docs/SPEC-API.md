@@ -405,7 +405,7 @@ Après chaque changement de statut de tâche, la carte est automatiquement repla
 
 Le cas courant est une tâche seule : un correctif, une issue. `POST /api/tasks` avec `projectId` et sans `cardId` crée le chantier au nom de la tâche, puis la tâche dedans. Le modèle ne change pas (un chantier reste une branche, donc une PR par sujet) ; seule la cérémonie disparaît. Si la tâche ne peut pas être créée (worktree, dépôt), le chantier est supprimé dans la foulée. `waitsForTaskId` exige un chantier existant (400).
 
-Côté UI, « Que faut-il faire ? » (touche N) ouvre la nouvelle tâche et domine la page du projet, « Nouveau chantier » reste à côté pour un sujet qui demandera plusieurs tâches. Ouvrir un chantier qui n'a qu'une tâche mène directement à elle.
+Côté UI, « Que faut-il faire ? » (touche N) ouvre la nouvelle tâche et est la seule création de la page du projet. « Découper en plusieurs tâches », au pied de la modale, sert un sujet plus gros : le chantier est créé (`POST /api/cards`, la description en `contextPrompt`) et sa planification démarre aussitôt. Ouvrir un chantier qui n'a qu'une tâche mène directement à elle.
 
 ### Accès réseau local
 

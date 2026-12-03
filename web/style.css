@@ -2820,7 +2820,7 @@ body { background: var(--canvas); }
 /* Le texte se lit en colonne ; la zone qui défile garde toute la largeur, pour
    que la barre soit au bord de l'écran. Le diff prend tout. */
 .task-page .conversation, .task-page .composer-wrap, .task-page .commits-list, .task-page .history-list, .task-page .deliverables {
-  padding-left: max(20px, calc((100% - 800px) / 2)); padding-right: max(20px, calc((100% - 800px) / 2));
+  padding-left: max(20px, calc((100% - var(--read-w)) / 2)); padding-right: max(20px, calc((100% - var(--read-w)) / 2));
 }
 .task-page .conversation { padding-top: 26px; }
 .task-page .commits-list, .task-page .history-list, .task-page .deliverables { padding-top: 22px; padding-bottom: 40px; }
@@ -3026,6 +3026,7 @@ body { background: var(--canvas); }
 
 .queue-title { font-size: 14.5px; }
 .queue-sub { font-size: 13px; }
+.queue-sub:empty { display: none; }
 .queue-sub .shimmer { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .queue-when { min-width: 66px; }
 .row-you { white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: var(--solid); color: #fff; font-size: 12px; }
@@ -3141,6 +3142,57 @@ body { background: var(--canvas); }
 .agent-manage-row { gap: 12px; padding: 10px 12px; border-color: transparent; background: none; }
 .agent-manage-row:hover { background: var(--well); border-color: transparent; }
 .choice-card-active { background: var(--well); }
+
+/* ---------- Conversation : largeur et réponse ---------- */
+
+/* La colonne suit l'écran, jusqu'à la longueur de ligne qu'on relit sans se
+   perdre ; le corps grossit avec elle. */
+.task-page { --read-w: clamp(800px, 62vw, 1120px); }
+@media (min-width: 601px) {
+  .task-page .conversation { gap: 24px; }
+  .task-page .message, .task-page .msg-thinking { gap: 14px; }
+  .task-page .msg-avatar { width: 34px; height: 34px; border-radius: 50%; font-size: 16px; }
+  .task-page .msg-name { font-size: 14px; }
+  .task-page .msg-text { font-size: 15px; line-height: 1.65; }
+  .task-page .msg-text code { font-size: 13px; }
+}
+/* Répondre est le geste de l'écran : un vrai champ, et la voix aussi visible
+   que le clavier. Champ vide, le micro est le bouton plein ; dès qu'il y a du
+   texte, c'est Envoyer. */
+.task-page .composer { padding: 18px 18px 14px 20px; border-radius: 18px; box-shadow: 0 6px 20px -12px rgba(24, 24, 27, .18); }
+.task-page .composer textarea { min-height: 76px; max-height: 40vh; font-size: 16px; line-height: 1.55; }
+.composer-gap { flex: 1; }
+.composer-row .composer-to { margin-left: 4px; }
+.composer-row .btn-send, .composer-to + .btn-send { margin-left: 0; }
+.composer-row .btn-send { height: 40px; border-radius: 999px; padding: 0 18px; font-size: 14px; }
+.composer-row .composer-attach { width: 40px; height: 40px; border-radius: 50%; }
+.composer-row .composer-mic.mic-big { height: 40px; padding: 0 18px 0 14px; font-size: 14px; }
+.composer-row:has(.btn-send:disabled) .composer-mic:not(.is-listening) { background: var(--solid); color: #fff; }
+.composer-row:has(.btn-send:disabled) .composer-mic:not(.is-listening):hover { background: var(--solid-fill-hover); }
+.composer-row:has(.composer-mic) .btn-send:disabled { background: none; color: var(--muted-3); opacity: 1; padding: 0 8px; }
+@media (max-width: 600px) {
+  .task-page .composer { padding: 12px; }
+  .task-page .composer textarea { min-height: 48px; }
+  .composer-row:has(.composer-mic) .btn-send:disabled { display: none; }
+  .composer-row .composer-model { display: none; }
+  .composer-row .composer-to { flex: 1 0 100%; order: -1; margin: 0; }
+  .composer-row:has(.composer-to) { flex-wrap: wrap; }
+  .composer-row:not(:has(.btn-send:disabled)) .composer-mic:not(.is-listening) span { display: none; }
+  .composer-row:not(:has(.btn-send:disabled)) .composer-mic.mic-big:not(.is-listening) { padding: 0 12px; }
+}
+
+/* Tableau Markdown : des filets, pas de grille ; il défile seul s'il est large. */
+.msg-text .md-h { margin: 18px 0 6px; font-weight: 600; color: var(--ink); }
+.msg-text .md-h:first-child { margin-top: 0; }
+.md-table { margin: 12px 0 14px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--surface); width: fit-content; max-width: 100%; }
+.md-table table { border-collapse: collapse; font-size: .93em; line-height: 1.5; }
+.md-table th, .md-table td { padding: 8px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--border-2); }
+.md-table th { border-top: 0; background: var(--well); font-weight: 600; white-space: nowrap; }
+.md-table .md-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.md-table .md-center { text-align: center; }
+
+.ask-go { flex: none; height: 42px; padding: 0 16px; font-size: 14px; border-radius: 11px; }
+@media (max-width: 600px) { .ask-go { padding: 0 12px; font-size: 13.5px; } .ask-go .kbd { display: none; } }
 
 /* ---------- Transitions des éléments cliquables ---------- */
 

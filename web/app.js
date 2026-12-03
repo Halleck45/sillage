@@ -51,7 +51,6 @@
       'allProjects.cardCount.other': '{n} chantiers',
       'kanban.addCard': '+ Ajouter',
       'kanban.empty': 'Rien en cours pour l\'instant.',
-      'kanban.newWorkstream': 'Nouveau chantier',
       'kanban.newTaskTooltip': 'Confier une tâche à un agent (N). Son chantier est créé pour vous.',
       'kanban.card.tasksLabel': 'tâches',
       'kanban.card.noTask': 'Aucune tâche',
@@ -418,7 +417,10 @@
       'chat.copied': 'Copié',
       'chat.attach': 'Joindre une image',
       'chat.speak': 'Parler',
-      'chat.speakHint': 'Dicter le message (cliquer de nouveau pour arrêter)',
+      'chat.speakHint': 'Dicter. Le micro se ferme après quelques secondes de silence, et le message part. Cliquer arrête sans envoyer.',
+      'chat.dictateHint': 'Dicter. Le micro se ferme après quelques secondes de silence.',
+      'chat.sendingIn': 'Envoi dans {n} s',
+      'chat.stoppingIn': 'Fin dans {n} s',
       'chat.listening': 'J\'écoute…',
       'chat.micDenied': 'Le navigateur a refusé l\'accès au micro.',
       'chat.micError': 'La dictée s\'est arrêtée : {error}',
@@ -471,7 +473,6 @@
       'newTask.image': 'Image',
       'newTask.imageHint': 'Joindre une image, ou la coller (Ctrl+V)',
       'newTask.fromIssue': 'Depuis une issue',
-      'newCard.addContext': 'Contexte pour les agents',
       'agent.addContext': 'Instructions permanentes',
       'chat.dictate': 'Dicter',
       'peer.reviewing': 'Relit le travail…',
@@ -502,6 +503,9 @@
       'newTask.promptPlaceholder': 'Ce que l\'agent doit savoir',
       'newTask.repoLabel': 'Dépôt',
       'newTask.submit': 'Lancer',
+      'newTask.split': 'Découper en plusieurs tâches',
+      'newTask.splitHint': 'Un agent lit le dépôt et propose les tâches. Rien ne démarre avant votre accord.',
+      'newTask.splitOnlyText': 'Le découpage part du texte seul : retirez l\'image ou la pull request.',
       'newTask.submitAnother': 'Lancer et enchaîner',
       'newTask.submitTooltip': 'Créer et ouvrir la conversation ({mod}+Entrée)',
       'newTask.submitAnotherTooltip': 'Créer et garder le formulaire ouvert ({mod}+Maj+Entrée)',
@@ -533,13 +537,8 @@
       'newProject.hint': 'Le nom du projet et le mode de livraison en sont déduits. Tout le reste s\'ajuste ensuite dans les réglages.',
       'newProject.errorPathRequired': 'Le chemin d\'un dépôt git est requis.',
       'newProject.errorCreateFailed': 'Erreur lors de la création du projet.',
-      'newCard.title': 'Nouveau chantier',
       'newCard.titleLabel': 'Titre du chantier',
-      'newCard.titlePlaceholder': 'Titre du chantier',
       'newCard.errorTitleRequired': 'Le titre est requis.',
-      'newCard.errorCreateFailed': 'Erreur lors de la création du chantier.',
-      'newCard.submitAndPlan': 'Créer et planifier',
-      'newCard.submitAndPlanTooltip': 'Créer le chantier, puis demander un plan de tâches à une IA',
       'plan.button': 'Plan de tâches',
       'plan.buttonTooltip': 'Demander à une IA de découper ce chantier en étapes',
       'plan.title': 'Plan de tâches',
@@ -985,7 +984,6 @@
       'allProjects.cardCount.other': '{n} workstreams',
       'kanban.addCard': '+ Add',
       'kanban.empty': 'Nothing in progress yet.',
-      'kanban.newWorkstream': 'New workstream',
       'kanban.newTaskTooltip': 'Hand a task to an agent (N). Its workstream is created for you.',
       'kanban.card.tasksLabel': 'tasks',
       'kanban.card.noTask': 'No task',
@@ -1352,7 +1350,10 @@
       'chat.copied': 'Copied',
       'chat.attach': 'Attach an image',
       'chat.speak': 'Speak',
-      'chat.speakHint': 'Dictate the message (click again to stop)',
+      'chat.speakHint': 'Dictate. The microphone closes after a few seconds of silence and the message is sent. Click to stop without sending.',
+      'chat.dictateHint': 'Dictate. The microphone closes after a few seconds of silence.',
+      'chat.sendingIn': 'Sending in {n} s',
+      'chat.stoppingIn': 'Stopping in {n} s',
       'chat.listening': 'Listening…',
       'chat.micDenied': 'The browser denied microphone access.',
       'chat.micError': 'Dictation stopped: {error}',
@@ -1405,7 +1406,6 @@
       'newTask.image': 'Image',
       'newTask.imageHint': 'Attach an image, or paste one (Ctrl+V)',
       'newTask.fromIssue': 'From an issue',
-      'newCard.addContext': 'Context for agents',
       'agent.addContext': 'Standing instructions',
       'chat.dictate': 'Dictate',
       'peer.reviewing': 'Reviewing the work…',
@@ -1436,6 +1436,9 @@
       'newTask.promptPlaceholder': 'What the agent should know',
       'newTask.repoLabel': 'Repository',
       'newTask.submit': 'Start',
+      'newTask.split': 'Split into several tasks',
+      'newTask.splitHint': 'An agent reads the repository and suggests the tasks. Nothing starts before you agree.',
+      'newTask.splitOnlyText': 'Splitting works from text only: remove the image or the pull request.',
       'newTask.submitAnother': 'Start and add another',
       'newTask.submitTooltip': 'Create and open the conversation ({mod}+Enter)',
       'newTask.submitAnotherTooltip': 'Create and keep the form open ({mod}+Shift+Enter)',
@@ -1467,13 +1470,8 @@
       'newProject.hint': 'The project name and delivery mode are derived from it. Everything else is adjusted later, in the settings.',
       'newProject.errorPathRequired': 'The path to a git repository is required.',
       'newProject.errorCreateFailed': 'Failed to create the project.',
-      'newCard.title': 'New workstream',
       'newCard.titleLabel': 'Workstream title',
-      'newCard.titlePlaceholder': 'Workstream title',
       'newCard.errorTitleRequired': 'A title is required.',
-      'newCard.errorCreateFailed': 'Failed to create the workstream.',
-      'newCard.submitAndPlan': 'Create and plan',
-      'newCard.submitAndPlanTooltip': 'Create the workstream, then ask an AI for a task plan',
       'plan.button': 'Task plan',
       'plan.buttonTooltip': 'Ask an AI to split this workstream into steps',
       'plan.title': 'Task plan',
@@ -2140,6 +2138,44 @@
     return d.toLocaleTimeString(state.lang === 'en' ? 'en-US' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
   }
 
+  // Cellules d'une ligne de tableau Markdown, sur du texte déjà échappé. Une
+  // barre échappée ou dans du code n'est pas une séparation.
+  function tableCells(line) {
+    var parts = line.trim().replace(/^\|/, '').replace(/([^\\]|^)\|$/, '$1').split(/(<code>[\s\S]*?<\/code>)/);
+    var cells = [''];
+    parts.forEach(function (part, i) {
+      if (i % 2) { cells[cells.length - 1] += part.replace(/\\\|/g, '|'); return; }
+      part.replace(/\\\|/g, '\u0000').split('|').forEach(function (piece, j) {
+        if (j) cells.push('');
+        cells[cells.length - 1] += piece.replace(/\u0000/g, '|');
+      });
+    });
+    return cells.map(function (c) { return c.trim(); });
+  }
+
+  // Le tableau qui commence à lines[i] (en-tête puis ligne de tirets), ou null.
+  // Une colonne de nombres s'aligne à droite même sans deux-points : c'est ce
+  // qui permet de les comparer.
+  function markdownTable(lines, i) {
+    if (lines[i].indexOf('|') < 0 || i + 1 >= lines.length) return null;
+    var sep = lines[i + 1];
+    if (sep.indexOf('|') < 0 || !/^[\s|:-]+$/.test(sep)) return null;
+    var head = tableCells(lines[i]), marks = tableCells(sep);
+    if (head.length !== marks.length || !marks.every(function (c) { return /^:?-+:?$/.test(c); })) return null;
+    var rows = [], end = i + 2;
+    for (; end < lines.length && lines[end].trim() && lines[end].indexOf('|') >= 0; end++) rows.push(tableCells(lines[end]));
+    var cls = marks.map(function (c, k) {
+      if (/^:-+:$/.test(c)) return ' class="md-center"';
+      var numeric = rows.length && rows.every(function (r) { return !r[k] || /^[-+±~≈]?\s*\d[\d\s.,]*\s*(%|[a-zA-Z]{1,3})?$/.test(r[k].replace(/<[^>]+>/g, '')); });
+      return /^-+:$/.test(c) || (numeric && c.charAt(0) !== ':') ? ' class="md-num"' : '';
+    });
+    function row(cells, tag) {
+      return '<tr>' + head.map(function (_, k) { return '<' + tag + cls[k] + '>' + (cells[k] || '') + '</' + tag + '>'; }).join('') + '</tr>';
+    }
+    return { end: end, html: '<div class="md-table"><table><thead>' + row(head, 'th') + '</thead><tbody>' +
+      rows.map(function (r) { return row(r, 'td'); }).join('') + '</tbody></table></div>' };
+  }
+
   function renderMarkdown(raw) {
     var text = String(raw === null || raw === undefined ? '' : raw);
     var blocks = [];
@@ -2160,6 +2196,13 @@
     var inList = false;
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i];
+      var table = markdownTable(lines, i);
+      if (table) {
+        if (inList) { out.push('</ul>'); inList = false; }
+        out.push(table.html);
+        i = table.end - 1;
+        continue;
+      }
       var m = line.match(/^\s*[-*]\s+(.*)$/);
       var h = !m && line.match(/^\s*#{1,6}\s+(.*)$/);
       if (h) {
@@ -3686,11 +3729,7 @@
       sub.push('<span class="shimmer' + (line ? ' mono' : '') + '">' + escapeHtml(line || t(inPeerReview(live[0]) ? 'peer.reviewing' : 'chat.working')) + '</span>');
     } else if (!tasks.length && !c.tasksTotal) {
       if (!c.archivedAt) sub.push(escapeHtml(t('list.noTask')));
-    } else if (lead && tasks.length === 1) {
-      var agent = state.agentsById[lead.agentId];
-      if (agent) sub.push(escapeHtml(agent.name));
-      if (lead.filesCount) sub.push(escapeHtml(tCount('task.filesCount', lead.filesCount)));
-    } else if (c.column !== 'done') {
+    } else if (c.column !== 'done' && tasks.length !== 1) {
       sub.push(escapeHtml(t('list.tasks', { done: c.tasksDone || 0, total: c.tasksTotal }) + ' ' + t('kanban.card.tasksLabel')));
     }
     if (c.awaitingShip) stateHTML = '<span class="queue-state queue-state-ready">' + escapeHtml(t('inbox.ship')) + '</span>';
@@ -3840,8 +3879,7 @@
       '<div class="kanban-title-row"><h1>' + escapeHtml(project ? project.name : '') + '</h1>';
     if (project) {
       head += '<button class="icon-btn" data-action="open-edit-project" title="' + escapeHtml(t('project.editTooltip')) + '" aria-label="' + escapeHtml(t('project.editTooltip')) + '">' + uiIconHTML('edit', 15) + '</button>';
-      head += buildForgeLinksHTML(project) +
-        '<button class="btn-quiet kanban-new-card" data-action="open-new-card">' + escapeHtml(t('kanban.newWorkstream')) + '</button>';
+      head += buildForgeLinksHTML(project);
     }
     head += '</div>';
     // La description dit ce qu'est le projet : elle se lit sous son nom, avant
@@ -3875,13 +3913,12 @@
   // Même ligne que partout. On n'accepte pas sans ouvrir : pas de bouton au
   // survol, l'état ne s'écrit que s'il n'est pas « à relire ».
   function buildTaskRowHTML(t) {
-    var agent = state.agentsById[t.agentId] || { name: '' };
     var liveLine = (t.status === 'running' && t.liveActivity)
       ? '<span class="live-line mono"><span class="live-dot"></span>' + escapeHtml(t.liveActivity) + '</span>' : '';
     return '<button class="row task-row' + (t.unread ? ' queue-new' : '') + (t.status === 'accepted' || t.status === 'cancelled' ? ' row-done' : '') + '" data-action="open-task" data-task-id="' + t.id + '">' +
       taskFaceHTML(t) +
       '<span class="queue-text"><span class="queue-title' + (t.status === 'cancelled' ? ' task-title-cancelled' : '') + '">' + escapeHtml(t.title) + '</span>' +
-        '<span class="queue-sub task-meta-line">' + escapeHtml([agent.name].concat(t.filesCount ? [tCount('task.filesCount', t.filesCount)] : []).join(' · ')) + ' ' + buildBehindBadgeHTML(t) + liveLine + '</span></span>' +
+        '<span class="queue-sub task-meta-line">' + buildBehindBadgeHTML(t) + liveLine + '</span></span>' +
       buildTaskRowStateHTML(t) +
       '<span class="queue-when">' + escapeHtml(timeAgo(t.updatedAt)) + '</span></button>';
   }
@@ -5486,7 +5523,9 @@
     var r = task.reviewerId && state.agentsById[task.reviewerId];
     if (inPeerReview(task) && r) { var x = agent; agent = r; r = x; }
     var busy = task.status === 'running' || task.rebasing || inPeerReview(task);
-    return '<span class="face-wrap' + (busy ? ' is-busy' : '') + '">' + faceHTML(agent.emoji, '', 'background:' + softColor(agent.color)) +
+    // Le visage dit qui ; le prénom vient en infobulle.
+    var names = [agent.name, r && r.name].filter(Boolean).join(', ');
+    return '<span class="face-wrap' + (busy ? ' is-busy' : '') + '" role="img" title="' + escapeHtml(names) + '" aria-label="' + escapeHtml(names) + '">' + faceHTML(agent.emoji, '', 'background:' + softColor(agent.color)) +
       (r ? faceHTML(r.emoji, 'face-mini', 'background:' + softColor(r.color)) : '') + '</span>';
   }
 
@@ -5503,8 +5542,9 @@
   // posée en grand, la voix à côté. Elle ouvre la modale de nouvelle tâche.
   function askBarHTML(action) {
     return '<div class="ask"><button class="ask-field" data-action="' + action + '"><span>' + escapeHtml(t('newTask.titlePlaceholder')) + '</span>' +
-      '<span class="kbd" aria-hidden="true">N</span></button>' +
-      (SpeechRec && window.isSecureContext ? '<button class="ask-mic" data-action="ask-dictate" title="' + escapeHtml(t('chat.speakHint')) + '" aria-label="' + escapeHtml(t('chat.dictate')) + '">' + uiIconHTML('mic', 17) + '</button>' : '') +
+      '</button>' +
+      (SpeechRec && window.isSecureContext ? '<button class="ask-mic" data-action="ask-dictate" title="' + escapeHtml(t('chat.dictateHint')) + '" aria-label="' + escapeHtml(t('chat.dictate')) + '">' + uiIconHTML('mic', 17) + '</button>' : '') +
+      '<button class="btn-primary ask-go" data-action="' + action + '">' + escapeHtml(t('newTask.title')) + '<span class="kbd kbd-in-btn" aria-hidden="true">N</span></button>' +
       '</div>';
   }
 
@@ -5517,11 +5557,8 @@
   }
 
   function queueTaskHTML(tk) {
-    var agent = state.agentsById[tk.agentId];
     var card = state.cardsById[tk.cardId];
     var sub = [];
-    if (agent) sub.push(agent.name);
-    if (tk.filesCount) sub.push(tCount('task.filesCount', tk.filesCount));
     if (card && card.title !== tk.title) sub.push(card.title);
     // « À relire » est ce que veut dire l'écran : seul un autre état s'écrit.
     var stage = tk.status === 'review' ? reviewStageKey(reviewInfo(tk)) : '';
@@ -6645,8 +6682,8 @@
           '<button class="composer-attach" data-action="attach-image" data-target="composer-file"' +
             ' title="' + escapeHtml(t('chat.attach')) + '" aria-label="' + escapeHtml(t('chat.attach')) + '">' + attachIconHTML() + '</button>' +
           '<input type="file" id="composer-file" class="hidden" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-scope="task:' + task.id + '">' +
-          micButtonHTML('composer-input', task.id) +
           (changes ? '' : buildComposerToHTML(task, agent)) +
+          '<span class="composer-gap"></span>' + micButtonHTML('composer-input', task.id) +
           '<button class="btn-send" data-action="send-message" data-task-id="' + task.id + '" disabled>' + escapeHtml(changes ? t('review.changes.send') : t('chat.send')) + '</button>' +
         '</div>' +
       '</div></div>';
@@ -6942,12 +6979,12 @@
   function micButtonHTML(target, taskId) {
     if (!SpeechRec || !window.isSecureContext) return '';
     var on = !!state.dictation && state.dictation.target === target;
-    var big = target === 'new-task-title' || target === 'new-card-title';
+    var big = target === 'new-task-title' || target === 'composer-input';
     return '<button class="composer-mic' + (big ? ' mic-big' : '') + (on ? ' is-listening' : '') + '" data-action="toggle-dictation" data-target="' + target + '"' +
       (taskId ? ' data-task-id="' + taskId + '"' : '') +
-      ' title="' + escapeHtml(t('chat.speakHint')) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      ' title="' + escapeHtml(t(target === 'composer-input' ? 'chat.speakHint' : 'chat.dictateHint')) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
       (on ? '<span class="mic-live" aria-hidden="true"></span>' : uiIconHTML('mic', big ? 16 : 14)) +
-      '<span>' + escapeHtml(on ? t('chat.listening') : t(big ? 'chat.dictate' : 'chat.speak')) + '</span></button>';
+      '<span>' + escapeHtml(on ? t('chat.listening') : t(big && target !== 'composer-input' ? 'chat.dictate' : 'chat.speak')) + '</span></button>';
   }
 
   function refreshMicButton() {
@@ -6962,8 +6999,44 @@
     var d = state.dictation;
     if (!d) return;
     state.dictation = null;
+    clearInterval(d.ticker);
     try { d.rec.stop(); } catch (e) {}
     refreshMicButton();
+  }
+
+  // Se taire, c'est avoir fini : le micro se ferme, et le message part. Les
+  // dernières secondes s'annoncent sur le bouton, qu'un clic arrête sans rien
+  // envoyer (une frappe au clavier aussi). Tant que rien n'a été dit, on laisse
+  // le temps de chercher ses mots, et il n'y a rien à valider.
+  var DICTATION_SILENCE = 4500, DICTATION_IDLE = 10000;
+
+  // Le champ porte le même id d'une tâche à l'autre : la voix ne s'écrit et ne
+  // part que dans la tâche où elle a commencé.
+  function dictationInput(d) {
+    var input = document.getElementById(d.target);
+    if (!input || d.target !== 'composer-input') return input;
+    var send = document.querySelector('.composer [data-action="send-message"]');
+    return send && send.getAttribute('data-task-id') === d.taskId ? input : null;
+  }
+
+  function tickDictation() {
+    var d = state.dictation;
+    if (!d) return;
+    if (!dictationInput(d)) { stopDictation(); return; }
+    var left = (d.heard ? DICTATION_SILENCE : DICTATION_IDLE) - (Date.now() - d.lastAt);
+    if (left <= 0) { finishDictation(d); return; }
+    var label = document.querySelector('.composer-mic.is-listening span:last-child');
+    if (label) label.textContent = d.heard && left <= 3000 ? t(d.target === 'composer-input' ? 'chat.sendingIn' : 'chat.stoppingIn', { n: Math.ceil(left / 1000) }) : t('chat.listening');
+  }
+
+  // Dans la conversation, valider c'est envoyer. Dans une modale, il reste à
+  // choisir un agent : la main revient sur le bouton qui lance, Entrée suffit.
+  function finishDictation(d) {
+    stopDictation();
+    if (!d.heard) return;
+    if (d.target === 'composer-input') { sendMessage(d.taskId); return; }
+    var go = d.target === 'new-task-title' && document.querySelector('[data-action="submit-new-task"]');
+    if (go) go.focus();
   }
 
   function toggleDictation(target, taskId) {
@@ -6977,32 +7050,44 @@
     rec.continuous = true;
     rec.interimResults = true;
     var base = el.value && !/\s$/.test(el.value) ? el.value + ' ' : el.value;
-    var d = { target: target, taskId: taskId, rec: rec };
+    var d = { target: target, taskId: taskId, rec: rec, heard: false, lastAt: Date.now() };
     rec.onresult = function (ev) {
-      var input = document.getElementById(target);
-      if (!input || state.dictation !== d) { stopDictation(); return; }
+      if (state.dictation !== d) return;
+      var input = dictationInput(d);
+      if (!input) { stopDictation(); return; }
+      d.lastAt = Date.now();
       var finalText = '', interim = '';
       for (var i = 0; i < ev.results.length; i++) {
         var part = ev.results[i][0].transcript;
         if (ev.results[i].isFinal) finalText += part; else interim += part;
       }
+      if ((finalText + interim).trim()) d.heard = true;
       input.value = base + finalText + interim;
       if (target === 'composer-input') { autoGrowComposer(input); refreshComposerState(); }
       if (target === 'new-task-title') autoGrowComposer(input);
       if (target.indexOf('new-task-') === 0) prefillPullRequest();
     };
     rec.onerror = function (ev) {
-      if (ev.error === 'no-speech' || ev.error === 'aborted') return;
+      if (ev.error === 'no-speech') return;
+      d.dead = true;
+      if (ev.error === 'aborted') return;
       var msg = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? t('chat.micDenied') : t('chat.micError', { error: ev.error });
       if (taskId) { showDetailError(taskId, msg); return; }
-      var errEl = document.getElementById('new-task-error') || document.getElementById('new-card-error');
+      var errEl = document.getElementById('new-task-error');
       if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
     };
     rec.onend = function () {
-      if (state.dictation === d) { state.dictation = null; refreshMicButton(); }
+      if (state.dictation !== d) return;
+      // Le navigateur ferme souvent l'écoute à la première pause : on reprend à
+      // la suite, c'est Sillage qui décide quand le silence est une fin.
+      var input = d.dead ? null : dictationInput(d);
+      if (!input) { stopDictation(); return; }
+      base = input.value && !/\s$/.test(input.value) ? input.value + ' ' : input.value;
+      try { rec.start(); } catch (e) { stopDictation(); }
     };
     state.dictation = d;
     try { rec.start(); } catch (e) { state.dictation = null; return; }
+    d.ticker = setInterval(tickDictation, 200);
     refreshMicButton();
     el.focus();
   }
@@ -8191,8 +8276,13 @@
       '<div id="new-task-error" class="modal-error hidden"></div>' +
       '<div id="new-task-note" class="modal-note modal-note-success hidden" role="status" aria-live="polite"></div>' +
       '<div class="modal-foot">' +
-      '<button class="btn-quiet" data-action="submit-new-task-another" data-card-id="' + card.id + '"' +
-      ' title="' + escapeHtml(t('newTask.submitAnotherTooltip', { mod: modKeyLabel() })) + '">' + escapeHtml(t('newTask.submitAnother')) + '</button>' +
+      // Une seule porte. Depuis un projet, un sujet trop gros se découpe : le
+      // chantier est créé et un agent en propose les tâches. Dans un chantier,
+      // on en enchaîne plusieurs.
+      (newTaskProjectId
+        ? (newTaskSignalId || !planCapableAgents().length ? '' : '<button class="btn-quiet" data-action="submit-new-task-plan" title="' + escapeHtml(t('newTask.splitHint')) + '">' + escapeHtml(t('newTask.split')) + '</button>')
+        : '<button class="btn-quiet" data-action="submit-new-task-another" data-card-id="' + card.id + '"' +
+      ' title="' + escapeHtml(t('newTask.submitAnotherTooltip', { mod: modKeyLabel() })) + '">' + escapeHtml(t('newTask.submitAnother')) + '</button>') +
       '<button class="btn-green" data-action="submit-new-task" data-card-id="' + card.id + '"' +
       ' title="' + escapeHtml(t('newTask.submitTooltip', { mod: modKeyLabel() })) + '">' + escapeHtml(t('newTask.submit')) +
       '<span class="kbd kbd-in-btn" aria-hidden="true">⏎</span></button></div>' +
@@ -8356,6 +8446,28 @@
 
   // mode 'chat' : la conversation s'ouvre. mode 'another' : le formulaire reste
   // ouvert, agent et dépôt conservés, titre et prompt vidés (saisie en série).
+  // Le sujet devient un chantier, la description son contexte, et l'agent
+  // choisi lit le dépôt aussitôt : rien n'est lancé avant de valider le plan.
+  function splitNewTask(title, prompt, errEl) {
+    var pr = document.getElementById('new-task-pr');
+    var fail = function (msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+    if (modalAttachments.length || (pr && pr.value)) { fail(t('newTask.splitOnlyText')); return; }
+    var repo = document.getElementById('new-task-repo');
+    var repoName = repo ? repo.value : '';
+    var btn = document.querySelector('[data-action="submit-new-task-plan"]');
+    if (btn) btn.disabled = true;
+    api('/api/cards', { method: 'POST', body: { projectId: newTaskProjectId, title: title, contextPrompt: prompt } }).then(function (card) {
+      upsertCard(card);
+      closeModal();
+      goCard(card.id);
+      // La route pose l'écran du chantier avant que la modale s'ouvre dessus.
+      setTimeout(function () { openPlanModal(card.id, repoName); submitPlan(); }, 0);
+    }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      fail((e instanceof ApiError && e.message) || t('newTask.errorCreateFailed'));
+    });
+  }
+
   function submitNewTask(cardId, mode) {
     stopDictation();
     var titleEl = document.getElementById('new-task-title');
@@ -8374,6 +8486,7 @@
     if (!title) { errEl.textContent = t('newTask.errorTitleRequired'); errEl.classList.remove('hidden'); titleEl.focus(); return; }
     if (!modalAgentId) { errEl.textContent = t('newTask.errorAgentRequired'); errEl.classList.remove('hidden'); return; }
     errEl.classList.add('hidden');
+    if (mode === 'plan') { splitNewTask(title, prompt, errEl); return; }
     var body = { title: title, agentId: modalAgentId };
     if (cardId) body.cardId = cardId;
     else body.projectId = newTaskProjectId;
@@ -8688,44 +8801,8 @@
 
   // Nouvelle carte
 
-  function buildNewCardModalHTML() {
-    return '<div class="modal modal-sm">' +
-      '<div class="modal-head"><span class="modal-sub">' + escapeHtml(t('newCard.title')) + '</span><button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
-      '<div class="nt-title-row"><input id="new-card-title" class="nt-title" placeholder="' + escapeHtml(t('newCard.titlePlaceholder')) + '" aria-label="' + escapeHtml(t('newCard.titleLabel')) + '">' + micButtonHTML('new-card-title') + '</div>' +
-      foldHTML('card-context', t('newCard.addContext'), '<textarea id="new-card-context" class="modal-textarea" rows="3" placeholder="' + escapeHtml(t('project.contextPromptPlaceholder')) + '"></textarea>') +
-      '<div id="new-card-error" class="modal-error hidden"></div>' +
-      '<div class="modal-foot">' +
-      // Planifier tout de suite est le prolongement naturel de la création :
-      // le titre du chantier vient d'être écrit, c'est là qu'on sait le moins
-      // par quoi commencer.
-      '<button class="btn-quiet" data-action="submit-new-card-plan" title="' + escapeHtml(t('newCard.submitAndPlanTooltip')) + '">' + escapeHtml(t('newCard.submitAndPlan')) + '</button>' +
-      '<button class="btn-green" data-action="submit-new-card">' + escapeHtml(t('common.create')) + '</button></div>' +
-      '</div>';
-  }
-  function openNewCardModal() {
-    if (!state.projectId) return;
-    openModal(buildNewCardModalHTML());
-    focusById('new-card-title');
-  }
   // mode 'plan' : le chantier créé, la modale de plan prend la place de
   // celle-ci, sur la page du chantier.
-  function submitNewCard(mode) {
-    var titleEl = document.getElementById('new-card-title');
-    var contextEl = document.getElementById('new-card-context');
-    var errEl = document.getElementById('new-card-error');
-    var title = titleEl.value.trim();
-    var contextPrompt = contextEl.value.trim();
-    if (!title) { errEl.textContent = t('newCard.errorTitleRequired'); errEl.classList.remove('hidden'); return; }
-    api('/api/cards', { method: 'POST', body: { projectId: state.projectId, title: title, contextPrompt: contextPrompt } }).then(function (card) {
-      upsertCard(card);
-      closeModal();
-      goCard(card.id);
-      if (mode === 'plan') openPlanModal(card.id);
-    }).catch(function (e) {
-      errEl.textContent = (e instanceof ApiError && e.message) || t('newCard.errorCreateFailed');
-      errEl.classList.remove('hidden');
-    });
-  }
 
   // Plan de tâches : demander à une IA de découper le chantier en une
   // succession d'étapes. La proposition n'est jamais appliquée toute seule,
@@ -8878,14 +8955,14 @@
     openModal(buildPlanModalHTML(card));
   }
 
-  function openPlanModal(cardId) {
+  function openPlanModal(cardId, repoName) {
     var card = state.cardsById[cardId];
     if (!card) return;
     planCardId = cardId;
     planDraft = null;
     planBusy = false;
     planExtra = '';
-    planRepoName = '';
+    planRepoName = repoName || '';
     stopPlanTicker();
     // L'agent déjà choisi ailleurs est repris s'il sait planifier, sinon le
     // premier agent en bon état de la liste.
@@ -11106,7 +11183,6 @@
       case 'toggle-project-sidebar-visibility': toggleProjectSidebarVisibility(el.getAttribute('data-project-id')); break;
       case 'move-card': moveCard(el.getAttribute('data-card-id'), el.getAttribute('data-column')); break;
       case 'archive-card': archiveCard(el.getAttribute('data-card-id'), el.getAttribute('data-archived') === 'true'); break;
-      case 'open-new-card': openNewCardModal(); break;
       case 'ask-dictate':
         if (state.cardId) openNewTaskModal(state.cardId); else if (state.projectId) openNewTaskInProject(state.projectId);
         toggleDictation('new-task-title');
@@ -11153,8 +11229,7 @@
       case 'submit-new-task-another': submitNewTask(el.getAttribute('data-card-id'), 'another'); break;
       case 'open-shortcuts': openShortcutsModal(); break;
       case 'submit-new-project': submitNewProject(); break;
-      case 'submit-new-card': submitNewCard(); break;
-      case 'submit-new-card-plan': submitNewCard('plan'); break;
+      case 'submit-new-task-plan': submitNewTask('', 'plan'); break;
       case 'interrupt': doInterrupt(el.getAttribute('data-task-id')); break;
       case 'start-task': doStartWaitingTask(el.getAttribute('data-task-id')); break;
       case 'reopen': doReopen(el.getAttribute('data-task-id')); break;
@@ -11507,6 +11582,8 @@
     var form = document.getElementById('login-form');
     if (form) form.addEventListener('submit', onLoginSubmit);
     document.addEventListener('click', onGlobalClick);
+    // Reprendre le clavier, c'est reprendre la main sur le message dicté.
+    document.addEventListener('input', function (e) { if (state.dictation && e.target.id === state.dictation.target) stopDictation(); });
     wireTips();
     document.addEventListener('change', onGlobalChange);
     document.addEventListener('input', onGlobalInput);

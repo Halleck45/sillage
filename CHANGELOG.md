@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- One way to create work: "New task". A subject too big for one task is split from the same dialog, which creates the workstream and starts the plan right away, instead of leaving you with an empty workstream.
+- Markdown tables are rendered as tables in conversations and lookout reviews.
+- The conversation uses more of a wide screen, with larger text, a taller reply field and a microphone you can't miss. Stop talking for a few seconds and the message is sent; click or type to keep it.
 - Every list now reads the same way: a face, a title, one useful line. A project page is a single list (yours, agents at work, to start, shipped) instead of kanban columns, opening on "What needs to be done?", which you can type or dictate. Projects, the lookout, workstreams, search and settings follow. Tooltips are no longer the browser's.
 - Two agents can now work as a pair: one codes, another reviews. Pick "Who reviews?" when creating a task, or "Add a reviewer" on an existing one. The reviewer reads the work, read-only, after each run and its check, and posts a verdict in the thread; when it asks for changes, the coding agent gets them and fixes or argues, up to three times before you are called. You can talk to either of them from the message field. An agent's approval never counts as your review, and accepts nothing. Reviewer tokens are not counted yet.
 - Creating a task takes a title and a face. Dictation works for the title, with a button you can see; the description, images, issues and other options unfold when needed. Dictate a long paragraph and it becomes the brief. Other creation dialogs got the same treatment, and the review steps no longer explain what their buttons already say.
