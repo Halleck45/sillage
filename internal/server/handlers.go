@@ -93,6 +93,8 @@ func NewServer(store *Store, passwordHash, dataDir string, webFS fs.FS) *Server 
 		watch:        newWatcher(),
 		autoconf:     newAutoconfTracker(),
 	}
+	// Avant d'écouter : aucun agent ne peut encore être lancé.
+	s.runner.sweepPackageCaches()
 	if store.GetWorkspace().AutoSync {
 		s.startAutoSync()
 	}
@@ -1718,6 +1720,7 @@ func (s *Server) acceptTaskInto(w http.ResponseWriter, task Task, cardBranch Car
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	s.runner.releaseTaskCache(task.ID)
 	s.runner.publishTask(task)
 	s.runner.publishMessage(msg)
 	s.runner.publishCards(task.ProjectID)
@@ -1898,10 +1901,12 @@ func (s *Server) autoAcceptMergedTasks(card Card) bool {
 		if !IsBranchMergedInto(cb.WorktreeDir, task.Branch, cb.Branch) {
 			continue
 		}
+		s.runner.CancelCheck(task.ID)
 		updated, err := s.store.AcceptTask(task.ID)
 		if err != nil {
 			continue
 		}
+		s.runner.releaseTaskCache(task.ID)
 		msg, updated, err := s.store.AddMessage(updated.ID, "agent", "", "[auto-accepted:"+cb.Branch+"]")
 		if err == nil {
 			s.runner.publishMessage(msg)

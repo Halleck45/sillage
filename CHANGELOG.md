@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Package caches no longer pile up on disk. A task's cache is removed once the task is accepted, refused or deleted, and leftovers are cleaned at startup. Go module caches, which are read-only, used to survive even the deletion of their task.
 - One way to create work: "New task". A subject too big for one task is split from the same dialog, which creates the workstream and starts the plan right away, instead of leaving you with an empty workstream.
 - Markdown tables are rendered as tables in conversations and lookout reviews.
 - The conversation uses more of a wide screen, with larger text, a taller reply field and a microphone you can't miss. Stop talking for a few seconds and the message is sent; click or type to keep it.

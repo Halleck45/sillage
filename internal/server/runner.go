@@ -103,7 +103,8 @@ type Runner struct {
 	// après le retour d'Interrupt. waitTasks donne aux tests le point d'attente
 	// qui manque, sans quoi t.TempDir() supprime un répertoire pendant qu'un
 	// agent y écrit encore.
-	runWG sync.WaitGroup
+	runWG   sync.WaitGroup
+	cacheWG sync.WaitGroup // effacements de caches de paquets en cours
 
 	// checks : vérification projet en cours par tâche (check.go), protégé par
 	// mu. checkWG est son pendant de runWG pour les tests.
@@ -117,7 +118,10 @@ type Runner struct {
 
 // waitTasks attend la fin des agents en cours. Réservé aux tests : en
 // production personne n'attend un agent, on l'interrompt.
-func (r *Runner) waitTasks() { r.runWG.Wait() }
+func (r *Runner) waitTasks() {
+	r.runWG.Wait()
+	r.cacheWG.Wait()
+}
 
 // NewRunner crée un runner lié à un store et un hub SSE.
 func NewRunner(store *Store, hub *Hub) *Runner {
@@ -499,6 +503,7 @@ func (r *Runner) Cancel(taskID string) (Task, error) {
 	if handle != nil {
 		go killProcessGroup(handle)
 	}
+	r.releaseTaskCache(taskID)
 	return updated, nil
 }
 
@@ -536,24 +541,24 @@ func (r *Runner) deleteTaskQuiet(taskID string) (Task, error) {
 
 	removeTaskAttachments(r.store.DataDir(), taskID)
 	if task.ID != "" {
-		cacheDir := filepath.Join(r.store.DataDir(), "package-cache", task.ID)
 		homeDir := filepath.Join(r.store.DataDir(), agentHomesDir, task.ID)
 		if hasProc {
-			// The process may still be writing its package cache until its group
-			// exits. Cleaning after done avoids leaving files recreated during a
-			// concurrent RemoveAll.
+			// The process may still be writing until its group exits. Cleaning
+			// after done avoids files recreated during a concurrent removal.
 			go func() {
 				<-handle.done
-				_ = os.RemoveAll(cacheDir)
-				_ = os.RemoveAll(homeDir)
+				_ = removeAllWritable(homeDir)
 			}()
 		} else {
-			_ = os.RemoveAll(cacheDir)
-			_ = os.RemoveAll(homeDir)
+			_ = removeAllWritable(homeDir)
 		}
 	}
 
-	return r.store.DeleteTask(taskID)
+	deleted, err := r.store.DeleteTask(taskID)
+	if err == nil {
+		r.releaseTaskCache(taskID)
+	}
+	return deleted, err
 }
 
 // DeleteTask supprime une tâche isolément et publie les événements SSE requis

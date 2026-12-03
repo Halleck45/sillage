@@ -272,7 +272,7 @@ func preparePermissionRuntime(dataDir string, task Task, project Project) (permi
 	if len(project.PermissionProfiles) == 0 {
 		return permissionRuntime{}, nil
 	}
-	cacheRoot, err := filepath.Abs(filepath.Join(dataDir, "package-cache", task.ID))
+	cacheRoot, err := filepath.Abs(filepath.Join(dataDir, packageCacheDir, task.ID))
 	if err != nil {
 		return permissionRuntime{}, err
 	}
