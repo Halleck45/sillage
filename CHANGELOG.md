@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Projects can be grouped into spaces, such as personal, open source and work. Up to four spaces sit side by side at the top of the sidebar, each with an icon you pick; more than that and the Sillage name becomes a menu. Inside a space, the sidebar, inbox, lookout, project list and search only show its projects, while agents and the lookout keep working everywhere. A small dot tells you when another space has something waiting. The space is part of the URL (`#/@Work/inbox`), so two windows can show two spaces and a copied link keeps its own. Create a space from the sidebar, move a project from its "..." menu, and click the current space to rename it or change its icon.
 - Two project settings, under Repositories: copy `vendor` and `node_modules` from your checkout into each task, and share one package cache between the tasks of a project. Both are off by default.
 - Package caches no longer pile up on disk. A task's cache is removed once the task is accepted, refused or deleted, and leftovers are cleaned at startup. Go module caches, which are read-only, used to survive even the deletion of their task.
 - One way to create work: "New task". A subject too big for one task is split from the same dialog, which creates the workstream and starts the plan right away, instead of leaving you with an empty workstream.
