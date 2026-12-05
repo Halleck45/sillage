@@ -656,6 +656,10 @@ type Settings struct {
 	// planification, configuration automatique). Vide : le premier agent en bon
 	// état. Un agent supprimé ne laisse pas de référence morte (DeleteAgent).
 	DefaultAgentID string `json:"defaultAgentId"`
+	// SpaceIcons : l'icône choisie pour chaque espace (nom → identifiant d'une
+	// icône du frontend, voir SPACE_ICONS dans app.js). Un espace absent garde
+	// son initiale. Les espaces eux-mêmes vivent sur les projets (Project.Space).
+	SpaceIcons map[string]string `json:"spaceIcons"`
 }
 
 // UpdateStatus décrit les mises à jour de Sillage (GET /api/update, champ

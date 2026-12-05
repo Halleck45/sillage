@@ -691,6 +691,61 @@ func TestSetProjectSpace(t *testing.T) {
 	}
 }
 
+func TestRenameSpaceAndIcons(t *testing.T) {
+	dir := t.TempDir()
+	s, err := NewStore(dir)
+	if err != nil {
+		t.Fatalf("NewStore: %v", err)
+	}
+	a, _ := s.AddProject("a", "", "", []Repo{{Path: "/tmp/a"}}, nil, nil)
+	b, _ := s.AddProject("b", "", "", []Repo{{Path: "/tmp/b"}}, nil, nil)
+	c, _ := s.AddProject("c", "", "", []Repo{{Path: "/tmp/c"}}, nil, nil)
+	s.SetProjectSpace(a.ID, "Boulot")
+	s.SetProjectSpace(b.ID, "Boulot")
+	s.SetProjectSpace(c.ID, "Perso")
+
+	if _, err := s.SetSpaceIcon("Boulot", "briefcase"); err != nil {
+		t.Fatalf("SetSpaceIcon: %v", err)
+	}
+	if _, err := s.SetSpaceIcon("Boulot", "<img>"); err == nil {
+		t.Fatalf("un identifiant d'icône hors du format doit être refusé")
+	}
+	if _, err := s.SetSpaceIcon("", "home"); err == nil {
+		t.Fatalf("une icône sans espace doit être refusée")
+	}
+
+	changed, settings, err := s.RenameSpace("Boulot", "Travail")
+	if err != nil {
+		t.Fatalf("RenameSpace: %v", err)
+	}
+	if len(changed) != 2 {
+		t.Fatalf("deux projets renommés attendus, reçu %d", len(changed))
+	}
+	if settings.SpaceIcons["Travail"] != "briefcase" || settings.SpaceIcons["Boulot"] != "" {
+		t.Fatalf("l'icône doit suivre le renommage, reçu %v", settings.SpaceIcons)
+	}
+	if got, _ := s.GetProject(c.ID); got.Space != "Perso" {
+		t.Fatalf("un autre espace ne doit pas bouger, reçu %q", got.Space)
+	}
+	if _, _, err := s.RenameSpace("Inconnu", "X"); err == nil || !strings.Contains(err.Error(), "not found") {
+		t.Fatalf("espace inconnu: not found attendu, reçu %v", err)
+	}
+
+	reloaded, err := NewStore(dir)
+	if err != nil {
+		t.Fatalf("NewStore (rechargement): %v", err)
+	}
+	if reloaded.Settings.SpaceIcons["Travail"] != "briefcase" {
+		t.Fatalf("icône perdue au rechargement: %v", reloaded.Settings.SpaceIcons)
+	}
+	if _, err := s.SetSpaceIcon("Travail", ""); err != nil {
+		t.Fatalf("SetSpaceIcon (retrait): %v", err)
+	}
+	if _, ok := s.Settings.SpaceIcons["Travail"]; ok {
+		t.Fatalf("une icône vide doit revenir à l'initiale")
+	}
+}
+
 func TestUpdateProjectDescriptionAndContextPrompt(t *testing.T) {
 	dir := t.TempDir()
 	s, err := NewStore(dir)

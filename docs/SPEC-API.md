@@ -165,7 +165,7 @@ WorkspaceStatus { "setupDone": true, "gitEnabled": true, "remote": "git@host:org
                   // uniquement (jamais persisté, remis à "" à chaque redémarrage) ; voir
                   // "Synchronisation automatique" ci-dessous.
 
-Settings { "displayName": "Ada", "lang": "fr", "updateCheck": true | false | null, "lan": false, "defaultAgentId": "" }
+Settings { "displayName": "Ada", "lang": "fr", "updateCheck": true | false | null, "lan": false, "defaultAgentId": "", "spaceIcons": {"Boulot": "briefcase"} }
 // defaultAgentId : agent présélectionné dans les listes (nouvelle tâche, planification,
 // configuration automatique), "" pour le premier agent en bon état. Effacé à la suppression de l'agent.
           // lang : ""|"fr"|"en". updateCheck : vérification périodique des mises à jour ;
@@ -834,7 +834,10 @@ Un espace regroupe des projets (perso, open source, travail) : c'est `Project.sp
 L'espace affiché vit dans l'URL de la fenêtre, en tête du hash : `#/@<espace encodé>/inbox`, `#/@<espace>/p/{id}/c/{cardId}`. Sans préfixe, la fenêtre montre tout. Deux fenêtres peuvent donc afficher deux espaces, et un lien copié emporte le sien. Le serveur n'en sait rien.
 
 - Dans un espace, la barre latérale (projets et agents « Au travail »), l'accueil, la Vigie, la liste des projets et la recherche ne montrent que ses projets. Le travail de fond n'est pas filtré : agents, Vigie et vérifications tournent pour tous.
-- La marque en haut de la barre latérale est le sélecteur. Son menu se termine par « Nouvel espace… » : un nom et les projets à y ranger (au moins un, un espace vide n'existe pas), puis la fenêtre passe dans l'espace créé. Chaque ligne du menu compte ce qui attend un humain dans l'espace (même calcul que l'accueil), et un point sur la marque signale qu'un autre espace attend quelque chose.
+- Jusqu'à quatre espaces, ils sont côte à côte sous la marque, comme un interrupteur : « Tous » puis chaque espace, le segment actif avec son nom, les autres avec leur icône seule (nom et nombre d'éléments en attente en infobulle, un point quand il y en a), et un « + » pour en créer un. Recliquer l'espace actif ouvre ses réglages. Au-delà de quatre, la marque devient un menu déroulant qui liste les espaces avec leur compte, et un point sur la marque signale qu'un autre espace attend quelque chose.
+- Le menu de la marque porte toujours « Nouvel espace… » (un nom, une icône, les projets à y ranger : au moins un, un espace vide n'existe pas, puis la fenêtre passe dans l'espace créé) et, dans un espace, « Modifier « X »… » (nom et icône).
+- L'icône d'un espace est un identifiant choisi dans une liste fixe du frontend, gardé dans `Settings.spaceIcons` ; sans icône, l'espace montre son initiale. `PATCH /api/settings` prend `{"spaceIcon": {"space": "Boulot", "icon": "briefcase"}}` (`icon: ""` revient à l'initiale ; identifiant `^[a-z][a-z0-9-]{0,23}$`, 64 espaces au plus, sinon 400).
+- `POST /api/spaces/rename` `{from, to}` renomme l'espace sur tous ses projets en une écriture et y reporte son icône (renommer vers un espace existant fusionne les deux). Réponse `{projects: [Project], settings: Settings}`, publie `project` pour chacun et `settings`. 404 si aucun projet ne porte `from`.
 - Un lien vers un projet d'un autre espace fait passer la fenêtre dans le sien ; un espace inconnu ramène à « Tous ».
 - On range un projet depuis son menu « ⋯ ». Un projet créé depuis un espace y naît (`space` sur `POST /api/projects`).
 

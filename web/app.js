@@ -45,6 +45,23 @@
       'space.submit': 'Ranger',
       'space.errorFailed': 'Impossible de ranger le projet.',
       'space.newMenu': 'Nouvel espace…',
+      'space.editMenu': 'Modifier « {space} »…',
+      'space.editTitle': 'Modifier l\'espace',
+      'space.manageTooltip': 'Espaces',
+      'space.iconLabel': 'Icône',
+      'space.iconInitial': 'Initiale',
+      'space.waiting.one': '{n} élément vous attend',
+      'space.waiting.other': '{n} éléments vous attendent',
+      'space.icon.home': 'Maison',
+      'space.icon.briefcase': 'Travail',
+      'space.icon.code': 'Code',
+      'space.icon.globe': 'Monde',
+      'space.icon.heart': 'Cœur',
+      'space.icon.book': 'Livre',
+      'space.icon.flask': 'Labo',
+      'space.icon.users': 'Équipe',
+      'space.icon.star': 'Étoile',
+      'space.icon.leaf': 'Feuille',
       'space.newTitle': 'Nouvel espace',
       'space.nameLabel': 'Nom',
       'space.projectsLabel': 'Projets à y ranger',
@@ -1000,6 +1017,23 @@
       'space.submit': 'Move',
       'space.errorFailed': 'Could not move the project.',
       'space.newMenu': 'New space…',
+      'space.editMenu': 'Edit “{space}”…',
+      'space.editTitle': 'Edit space',
+      'space.manageTooltip': 'Spaces',
+      'space.iconLabel': 'Icon',
+      'space.iconInitial': 'Initial',
+      'space.waiting.one': '{n} item needs you',
+      'space.waiting.other': '{n} items need you',
+      'space.icon.home': 'Home',
+      'space.icon.briefcase': 'Work',
+      'space.icon.code': 'Code',
+      'space.icon.globe': 'World',
+      'space.icon.heart': 'Heart',
+      'space.icon.book': 'Book',
+      'space.icon.flask': 'Lab',
+      'space.icon.users': 'Team',
+      'space.icon.star': 'Star',
+      'space.icon.leaf': 'Leaf',
       'space.newTitle': 'New space',
       'space.nameLabel': 'Name',
       'space.projectsLabel': 'Projects to move into it',
@@ -2638,6 +2672,68 @@
     });
     return out.sort(function (a, b) { return a.localeCompare(b); });
   }
+  // Au-delà, les segments ne tiennent plus dans la barre latérale : la marque
+  // reprend le rôle de sélecteur, en menu.
+  var SPACE_SEGMENTED_MAX = 4;
+
+  // Les icônes proposées pour un espace, au même trait que uiIconHTML. Le
+  // serveur ne garde que l'identifiant (Settings.spaceIcons).
+  var SPACE_ICONS = {
+    home: 'M2.75 7.25 8 2.75l5.25 4.5M4.25 6v7.25h7.5V6M6.75 13.25v-3.5h2.5v3.5',
+    briefcase: 'M2.25 5.25h11.5v7.5H2.25zM5.75 5.25v-1.5a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1v1.5M2.25 8.75h11.5',
+    code: 'M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5',
+    globe: 'M8 14.25a6.25 6.25 0 1 0 0-12.5 6.25 6.25 0 0 0 0 12.5ZM1.75 8h12.5M8 1.75c1.75 1.75 2.5 3.9 2.5 6.25S9.75 12.5 8 14.25C6.25 12.5 5.5 10.35 5.5 8S6.25 3.5 8 1.75Z',
+    heart: 'M8 13.25S2.25 9.9 2.25 6a2.9 2.9 0 0 1 5.75-.6A2.9 2.9 0 0 1 13.75 6C13.75 9.9 8 13.25 8 13.25Z',
+    book: 'M2.25 3.25h4A1.75 1.75 0 0 1 8 5v8.25a1.5 1.5 0 0 0-1.5-1.5H2.25zM13.75 3.25h-4A1.75 1.75 0 0 0 8 5v8.25a1.5 1.5 0 0 1 1.5-1.5h4.25z',
+    flask: 'M6.25 2.25h3.5M6.75 2.25v4L3 12.5a.9.9 0 0 0 .8 1.25h8.4a.9.9 0 0 0 .8-1.25L9.25 6.25v-4M4.6 9.75h6.8',
+    users: 'M6 7.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5ZM2 13.25a4 4 0 0 1 8 0M10.5 2.9a2.25 2.25 0 0 1 0 4.2M12 9.6a4 4 0 0 1 2 3.65',
+    star: 'M8 2.25l1.75 3.6 3.95.55-2.85 2.8.7 3.95L8 11.3l-3.55 1.85.7-3.95-2.85-2.8 3.95-.55Z',
+    leaf: 'M3 13c0-6 3.5-9.75 10-10 .25 6.5-3.5 10-9 10M3 13l5-5',
+    layers: 'M8 2.25 14 5.5 8 8.75 2 5.5ZM2 8.25l6 3.25 6-3.25M2 11l6 3.25L14 11'
+  };
+  var SPACE_ICON_CHOICES = ['home', 'briefcase', 'code', 'globe', 'heart', 'book', 'flask', 'users', 'star', 'leaf'];
+  function spaceIconId(space) {
+    var icons = (state.settings && state.settings.spaceIcons) || {};
+    return SPACE_ICONS[icons[space]] ? icons[space] : '';
+  }
+  // L'icône d'un espace, ou son initiale tant qu'aucune n'est choisie. « Tous »
+  // ('') a les calques.
+  function spaceIconHTML(space, size, forceIcon) {
+    var s = size || 16;
+    var id = forceIcon !== undefined ? forceIcon : (space ? spaceIconId(space) : 'layers');
+    if (!id) return '<span class="space-initial" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * 0.62) + 'px">' + escapeHtml((space || '?').charAt(0).toUpperCase()) + '</span>';
+    return '<svg class="ui-icon" viewBox="0 0 16 16" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' +
+      '<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="' + SPACE_ICONS[id] + '"/></svg>';
+  }
+  function spaceIconPickerHTML(space, selected) {
+    var opts = [''].concat(SPACE_ICON_CHOICES).map(function (id) {
+      var on = id === selected;
+      return '<button type="button" class="space-icon-opt' + (on ? ' current' : '') + '" data-action="pick-space-icon" data-icon="' + id + '" aria-pressed="' + on + '" title="' + escapeHtml(id ? t('space.icon.' + id) : t('space.iconInitial')) + '">' +
+        spaceIconHTML(space || '?', 16, id) + '</button>';
+    }).join('');
+    return '<div class="modal-label">' + escapeHtml(t('space.iconLabel')) + '</div>' +
+      '<div class="space-icon-picker" id="space-icon-picker" data-icon="' + escapeHtml(selected || '') + '">' + opts + '</div>';
+  }
+  function pickSpaceIcon(btn) {
+    var picker = document.getElementById('space-icon-picker');
+    if (!picker) return;
+    picker.setAttribute('data-icon', btn.getAttribute('data-icon') || '');
+    picker.querySelectorAll('.space-icon-opt').forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle('current', on);
+      b.setAttribute('aria-pressed', on);
+    });
+  }
+  function pickedSpaceIcon() {
+    var picker = document.getElementById('space-icon-picker');
+    return picker ? picker.getAttribute('data-icon') || '' : '';
+  }
+  function saveSpaceIcon(space, icon) {
+    return api('/api/settings', { method: 'PATCH', body: { spaceIcon: { space: space, icon: icon } } }).then(function (settings) {
+      state.settings = settings || state.settings;
+    });
+  }
+
   function inSpace(projectId) {
     return !state.space || projectSpace(state.projectsById[projectId]) === state.space;
   }
@@ -2678,11 +2774,17 @@
       var n = spaceAttention(space);
       var current = space === state.space;
       return '<button class="project-menu-item space-menu-item' + (current ? ' current' : '') + '" data-action="switch-space" data-space="' + escapeHtml(space) + '"' + (current ? ' aria-current="true"' : '') + '>' +
-        '<span class="space-menu-label">' + escapeHtml(label) + '</span>' +
+        spaceIconHTML(space, 14) + '<span class="space-menu-label">' + escapeHtml(label) + '</span>' +
         (n ? '<span class="badge-unread">' + n + '</span>' : '') + '</button>';
     }
+    // Tant que les segments sont affichés, le menu ne les répète pas.
+    var names = spaceNames();
+    var list = names.length > SPACE_SEGMENTED_MAX
+      ? item('', t('space.all')) + names.map(function (sp) { return item(sp, sp); }).join('') + '<div class="space-menu-sep"></div>'
+      : '';
     root.innerHTML = '<div class="project-menu space-menu" style="position:fixed; top:' + (rect.bottom + 4) + 'px; left:' + rect.left + 'px; width:' + Math.max(rect.width, 200) + 'px;">' +
-      (spaceNames().length ? item('', t('space.all')) + spaceNames().map(function (sp) { return item(sp, sp); }).join('') + '<div class="space-menu-sep"></div>' : '') +
+      list +
+      (state.space ? '<button class="project-menu-item space-menu-item" data-action="open-edit-space">' + uiIconHTML('edit', 13) + '<span class="space-menu-label">' + escapeHtml(t('space.editMenu', { space: state.space })) + '</span></button>' : '') +
       '<button class="project-menu-item space-menu-item" data-action="open-new-space">' + uiIconHTML('plus', 13) + '<span class="space-menu-label">' + escapeHtml(t('space.newMenu')) + '</span></button>' +
       '</div>';
   }
@@ -2702,6 +2804,7 @@
       '<div class="modal-note">' + escapeHtml(t('space.intro')) + '</div>' +
       '<label class="modal-label" for="new-space-name">' + escapeHtml(t('space.nameLabel')) + '</label>' +
       '<input id="new-space-name" class="modal-input" maxlength="40" placeholder="' + escapeHtml(t('space.newPlaceholder')) + '">' +
+      spaceIconPickerHTML('', '') +
       (rows ? '<div class="modal-label">' + escapeHtml(t('space.projectsLabel')) + '</div><div class="space-project-list">' + rows + '</div>'
             : '<div class="modal-note">' + escapeHtml(t('space.noProjects')) + '</div>') +
       '<div id="space-error" class="modal-error hidden"></div>' +
@@ -2719,8 +2822,51 @@
     Promise.all(ids.map(function (id) {
       return api('/api/projects/' + encodeURIComponent(id), { method: 'PATCH', body: { space: name } }).then(upsertProject);
     })).then(function () {
+      var icon = pickedSpaceIcon();
+      return icon ? saveSpaceIcon(name, icon) : null;
+    }).then(function () {
       closeModal();
       switchSpace(name);
+    }).catch(function (e) {
+      fail((e instanceof ApiError && e.message) || t('space.errorFailed'));
+      render();
+    });
+  }
+
+  // Modifier l'espace affiché : son nom (sur tous ses projets à la fois) et
+  // son icône.
+  function openEditSpaceModal(space) {
+    closeAllProjectMenus();
+    space = space || state.space;
+    if (!space) return;
+    openModal('<div class="modal modal-sm">' +
+      '<div class="modal-head"><span class="modal-title">' + escapeHtml(t('space.editTitle')) + '</span><button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
+      '<label class="modal-label" for="edit-space-name">' + escapeHtml(t('space.nameLabel')) + '</label>' +
+      '<input id="edit-space-name" class="modal-input" maxlength="40" value="' + escapeHtml(space) + '">' +
+      spaceIconPickerHTML(space, spaceIconId(space)) +
+      '<div id="space-error" class="modal-error hidden"></div>' +
+      '<div class="modal-foot"><button class="btn-green" data-action="submit-edit-space" data-space="' + escapeHtml(space) + '">' + escapeHtml(t('common.save')) + '</button></div>' +
+      '</div>');
+    focusById('edit-space-name');
+  }
+  function submitEditSpace(from) {
+    var errEl = document.getElementById('space-error');
+    function fail(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+    var to = ((document.getElementById('edit-space-name') || {}).value || '').replace(/\s+/g, ' ').trim();
+    if (!to) { fail(t('space.errorName')); return; }
+    var icon = pickedSpaceIcon();
+    var renamed = to !== from
+      ? api('/api/spaces/rename', { method: 'POST', body: { from: from, to: to } }).then(function (res) {
+          (res.projects || []).forEach(upsertProject);
+          state.settings = res.settings || state.settings;
+        })
+      : Promise.resolve();
+    renamed.then(function () {
+      return icon !== spaceIconId(to) ? saveSpaceIcon(to, icon) : null;
+    }).then(function () {
+      closeModal();
+      if (state.space === from && to !== from) switchSpace(to);
+      else render();
     }).catch(function (e) {
       fail((e instanceof ApiError && e.message) || t('space.errorFailed'));
       render();
@@ -2850,13 +2996,46 @@
   // La marque est le sélecteur d'espace : c'est là qu'on cherche à en créer un.
   // Le nom de l'espace affiché dit où l'on est, et un point signale qu'un autre
   // espace attend quelque chose.
+  // Peu d'espaces : côte à côte, sous la marque, comme un interrupteur. Le
+  // segment actif porte son nom, les autres leur icône seule (nom et compte en
+  // infobulle) ; un point dit qu'un espace attend quelque chose. Recliquer
+  // l'espace actif ouvre ses réglages.
+  function buildSpaceSegmentsHTML() {
+    var names = spaceNames();
+    if (!names.length || names.length > SPACE_SEGMENTED_MAX) return '';
+    function seg(space, label) {
+      var current = space === state.space;
+      var n = current ? 0 : spaceAttention(space);
+      var tip = current && space ? t('space.editMenu', { space: space }) : label + (n ? ' · ' + tCount('space.waiting', n) : '');
+      return '<button class="space-seg' + (current ? ' current' : '') + '" data-action="' + (current && space ? 'open-edit-space' : 'switch-space') + '" data-space="' + escapeHtml(space) + '"' +
+        (current ? ' aria-current="true"' : '') + ' title="' + escapeHtml(tip) + '">' +
+        spaceIconHTML(space, 15) + (current ? '<span class="space-seg-label">' + escapeHtml(label) + '</span>' : '') +
+        (n && space ? '<span class="space-seg-dot"></span>' : '') + '</button>';
+    }
+    return '<div class="space-segs" role="group" aria-label="' + escapeHtml(t('space.switchTooltip')) + '">' +
+      seg('', t('space.all')) + names.map(function (sp) { return seg(sp, sp); }).join('') +
+      // Au dernier espace qui tient, le « + » cède sa place au nom de l'espace
+      // actif : la création reste dans le menu de la marque.
+      (names.length < SPACE_SEGMENTED_MAX ? '<button class="space-seg space-seg-add" data-action="open-new-space" title="' + escapeHtml(t('space.newMenu')) + '">' + uiIconHTML('plus', 13) + '</button>' : '') +
+      '</div>';
+  }
+
   function buildSidebarBrandHTML() {
     var names = spaceNames();
+    // Les segments montrent déjà où l'on est : la marque reste la marque.
+    if (names.length && names.length <= SPACE_SEGMENTED_MAX) {
+      return '<div class="sidebar-brand">' +
+        '<button class="space-switch" data-action="toggle-space-menu" title="' + escapeHtml(t('space.manageTooltip')) + '" aria-haspopup="menu">' +
+          '<span class="brand-mark"></span><span class="brand-name">Sillage</span>' +
+          '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 12) + '</span>' +
+        '</button></div>' + buildSpaceSegmentsHTML();
+    }
     // En vue « Tous », rien n'est ailleurs : tout est déjà affiché.
     var elsewhere = !!state.space && names.some(function (sp) { return sp !== state.space && spaceAttention(sp) > 0; });
     return '<div class="sidebar-brand">' +
       '<button class="space-switch" data-action="toggle-space-menu" title="' + escapeHtml(t('space.switchTooltip')) + '" aria-haspopup="menu">' +
-        '<span class="brand-mark"></span><span class="brand-name">' + escapeHtml(state.space || 'Sillage') + '</span>' +
+        (state.space ? '<span class="space-brand-icon">' + spaceIconHTML(state.space, 16) + '</span>' : '<span class="brand-mark"></span>') +
+        '<span class="brand-name">' + escapeHtml(state.space || 'Sillage') + '</span>' +
         (elsewhere ? '<span class="space-elsewhere" aria-label="' + escapeHtml(t('space.elsewhere')) + '"></span>' : '') +
         '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 12) + '</span>' +
       '</button></div>';
@@ -11311,6 +11490,8 @@
   function onSettingsEvent(settings) {
     state.settings = settings || state.settings;
     refreshWorkspaceModalBody();
+    // Les icônes d'espace vivent dans les réglages.
+    renderSidebar();
   }
 
   // Suppressions (tâche/chantier/projet) : purge locale + sortie propre si
@@ -11486,6 +11667,9 @@
       case 'open-new-project': openNewProjectModal(); break;
       case 'toggle-space-menu': toggleSpaceMenu(el); break;
       case 'open-new-space': openNewSpaceModal(); break;
+      case 'open-edit-space': openEditSpaceModal(el.getAttribute('data-space') || state.space); break;
+      case 'submit-edit-space': submitEditSpace(el.getAttribute('data-space') || ''); break;
+      case 'pick-space-icon': pickSpaceIcon(el); break;
       case 'submit-new-space': submitNewSpace(); break;
       case 'switch-space': switchSpace(el.getAttribute('data-space') || ''); break;
       case 'open-project-space': openProjectSpaceModal(el.getAttribute('data-project-id')); break;

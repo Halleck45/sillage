@@ -215,7 +215,7 @@ button, input, textarea { font-family: inherit; }
 .pill:active, .nav-item:active, .project-item:active, .agent-item:active,
 .search-btn:active, .search-result:active, .card-menu-item:active,
 .project-menu-item:active, .reassign-item:active, .ptab:active, .tab:active,
-.diff-file-tab:active, .space-switch:active, .space-chip:active {
+.diff-file-tab:active, .space-switch:active, .space-chip:active, .space-seg:active, .space-icon-opt:active {
   transform: scale(0.98);
 }
 .kanban-card:active, .project-tile:active, .task-row:active, .agent-choice:active,
@@ -366,6 +366,44 @@ button, input, textarea { font-family: inherit; }
 .space-menu-item.current { color: var(--text); font-weight: 600; }
 .space-menu-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 
+/* Les espaces côte à côte : un interrupteur, pas des onglets. Une piste grise,
+   le segment actif posé dessus en blanc avec son nom, les autres réduits à leur
+   icône. */
+.space-segs {
+  display: flex; align-items: center; gap: 2px;
+  margin: 0 12px 10px; padding: 3px;
+  background: var(--hover); border-radius: calc(var(--radius-btn) + 3px);
+}
+.space-seg {
+  position: relative; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 28px; min-width: 28px; padding: 0 6px;
+  border: 0; border-radius: var(--radius-btn); background: transparent;
+  color: var(--muted-3); font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.space-seg:hover { color: var(--text); }
+.space-seg.current {
+  flex: 1; min-width: 0; justify-content: flex-start;
+  background: var(--surface, #fff); color: var(--text); font-weight: 600;
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.space-seg-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.space-seg-dot { position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--text); }
+.space-seg-add { margin-left: auto; min-width: 26px; padding: 0 5px; }
+.space-initial {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  border: 1.5px solid currentColor; border-radius: 4px; font-weight: 600; line-height: 1;
+}
+.space-brand-icon { display: inline-flex; flex: none; color: var(--text); }
+.space-menu-item .ui-icon, .space-menu-item .space-initial { flex: none; color: var(--muted-3); }
+.space-icon-picker { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.space-icon-opt {
+  width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius-btn); background: transparent;
+  color: var(--muted-3); cursor: pointer;
+}
+.space-icon-opt:hover { color: var(--text); background: var(--hover); }
+.space-icon-opt.current { border-color: var(--text); color: var(--text); }
 .space-menu-sep { height: 1px; margin: 4px 6px; background: var(--border); }
 .space-project-list { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; margin-bottom: 8px; }
 .space-project-row .muted-sm { margin-left: auto; }
@@ -3239,7 +3277,7 @@ body { background: var(--canvas); }
 .onboarding-card-head, .diff-file-tab, .agent-manage-row, .composer, .diff-tree-row, .diff-file-toggle, .diff-summary,
 .msg-actions, .msg-copy, .code-copy, .conv-jump, .composer-attach,
 .attach-remove, .attach-btn, .msg-image, .issue-row, .btn-quiet, .frame-row, .sidebar-agents-setup, .sd-github, .autoconf-pill,
-.space-switch, .space-chip,
+.space-switch, .space-chip, .space-seg, .space-icon-opt,
 #login-form button[type="submit"] {
   transition-property: background-color, box-shadow, border-color, color, opacity, filter, transform, translate;
   transition-duration: .2s;
@@ -3256,7 +3294,7 @@ body { background: var(--canvas); }
 .card-menu-item:active, .project-menu-item:active, .reassign-item:active,
 .ptab:active, .tab:active, .diff-file-tab:active, .agent-manage-row:active, .diff-tree-row:active, .diff-file-toggle:active, .diff-summary:active,
 .issue-row:active, .btn-quiet:active, .sidebar-agents-setup:active, .sd-github:active, .autoconf-pill:active,
-.msg-copy:active, .code-copy:active, .conv-jump:active, .space-switch:active, .space-chip:active,
+.msg-copy:active, .code-copy:active, .conv-jump:active, .space-switch:active, .space-chip:active, .space-seg:active, .space-icon-opt:active,
 #login-form button[type="submit"]:active {
   transition-duration: .06s;
 }

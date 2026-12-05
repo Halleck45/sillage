@@ -23,7 +23,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 17
+const stateFormatVersion = 18
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -1682,6 +1682,85 @@ func NormalizeSpace(space string) (string, error) {
 		return "", fmt.Errorf("space name too long")
 	}
 	return space, nil
+}
+
+// spaceIconRe borne l'identifiant d'une icône d'espace : le serveur ne connaît
+// pas le dessin, seulement un nom court et sûr à réinjecter dans le HTML.
+var spaceIconRe = regexp.MustCompile(`^[a-z][a-z0-9-]{0,23}$`)
+
+// maxSpaceIcons évite qu'un client fasse grossir les réglages sans fin.
+const maxSpaceIcons = 64
+
+// SetSpaceIcon choisit l'icône d'un espace ; icon "" revient à l'initiale.
+func (s *Store) SetSpaceIcon(space, icon string) (Settings, error) {
+	space, err := NormalizeSpace(space)
+	if err != nil {
+		return Settings{}, err
+	}
+	if space == "" {
+		return Settings{}, fmt.Errorf("space is required")
+	}
+	if icon != "" && !spaceIconRe.MatchString(icon) {
+		return Settings{}, fmt.Errorf("invalid icon")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if icon == "" {
+		delete(s.Settings.SpaceIcons, space)
+	} else {
+		if s.Settings.SpaceIcons == nil {
+			s.Settings.SpaceIcons = map[string]string{}
+		}
+		if _, ok := s.Settings.SpaceIcons[space]; !ok && len(s.Settings.SpaceIcons) >= maxSpaceIcons {
+			return Settings{}, fmt.Errorf("too many space icons")
+		}
+		s.Settings.SpaceIcons[space] = icon
+	}
+	if err := s.save(); err != nil {
+		return Settings{}, err
+	}
+	return s.Settings, nil
+}
+
+// RenameSpace renomme un espace sur tous ses projets, et y reporte son icône,
+// en une seule écriture. Renommer vers un espace existant fusionne les deux.
+// Rend les projets modifiés.
+func (s *Store) RenameSpace(from, to string) ([]Project, Settings, error) {
+	from, err := NormalizeSpace(from)
+	if err != nil {
+		return nil, Settings{}, err
+	}
+	to, err = NormalizeSpace(to)
+	if err != nil {
+		return nil, Settings{}, err
+	}
+	if from == "" || to == "" {
+		return nil, Settings{}, fmt.Errorf("space name is required")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var changed []Project
+	for id, p := range s.Projects {
+		if p.Space == from {
+			p.Space = to
+			s.Projects[id] = p
+			changed = append(changed, p)
+		}
+	}
+	if len(changed) == 0 {
+		return nil, Settings{}, fmt.Errorf("space not found")
+	}
+	if icon, ok := s.Settings.SpaceIcons[from]; ok && from != to {
+		delete(s.Settings.SpaceIcons, from)
+		if _, taken := s.Settings.SpaceIcons[to]; !taken {
+			s.Settings.SpaceIcons[to] = icon
+		}
+	}
+	if err := s.save(); err != nil {
+		return nil, Settings{}, err
+	}
+	sort.Slice(changed, func(i, j int) bool { return changed[i].ID < changed[j].ID })
+	return changed, s.Settings, nil
 }
 
 // SetProjectSpace range un projet dans un espace ("" le sort de tout espace).

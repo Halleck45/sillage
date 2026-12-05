@@ -189,6 +189,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/agents/{id}/fix-warning", s.handleFixAgentWarning)
 	mux.HandleFunc("POST /api/projects", s.handleCreateProject)
 	mux.HandleFunc("PATCH /api/projects/{id}", s.handleUpdateProject)
+	mux.HandleFunc("POST /api/spaces/rename", s.handleRenameSpace)
 	mux.HandleFunc("DELETE /api/projects/{id}", s.handleDeleteProject)
 	mux.HandleFunc("POST /api/projects/{id}/mark-all-read", s.handleMarkProjectAllRead)
 	mux.HandleFunc("POST /api/projects/{id}/archive-shipped", s.handleArchiveShipped)
@@ -379,10 +380,21 @@ func (s *Server) handleUpdateSettings(w http.ResponseWriter, r *http.Request) {
 		LAN         *bool   `json:"lan"`
 		// DefaultAgentID : "" revient au choix automatique.
 		DefaultAgentID *string `json:"defaultAgentId"`
+		// SpaceIcon : l'icône d'un seul espace à la fois.
+		SpaceIcon *struct {
+			Space string `json:"space"`
+			Icon  string `json:"icon"`
+		} `json:"spaceIcon"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
+	}
+	if body.SpaceIcon != nil {
+		if _, err := s.store.SetSpaceIcon(body.SpaceIcon.Space, body.SpaceIcon.Icon); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
 	}
 	if body.LAN != nil {
 		// Ouvrir au réseau d'abord : un échec (pas de mot de passe, port pris)
@@ -955,6 +967,31 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 	out := projectOut(project)
 	s.runner.publishProject(out)
 	writeJSON(w, http.StatusOK, out)
+}
+
+// handleRenameSpace renomme un espace sur tous ses projets (voir RenameSpace).
+func (s *Server) handleRenameSpace(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		From string `json:"from"`
+		To   string `json:"to"`
+	}
+	if err := decodeJSON(r, &body); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	projects, settings, err := s.store.RenameSpace(body.From, body.To)
+	if err != nil {
+		writeError(w, statusForStoreError(err), err.Error())
+		return
+	}
+	out := make([]ProjectOut, 0, len(projects))
+	for _, p := range projects {
+		po := projectOut(p)
+		s.runner.publishProject(po)
+		out = append(out, po)
+	}
+	s.runner.publishSettings(settings)
+	writeJSON(w, http.StatusOK, map[string]any{"projects": out, "settings": settings})
 }
 
 // handleDeleteProject supprime un projet, avec cascade sur ses chantiers et
