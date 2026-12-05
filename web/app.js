@@ -32,6 +32,25 @@
       'sidebar.projectMenuTooltip': 'Actions du projet',
       'sidebar.markAllRead': 'Tout marquer comme lu',
       'sidebar.hideProject': 'Masquer de la barre latérale',
+      'space.all': 'Tous les espaces',
+      'space.none': 'Aucun espace',
+      'space.switchTooltip': 'Changer d\'espace',
+      'space.elsewhere': 'Un autre espace vous attend',
+      'space.menuSet': 'Ranger dans un espace…',
+      'space.menuMove': 'Espace : {space}…',
+      'space.modalTitle': 'Ranger {name}',
+      'space.intro': 'Un espace regroupe des projets (perso, open source, boulot). Chaque fenêtre de Sillage peut en afficher un.',
+      'space.newLabel': 'Nouvel espace',
+      'space.newPlaceholder': 'Perso, Open source, Boulot…',
+      'space.submit': 'Ranger',
+      'space.errorFailed': 'Impossible de ranger le projet.',
+      'space.newMenu': 'Nouvel espace…',
+      'space.newTitle': 'Nouvel espace',
+      'space.nameLabel': 'Nom',
+      'space.projectsLabel': 'Projets à y ranger',
+      'space.noProjects': 'Ajoutez d\'abord un projet : un espace regroupe des projets.',
+      'space.errorName': 'Donnez un nom à l\'espace.',
+      'space.errorNoProject': 'Cochez au moins un projet : un espace vide n\'existe pas.',
       'sidebar.showProject': 'Afficher dans la barre latérale',
       'sidebar.agentsHeading': 'Agents',
       'sidebar.agentsAtWork': 'Au travail',
@@ -817,7 +836,7 @@
       'agent.warning.agyPolicyFixConfirm': 'Écrire dans settings.json ?',
       'agent.warning.agyPolicyFixed': 'Réglé. Antigravity peut travailler dans son bac à sable.',
       'agent.warning.kiroApiKey': 'Kiro CLI est installé, mais son mode headless exige une clé API dans la variable d’environnement KIRO_API_KEY. Les tâches confiées à cet agent ne peuvent pas démarrer sans elle.',
-      'agent.warning.kiroApiKeyHint': 'Ajoutez KIRO_API_KEY à l’environnement qui lance Sillage, puis relancez Sillage. La clé n’est ni affichée ni enregistrée dans l’espace de travail.',
+      'agent.warning.kiroApiKeyHint': 'Ajoutez KIRO_API_KEY à l’environnement qui lance Sillage, puis relancez Sillage. La clé n’est ni affichée ni enregistrée dans les données de Sillage.',
       'agent.warning.kiroApiKeyLink': 'Voir l’authentification de Kiro CLI',
       'agent.warning.cliNotFound': 'Agent non connecté : CLI {cli} introuvable dans le PATH.',
       'agent.warning.installHint': 'Installez le CLI, puis relancez Sillage :',
@@ -859,25 +878,25 @@
       'errors.deleteCardFailed': 'Échec de la suppression.',
       'errors.deleteProjectFailed': 'Échec de la suppression.',
       'onboarding.title': 'Bienvenue dans Sillage',
-      'onboarding.intro': 'Choisissez comment sauvegarder votre espace de travail.',
+      'onboarding.intro': 'Choisissez comment sauvegarder vos données Sillage.',
       'onboarding.local.title': 'Travailler en local',
       'onboarding.local.desc': 'Aucune sauvegarde distante. Vous pourrez l\'activer plus tard.',
       'onboarding.local.submit': 'Confirmer',
       'onboarding.init.title': 'Initialiser un dépôt de sauvegarde',
       'onboarding.init.desc': 'Un dépôt git local, avec un remote optionnel.',
       'onboarding.init.submit': 'Initialiser',
-      'onboarding.clone.title': 'Rapatrier un espace existant',
-      'onboarding.clone.desc': 'Cloner un espace de travail Sillage déjà sauvegardé.',
-      'onboarding.clone.warning': 'Le mot de passe de connexion deviendra celui de l\'espace rapatrié.',
+      'onboarding.clone.title': 'Rapatrier une sauvegarde existante',
+      'onboarding.clone.desc': 'Cloner les données Sillage d\'une sauvegarde git.',
+      'onboarding.clone.warning': 'Le mot de passe de connexion deviendra celui de la sauvegarde rapatriée.',
       'onboarding.clone.submit': 'Rapatrier',
       'onboarding.errorRemoteRequired': 'L\'URL du dépôt est requise.',
       'onboarding.errorFailed': 'Échec de la configuration.',
-      'workspace.tooltip': 'Espace de travail',
+      'workspace.tooltip': 'Sauvegarde',
       'workspace.state.local': 'Local seul, pas de sauvegarde git',
       'workspace.state.gitNoRemote': 'Git activé, sans remote',
       'workspace.state.gitRemote': 'Git activé, avec remote',
       'workspace.remoteLabel': 'Remote',
-      'workspace.privateWarning': 'Dépôt privé recommandé : l\'espace contient vos conversations.',
+      'workspace.privateWarning': 'Dépôt privé recommandé : la sauvegarde contient vos conversations.',
       'workspace.sync': 'Synchroniser',
       'workspace.syncConfirm': 'Confirmer la synchronisation ?',
       'workspace.activate': 'Activer la sauvegarde git',
@@ -968,6 +987,25 @@
       'sidebar.projectMenuTooltip': 'Project actions',
       'sidebar.markAllRead': 'Mark all as read',
       'sidebar.hideProject': 'Hide from sidebar',
+      'space.all': 'All spaces',
+      'space.none': 'No space',
+      'space.switchTooltip': 'Switch space',
+      'space.elsewhere': 'Another space needs you',
+      'space.menuSet': 'Move to a space…',
+      'space.menuMove': 'Space: {space}…',
+      'space.modalTitle': 'Move {name}',
+      'space.intro': 'A space groups projects together (personal, open source, work). Each Sillage window can show one.',
+      'space.newLabel': 'New space',
+      'space.newPlaceholder': 'Personal, Open source, Work…',
+      'space.submit': 'Move',
+      'space.errorFailed': 'Could not move the project.',
+      'space.newMenu': 'New space…',
+      'space.newTitle': 'New space',
+      'space.nameLabel': 'Name',
+      'space.projectsLabel': 'Projects to move into it',
+      'space.noProjects': 'Add a project first: a space groups projects.',
+      'space.errorName': 'Give the space a name.',
+      'space.errorNoProject': 'Tick at least one project: an empty space does not exist.',
       'sidebar.showProject': 'Show in sidebar',
       'sidebar.agentsHeading': 'Agents',
       'sidebar.agentsAtWork': 'At work',
@@ -1753,7 +1791,7 @@
       'agent.warning.agyPolicyFixConfirm': 'Write to settings.json?',
       'agent.warning.agyPolicyFixed': 'Set. Antigravity can work inside its sandbox.',
       'agent.warning.kiroApiKey': 'Kiro CLI is installed, but its headless mode requires an API key in the KIRO_API_KEY environment variable. Tasks assigned to this agent cannot start without it.',
-      'agent.warning.kiroApiKeyHint': 'Add KIRO_API_KEY to the environment that starts Sillage, then restart Sillage. The key is neither displayed nor stored in the workspace.',
+      'agent.warning.kiroApiKeyHint': 'Add KIRO_API_KEY to the environment that starts Sillage, then restart Sillage. The key is neither displayed nor stored in Sillage’s data.',
       'agent.warning.kiroApiKeyLink': 'Open the Kiro CLI authentication guide',
       'agent.warning.cliNotFound': 'Agent not connected: {cli} CLI not found in PATH.',
       'agent.warning.installHint': 'Install the CLI, then restart Sillage:',
@@ -1795,25 +1833,25 @@
       'errors.deleteCardFailed': 'Failed to delete.',
       'errors.deleteProjectFailed': 'Failed to delete.',
       'onboarding.title': 'Welcome to Sillage',
-      'onboarding.intro': 'Choose how to back up your workspace.',
+      'onboarding.intro': 'Choose how to back up your Sillage data.',
       'onboarding.local.title': 'Work locally',
       'onboarding.local.desc': 'No remote backup. You can enable it later.',
       'onboarding.local.submit': 'Confirm',
       'onboarding.init.title': 'Initialize a backup repository',
       'onboarding.init.desc': 'A local git repository, with an optional remote.',
       'onboarding.init.submit': 'Initialize',
-      'onboarding.clone.title': 'Restore an existing workspace',
-      'onboarding.clone.desc': 'Clone an already backed-up Sillage workspace.',
-      'onboarding.clone.warning': 'The login password will become that of the restored workspace.',
+      'onboarding.clone.title': 'Restore an existing backup',
+      'onboarding.clone.desc': 'Clone Sillage data from a git backup.',
+      'onboarding.clone.warning': 'The login password will become that of the restored backup.',
       'onboarding.clone.submit': 'Restore',
       'onboarding.errorRemoteRequired': 'The repository URL is required.',
       'onboarding.errorFailed': 'Setup failed.',
-      'workspace.tooltip': 'Workspace',
+      'workspace.tooltip': 'Backup',
       'workspace.state.local': 'Local only, no git backup',
       'workspace.state.gitNoRemote': 'Git enabled, no remote',
       'workspace.state.gitRemote': 'Git enabled, with remote',
       'workspace.remoteLabel': 'Remote',
-      'workspace.privateWarning': 'Private repository recommended: the workspace contains your conversations.',
+      'workspace.privateWarning': 'Private repository recommended: the backup contains your conversations.',
       'workspace.sync': 'Sync',
       'workspace.syncConfirm': 'Confirm sync?',
       'workspace.activate': 'Enable git backup',
@@ -1931,6 +1969,9 @@
     lang: detectInitialLang(),
     dictation: null, // dictée en cours : { target, taskId, rec }
     workspace: null,
+    // L'espace affiché par cette fenêtre ('' : tous). Il vient de l'URL
+    // (#/@<espace>/…), jamais du serveur : deux fenêtres, deux espaces.
+    space: '',
     settings: { displayName: '', lang: '' },
     projects: [], cards: [], tasks: [], agents: [],
     signals: [], watch: {}, // Vigie : signaux actifs et état du veilleur
@@ -2436,7 +2477,31 @@
   // (et le premier appel après /api/state au boot) appliquent la route
   // via applyRoute().
 
+  // Un espace se lit en tête du hash : #/@Boulot/inbox, #/@Boulot/p/{id}.
+  // Sans préfixe, la fenêtre montre tous les projets. Le préfixe est posé par
+  // navigateTo() sur tout hash interne : les écrans n'ont pas à le connaître.
+  function splitSpaceHash(hash) {
+    var m = String(hash || '').match(/^#?\/@([^\/?]*)(.*)$/);
+    if (!m) return { space: '', rest: String(hash || '').replace(/^#?/, '#') };
+    var space = '';
+    try { space = decodeURIComponent(m[1]); } catch (e) {}
+    return { space: space, rest: '#' + (m[2] || '/') };
+  }
+  function spaceHash(hash, space) {
+    var rest = splitSpaceHash(hash).rest;
+    if (space === undefined) space = state.space;
+    return space ? '#/@' + encodeURIComponent(space) + rest.slice(1) : rest;
+  }
+
   function parseHash(hash) {
+    var split = splitSpaceHash(hash);
+    var route = parseRouteHash(split.rest);
+    if (!route && split.space && split.rest.replace(/^#\/?/, '') === '') route = { screen: 'inbox' };
+    if (route) route.space = split.space;
+    return route;
+  }
+
+  function parseRouteHash(hash) {
     hash = String(hash || '').replace(/^#/, '');
     var query = '';
     var qIndex = hash.indexOf('?');
@@ -2466,6 +2531,7 @@
   }
 
   function navigateTo(hash) {
+    hash = spaceHash(hash);
     if (location.hash === hash) { applyRoute(); return; }
     location.hash = hash;
   }
@@ -2473,19 +2539,30 @@
   function applyRoute() {
     var route = parseHash(location.hash);
     // L'accueil est ce qui vous attend, pas la liste des dossiers.
-    if (!route) { location.hash = '#/inbox'; return; }
-    if (route.projectId && !state.projectsById[route.projectId]) { location.hash = '#/projects'; return; }
+    if (!route) { location.hash = spaceHash('#/inbox', splitSpaceHash(location.hash).space); return; }
+    // Un espace qu'aucun projet ne porte plus (renommé, vidé) : on montre tout
+    // plutôt qu'un écran vide sans explication.
+    if (route.space && spaceNames().indexOf(route.space) === -1) { location.hash = spaceHash(location.hash, ''); return; }
+    state.space = route.space;
+    syncDocumentTitle();
+    if (route.projectId && !state.projectsById[route.projectId]) { location.hash = spaceHash('#/projects'); return; }
+    // Un lien vers un projet d'un autre espace emmène la fenêtre dans le sien :
+    // la barre latérale doit montrer le projet qu'on regarde.
+    if (route.projectId && state.space && projectSpace(state.projectsById[route.projectId]) !== state.space) {
+      location.hash = spaceHash(location.hash, projectSpace(state.projectsById[route.projectId]));
+      return;
+    }
     if (route.cardId) {
       var card = state.cardsById[route.cardId];
-      if (!card || card.projectId !== route.projectId) { location.hash = '#/projects'; return; }
+      if (!card || card.projectId !== route.projectId) { location.hash = spaceHash('#/projects'); return; }
     }
     if (route.signalId) {
       var sig = findSignal(route.signalId);
-      if (!sig || sig.projectId !== route.projectId) { location.hash = '#/p/' + encodeURIComponent(route.projectId); return; }
+      if (!sig || sig.projectId !== route.projectId) { location.hash = spaceHash('#/p/' + encodeURIComponent(route.projectId)); return; }
     }
     if (route.taskId) {
       var task = state.tasksById[route.taskId];
-      if (!task || task.cardId !== route.cardId) { location.hash = '#/projects'; return; }
+      if (!task || task.cardId !== route.cardId) { location.hash = spaceHash('#/projects'); return; }
     }
     var prevCardId = state.cardId;
     var prevTaskId = state.taskId;
@@ -2542,6 +2619,150 @@
   // Navigation (construit le hash cible ; l'application de l'état se fait
   // dans applyRoute(), déclenché par le hashchange que provoque navigateTo)
   // ---------------------------------------------------------------------
+
+  // ---------------------------------------------------------------------
+  // Espaces
+  // ---------------------------------------------------------------------
+  //
+  // Un espace est un libellé de projet (Project.space). La liste se déduit des
+  // projets ; il n'y a rien d'autre à créer ni à supprimer. L'espace affiché
+  // filtre ce qu'on voit (barre latérale, accueil, Vigie, projets, recherche),
+  // jamais ce qui tourne.
+
+  function projectSpace(p) { return (p && p.space) || ''; }
+  function spaceNames() {
+    var seen = {}, out = [];
+    state.projects.forEach(function (p) {
+      var sp = projectSpace(p);
+      if (sp && !seen[sp]) { seen[sp] = true; out.push(sp); }
+    });
+    return out.sort(function (a, b) { return a.localeCompare(b); });
+  }
+  function inSpace(projectId) {
+    return !state.space || projectSpace(state.projectsById[projectId]) === state.space;
+  }
+  function spaceProjects() {
+    return state.projects.filter(function (p) { return inSpace(p.id); });
+  }
+  // Ce qui attend un humain dans un espace : le même compte que l'accueil
+  // (livrer, relire, suggestions prioritaires), pour qu'on n'oublie pas une
+  // revue de l'autre côté.
+  function spaceAttention(space) {
+    var q = inboxQueue(function (pid) { return !space || projectSpace(state.projectsById[pid]) === space; });
+    var n = 0;
+    q.groups.forEach(function (g) { n += g.ships.length + g.tasks.length + g.urgent.length; });
+    return n;
+  }
+  function syncDocumentTitle() {
+    document.title = state.space ? state.space + ' · Sillage' : 'Sillage';
+  }
+  // Changer d'espace garde l'écran quand il a un sens partout (accueil, Vigie,
+  // projets) ; depuis un projet qui n'en fait pas partie, on rentre à l'accueil.
+  function switchSpace(space) {
+    closeAllProjectMenus();
+    var rest = splitSpaceHash(location.hash).rest;
+    var route = parseRouteHash(rest);
+    if (!route || (route.projectId && space && projectSpace(state.projectsById[route.projectId]) !== space)) rest = '#/inbox';
+    closeSidebarDrawer();
+    location.hash = spaceHash(rest, space);
+  }
+  function toggleSpaceMenu(btnEl) {
+    var root = document.getElementById('menu-root');
+    if (!root) return;
+    var wasOpen = root.dataset.openProjectMenu === '@space';
+    closeAllProjectMenus();
+    if (wasOpen || !btnEl) return;
+    var rect = btnEl.getBoundingClientRect();
+    root.dataset.openProjectMenu = '@space';
+    function item(space, label) {
+      var n = spaceAttention(space);
+      var current = space === state.space;
+      return '<button class="project-menu-item space-menu-item' + (current ? ' current' : '') + '" data-action="switch-space" data-space="' + escapeHtml(space) + '"' + (current ? ' aria-current="true"' : '') + '>' +
+        '<span class="space-menu-label">' + escapeHtml(label) + '</span>' +
+        (n ? '<span class="badge-unread">' + n + '</span>' : '') + '</button>';
+    }
+    root.innerHTML = '<div class="project-menu space-menu" style="position:fixed; top:' + (rect.bottom + 4) + 'px; left:' + rect.left + 'px; width:' + Math.max(rect.width, 200) + 'px;">' +
+      (spaceNames().length ? item('', t('space.all')) + spaceNames().map(function (sp) { return item(sp, sp); }).join('') + '<div class="space-menu-sep"></div>' : '') +
+      '<button class="project-menu-item space-menu-item" data-action="open-new-space">' + uiIconHTML('plus', 13) + '<span class="space-menu-label">' + escapeHtml(t('space.newMenu')) + '</span></button>' +
+      '</div>';
+  }
+
+  // Créer un espace, c'est lui donner un nom et y ranger des projets : un
+  // espace sans projet n'existe pas (la liste se déduit des projets).
+  function openNewSpaceModal() {
+    closeAllProjectMenus();
+    var rows = state.projects.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (p) {
+      var sp = projectSpace(p);
+      return '<label class="workspace-autosync-row space-project-row">' +
+        '<input type="checkbox" name="new-space-project" value="' + escapeHtml(p.id) + '"' + (state.projectId === p.id ? ' checked' : '') + '>' +
+        '<span>' + escapeHtml(p.name) + '</span>' + (sp ? '<span class="muted-sm">' + escapeHtml(sp) + '</span>' : '') + '</label>';
+    }).join('');
+    openModal('<div class="modal modal-sm">' +
+      '<div class="modal-head"><span class="modal-title">' + escapeHtml(t('space.newTitle')) + '</span><button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
+      '<div class="modal-note">' + escapeHtml(t('space.intro')) + '</div>' +
+      '<label class="modal-label" for="new-space-name">' + escapeHtml(t('space.nameLabel')) + '</label>' +
+      '<input id="new-space-name" class="modal-input" maxlength="40" placeholder="' + escapeHtml(t('space.newPlaceholder')) + '">' +
+      (rows ? '<div class="modal-label">' + escapeHtml(t('space.projectsLabel')) + '</div><div class="space-project-list">' + rows + '</div>'
+            : '<div class="modal-note">' + escapeHtml(t('space.noProjects')) + '</div>') +
+      '<div id="space-error" class="modal-error hidden"></div>' +
+      '<div class="modal-foot"><button class="btn-green" data-action="submit-new-space">' + escapeHtml(t('common.create')) + '</button></div>' +
+      '</div>');
+    focusById('new-space-name');
+  }
+  function submitNewSpace() {
+    var errEl = document.getElementById('space-error');
+    function fail(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+    var name = ((document.getElementById('new-space-name') || {}).value || '').replace(/\s+/g, ' ').trim();
+    if (!name) { fail(t('space.errorName')); return; }
+    var ids = Array.prototype.map.call(document.querySelectorAll('input[name="new-space-project"]:checked'), function (el) { return el.value; });
+    if (!ids.length) { fail(t('space.errorNoProject')); return; }
+    Promise.all(ids.map(function (id) {
+      return api('/api/projects/' + encodeURIComponent(id), { method: 'PATCH', body: { space: name } }).then(upsertProject);
+    })).then(function () {
+      closeModal();
+      switchSpace(name);
+    }).catch(function (e) {
+      fail((e instanceof ApiError && e.message) || t('space.errorFailed'));
+      render();
+    });
+  }
+
+  // Ranger un projet : les espaces existants en un clic, ou un nom nouveau.
+  function openProjectSpaceModal(projectId) {
+    closeAllProjectMenus();
+    var p = state.projectsById[projectId];
+    if (!p) return;
+    var current = projectSpace(p);
+    var chips = spaceNames().map(function (sp) {
+      return '<button class="space-chip' + (sp === current ? ' current' : '') + '" data-action="set-project-space" data-project-id="' + p.id + '" data-space="' + escapeHtml(sp) + '">' + escapeHtml(sp) + '</button>';
+    }).join('');
+    if (current) chips += '<button class="space-chip space-chip-none" data-action="set-project-space" data-project-id="' + p.id + '" data-space="">' + escapeHtml(t('space.none')) + '</button>';
+    openModal('<div class="modal modal-sm">' +
+      '<div class="modal-head"><span class="modal-title">' + escapeHtml(t('space.modalTitle', { name: p.name })) + '</span><button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
+      (chips ? '<div class="space-chips">' + chips + '</div>' : '<div class="modal-note">' + escapeHtml(t('space.intro')) + '</div>') +
+      '<label class="modal-label" for="new-space-name">' + escapeHtml(t('space.newLabel')) + '</label>' +
+      '<input id="new-space-name" class="modal-input" maxlength="40" placeholder="' + escapeHtml(t('space.newPlaceholder')) + '">' +
+      '<div id="space-error" class="modal-error hidden"></div>' +
+      '<div class="modal-foot"><button class="btn-green" data-action="submit-project-space" data-project-id="' + p.id + '">' + escapeHtml(t('space.submit')) + '</button></div>' +
+      '</div>');
+    focusById('new-space-name');
+  }
+  function setProjectSpace(projectId, space) {
+    var errEl = document.getElementById('space-error');
+    space = String(space || '').replace(/\s+/g, ' ').trim();
+    api('/api/projects/' + encodeURIComponent(projectId), { method: 'PATCH', body: { space: space } }).then(function (project) {
+      upsertProject(project);
+      closeModal();
+      // La fenêtre suit le projet si elle était dans son ancien espace : il
+      // disparaîtrait sinon sous les yeux de qui vient de le ranger.
+      if (state.space && state.space !== space) switchSpace(space);
+      else render();
+    }).catch(function (e) {
+      if (!errEl) return;
+      errEl.textContent = (e instanceof ApiError && e.message) || t('space.errorFailed');
+      errEl.classList.remove('hidden');
+    });
+  }
 
   function goInbox() { closeSidebarDrawer(); navigateTo('#/inbox'); }
   function goVigie() { closeSidebarDrawer(); navigateTo('#/vigie'); }
@@ -2626,6 +2847,21 @@
       escapeHtml(tCount('preview.running', running.length)) + '</button>';
   }
 
+  // La marque est le sélecteur d'espace : c'est là qu'on cherche à en créer un.
+  // Le nom de l'espace affiché dit où l'on est, et un point signale qu'un autre
+  // espace attend quelque chose.
+  function buildSidebarBrandHTML() {
+    var names = spaceNames();
+    // En vue « Tous », rien n'est ailleurs : tout est déjà affiché.
+    var elsewhere = !!state.space && names.some(function (sp) { return sp !== state.space && spaceAttention(sp) > 0; });
+    return '<div class="sidebar-brand">' +
+      '<button class="space-switch" data-action="toggle-space-menu" title="' + escapeHtml(t('space.switchTooltip')) + '" aria-haspopup="menu">' +
+        '<span class="brand-mark"></span><span class="brand-name">' + escapeHtml(state.space || 'Sillage') + '</span>' +
+        (elsewhere ? '<span class="space-elsewhere" aria-label="' + escapeHtml(t('space.elsewhere')) + '"></span>' : '') +
+        '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 12) + '</span>' +
+      '</button></div>';
+  }
+
   function buildSidebarHTML() {
     var navItems = [
       { key: 'inbox', icon: 'inbox', label: t('nav.inbox'), action: 'nav-inbox' },
@@ -2639,7 +2875,7 @@
         (n.badge ? '<span class="badge-unread">' + n.badge + '</span>' : '') + '</button>';
     }).join('');
 
-    var projectsHTML = state.projects.filter(function (p) { return !p.hiddenFromSidebar; }).map(function (p) {
+    var projectsHTML = state.projects.filter(function (p) { return !p.hiddenFromSidebar && inSpace(p.id); }).map(function (p) {
       var active = (state.screen === 'kanban' || state.screen === 'work') && state.projectId === p.id;
       var unread = projectUnread(p.id);
       // Le fuseau remplace le dièse quand un agent travaille dans le projet :
@@ -2664,7 +2900,16 @@
     // de la barre pour une information qu'on ne relit jamais.
     // Les CLI mal installés se regroupent en une seule ligne vers les réglages :
     // « Au travail » ne montre que qui travaille.
-    var shownAgents = state.agents.filter(function (a) { return a.active; });
+    // Dans un espace, « Au travail » ne nomme que ceux qui y travaillent.
+    var spaceBusy = {};
+    if (state.space) {
+      state.tasks.forEach(function (tk) {
+        if (!inSpace(tk.projectId)) return;
+        if (tk.status === 'running') spaceBusy[tk.agentId] = true;
+        else if (inPeerReview(tk)) spaceBusy[tk.reviewerId] = true;
+      });
+    }
+    var shownAgents = state.agents.filter(function (a) { return a.active && (!state.space || spaceBusy[a.id]); });
     var idleBroken = state.agents.filter(function (a) { return !a.active && a.warning; }).length;
     var agentsHTML = shownAgents.map(function (a) {
       var warn = a.warning ? '<span class="agent-warning-sm" title="' + escapeHtml(agentWarningText(a.warning)) + '">⚠</span>' : '';
@@ -2687,9 +2932,7 @@
     }
 
     return '' +
-      '<div class="sidebar-brand">' +
-        '<span class="brand-mark"></span><span class="brand-name">Sillage</span>' +
-      '</div>' +
+      buildSidebarBrandHTML() +
       '<div class="sidebar-search-wrap">' +
         '<button class="search-btn" data-action="open-search">' + uiIconHTML('search', 14) + '<span class="search-btn-label">' + escapeHtml(t('search.buttonLabel')) + '</span>' +
         '<span class="kbd">' + (isMac() ? '⌘K' : 'Ctrl+K') + '</span></button>' +
@@ -2768,7 +3011,9 @@
       ? '<button class="project-menu-item" data-action="mark-project-read" data-project-id="' + projectId + '">' + escapeHtml(t('sidebar.markAllRead')) + '</button>'
       : '';
     var visibilityLabel = (p && p.hiddenFromSidebar) ? t('sidebar.showProject') : t('sidebar.hideProject');
+    var space = projectSpace(p);
     return markReadHTML +
+      '<button class="project-menu-item" data-action="open-project-space" data-project-id="' + projectId + '">' + escapeHtml(space ? t('space.menuMove', { space: space }) : t('space.menuSet')) + '</button>' +
       '<button class="project-menu-item" data-action="toggle-project-sidebar-visibility" data-project-id="' + projectId + '">' + escapeHtml(visibilityLabel) + '</button>';
   }
 
@@ -2957,7 +3202,8 @@
   }
 
   function buildAllProjectsHTML() {
-    if (state.projects.length === 0) {
+    var projects = spaceProjects();
+    if (projects.length === 0) {
       return buildHeaderHTML() + '<div class="view-body"><div class="empty-state big">' +
         '<div class="empty-title">' + escapeHtml(t('allProjects.emptyTitle')) + '</div>' +
         '<div class="empty-sub">' + escapeHtml(t('allProjects.emptySub')) + '</div>' +
@@ -2966,7 +3212,7 @@
     }
     // Ceux qui vous attendent d'abord, puis ceux où l'on travaille. Un projet
     // calme n'a rien à dire : son nom suffit.
-    var list = state.projects.map(function (p) { return { p: p, pulse: projectPulse(p) }; });
+    var list = projects.map(function (p) { return { p: p, pulse: projectPulse(p) }; });
     list.sort(function (a, b) { return b.pulse.you - a.pulse.you || b.pulse.agents - a.pulse.agents || a.p.name.localeCompare(b.p.name); });
     function row(x) {
       var tip = escapeHtml(t('sidebar.projectMenuTooltip'));
@@ -3003,7 +3249,7 @@
   }
 
   function vigieSignals() {
-    return state.signals.filter(function (s) { return s.status !== 'dismissed' && s.status !== 'handled' && s.status !== 'closed'; })
+    return state.signals.filter(function (s) { return inSpace(s.projectId) && s.status !== 'dismissed' && s.status !== 'handled' && s.status !== 'closed'; })
       .sort(function (a, b) {
         var d = signalRank(a) - signalRank(b);
         if (d) return d;
@@ -3016,11 +3262,11 @@
   // Le badge de la barre latérale ne compte que ce qui mérite d'être lu : un
   // signal analysé et qui n'est pas du bruit.
   function vigieAttentionCount() {
-    return state.signals.filter(function (s) { return s.status === 'ready' && s.priority !== 'low'; }).length;
+    return state.signals.filter(function (s) { return inSpace(s.projectId) && s.status === 'ready' && s.priority !== 'low'; }).length;
   }
 
   function vigieProjects() {
-    return state.projects.filter(function (p) { return p.githubRepos && p.githubRepos.length; });
+    return spaceProjects().filter(function (p) { return p.githubRepos && p.githubRepos.length; });
   }
   function projectWatched(p) { return !!(p && p.watch && p.watch.enabled); }
 
@@ -5434,7 +5680,9 @@
 
   // La file, ordonnée : { groups: [{projectId, ships, tasks, urgent, ideas}],
   // asleep, tasks (à plat, dans l'ordre affiché) }.
-  function inboxQueue() {
+  // keep : quels projets compter (par défaut, ceux de l'espace affiché).
+  function inboxQueue(keep) {
+    keep = keep || inSpace;
     var byProject = {}, groups = [], asleep = [], now = Date.now();
     function group(id) {
       if (!byProject[id]) {
@@ -5443,17 +5691,17 @@
       }
       return byProject[id];
     }
-    state.cards.forEach(function (c) { if (c.awaitingShip && !c.archivedAt) group(c.projectId).ships.push(c); });
+    state.cards.forEach(function (c) { if (c.awaitingShip && !c.archivedAt && keep(c.projectId)) group(c.projectId).ships.push(c); });
     state.tasks.forEach(function (tk) {
       var c = state.cardsById[tk.cardId];
-      if (inPeerReview(tk) || !(tk.unread || tk.status === 'review') || (c && c.archivedAt)) return;
+      if (!keep(tk.projectId) || inPeerReview(tk) || !(tk.unread || tk.status === 'review') || (c && c.archivedAt)) return;
       var at = new Date(tk.updatedAt).getTime();
       if (!tk.unread && now - at > INBOX_SLEEP_MS) { asleep.push(tk); return; }
       var g = group(tk.projectId);
       g.tasks.push(tk);
       g.at = Math.max(g.at, at);
     });
-    inboxSignalList().forEach(function (sg) {
+    inboxSignalList(keep).forEach(function (sg) {
       var g = group(sg.projectId);
       (sg.priority === 'high' ? g.urgent : g.ideas).push(sg);
     });
@@ -5468,8 +5716,9 @@
     return { groups: groups, asleep: asleep, tasks: tasks };
   }
 
-  function inboxSignalList() {
-    return vigieSignals().filter(function (s) { return s.status === 'ready' && s.priority !== 'low'; });
+  function inboxSignalList(keep) {
+    var list = keep ? state.signals.filter(function (s) { return keep(s.projectId) && s.status !== 'dismissed' && s.status !== 'handled' && s.status !== 'closed'; }) : vigieSignals();
+    return list.filter(function (s) { return s.status === 'ready' && s.priority !== 'low'; });
   }
 
   // L'accueil : une phrase, pas des compteurs. Elle dit ce qui attend d'être
@@ -7951,9 +8200,10 @@
     var query = q.trim().toLowerCase();
     if (!query) return '<div class="empty-note">' + escapeHtml(t('search.typeToSearch')) + '</div>';
     var isNumericQuery = /^\d+$/.test(query);
-    var projects = rankSearchResults(state.projects, query, isNumericQuery, function (p) { return p.name; }, null, 20);
-    var cards = rankSearchResults(state.cards, query, isNumericQuery, function (c) { return c.title; }, function (c) { return c.ref; }, 20);
-    var tasks = rankSearchResults(state.tasks, query, isNumericQuery, function (t) { return t.title; }, function (t) { return t.ref; }, 20);
+    function here(x) { return inSpace(x.projectId); }
+    var projects = rankSearchResults(spaceProjects(), query, isNumericQuery, function (p) { return p.name; }, null, 20);
+    var cards = rankSearchResults(state.cards.filter(here), query, isNumericQuery, function (c) { return c.title; }, function (c) { return c.ref; }, 20);
+    var tasks = rankSearchResults(state.tasks.filter(here), query, isNumericQuery, function (t) { return t.title; }, function (t) { return t.ref; }, 20);
     if (!projects.length && !cards.length && !tasks.length) return '<div class="empty-note">' + escapeHtml(t('search.noResults')) + '</div>';
     var html = '';
     if (projects.length) {
@@ -8792,7 +9042,8 @@
     var errEl = document.getElementById('new-project-error');
     var path = document.getElementById('new-project-path').value.trim();
     if (!path) { errEl.textContent = t('newProject.errorPathRequired'); errEl.classList.remove('hidden'); return; }
-    api('/api/projects', { method: 'POST', body: { repos: [{ path: path }] } }).then(function (project) {
+    // Un projet créé depuis un espace y naît.
+    api('/api/projects', { method: 'POST', body: { repos: [{ path: path }], space: state.space } }).then(function (project) {
       upsertProject(project);
       closeModal();
       goProject(project.id);
@@ -11160,7 +11411,7 @@
     var inMenuConfirm = action === 'confirm-click' && el.closest('.card-menu');
     if (action !== 'toggle-card-menu' && action !== 'toggle-task-menu' && !inMenuConfirm) closeAllCardMenus();
     if (action !== 'toggle-reassign-menu') closeAllReassignMenus();
-    if (action !== 'toggle-project-menu') closeAllProjectMenus();
+    if (action !== 'toggle-project-menu' && action !== 'toggle-space-menu') closeAllProjectMenus();
     switch (action) {
       case 'nav-inbox': goInbox(); break;
       case 'nav-vigie': goVigie(); break;
@@ -11233,6 +11484,13 @@
       case 'pick-issue': pickIssue(parseInt(el.getAttribute('data-number'), 10)); break;
       case 'cancel-issue-picker': cancelIssuePicker(); break;
       case 'open-new-project': openNewProjectModal(); break;
+      case 'toggle-space-menu': toggleSpaceMenu(el); break;
+      case 'open-new-space': openNewSpaceModal(); break;
+      case 'submit-new-space': submitNewSpace(); break;
+      case 'switch-space': switchSpace(el.getAttribute('data-space') || ''); break;
+      case 'open-project-space': openProjectSpaceModal(el.getAttribute('data-project-id')); break;
+      case 'set-project-space': setProjectSpace(el.getAttribute('data-project-id'), el.getAttribute('data-space') || ''); break;
+      case 'submit-project-space': setProjectSpace(el.getAttribute('data-project-id'), (document.getElementById('new-space-name') || {}).value || ''); break;
       case 'open-edit-project': openEditProjectModal(el.getAttribute('data-project-tab') || 'general'); break;
       case 'set-project-tab': setProjectTab(el.getAttribute('data-project-tab')); break;
       case 'submit-project-edit': submitProjectEdit(el.getAttribute('data-project-id')); break;

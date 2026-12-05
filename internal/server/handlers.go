@@ -791,6 +791,7 @@ func (s *Server) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		ContextPrompt string    `json:"contextPrompt"`
 		Links         []Link    `json:"links"`
 		Delivery      *Delivery `json:"delivery"`
+		Space         string    `json:"space"`
 	}
 	// Le nom est optionnel : sans lui, AddProject prend celui du premier dépôt.
 	// Créer un projet ne demande donc qu'un chemin.
@@ -819,6 +820,11 @@ func (s *Server) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	links = fillMissingLinkTitles(links)
+	space, err := NormalizeSpace(body.Space)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	delivery := body.Delivery
 	if delivery == nil {
 		// Le réglage de livraison n'est jamais une question posée à froid :
@@ -830,6 +836,12 @@ func (s *Server) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
+	}
+	if space != "" {
+		if project, err = s.store.SetProjectSpace(project.ID, space); err != nil {
+			writeError(w, statusForStoreError(err), err.Error())
+			return
+		}
 	}
 	writeJSON(w, http.StatusOK, projectOut(project))
 }
@@ -882,10 +894,19 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 		PermissionProfiles *[]string `json:"permissionProfiles"`
 		ReuseDependencies  *bool     `json:"reuseDependencies"`
 		SharedCache        *bool     `json:"sharedCache"`
+		Space              *string   `json:"space"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
+	}
+	if body.Space != nil {
+		space, err := NormalizeSpace(*body.Space)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		body.Space = &space
 	}
 	before, _ := s.store.GetProject(id)
 	if body.Repos != nil {
@@ -918,6 +939,12 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.ReuseDependencies != nil || body.SharedCache != nil {
 		if project, err = s.store.SetProjectReuse(id, body.ReuseDependencies, body.SharedCache); err != nil {
+			writeError(w, statusForStoreError(err), err.Error())
+			return
+		}
+	}
+	if body.Space != nil {
+		if project, err = s.store.SetProjectSpace(id, *body.Space); err != nil {
 			writeError(w, statusForStoreError(err), err.Error())
 			return
 		}

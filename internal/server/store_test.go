@@ -641,6 +641,56 @@ func TestUpdateProjectHiddenFromSidebar(t *testing.T) {
 	}
 }
 
+func TestSetProjectSpace(t *testing.T) {
+	dir := t.TempDir()
+	s, err := NewStore(dir)
+	if err != nil {
+		t.Fatalf("NewStore: %v", err)
+	}
+	p, err := s.AddProject("sillage", "", "", []Repo{{Path: "/tmp/sillage"}}, nil, nil)
+	if err != nil {
+		t.Fatalf("AddProject: %v", err)
+	}
+	if p.Space != "" {
+		t.Fatalf("un projet neuf n'est dans aucun espace, reçu %q", p.Space)
+	}
+	updated, err := s.SetProjectSpace(p.ID, "  Open   source ")
+	if err != nil {
+		t.Fatalf("SetProjectSpace: %v", err)
+	}
+	if updated.Space != "Open source" {
+		t.Fatalf("libellé normalisé attendu, reçu %q", updated.Space)
+	}
+
+	// Persisté : un rechargement retrouve l'espace.
+	reloaded, err := NewStore(dir)
+	if err != nil {
+		t.Fatalf("NewStore (rechargement): %v", err)
+	}
+	if got, _ := reloaded.GetProject(p.ID); got.Space != "Open source" {
+		t.Fatalf("espace perdu au rechargement, reçu %q", got.Space)
+	}
+
+	if _, err := s.SetProjectSpace(p.ID, "a\tb"); err == nil {
+		// \t est un blanc : Fields le replie, ce n'est pas une erreur.
+		if got, _ := s.GetProject(p.ID); got.Space != "a b" {
+			t.Fatalf("tabulation repliée attendue, reçu %q", got.Space)
+		}
+	}
+	if _, err := s.SetProjectSpace(p.ID, "a\x00b"); err == nil {
+		t.Fatalf("un caractère de contrôle doit être refusé")
+	}
+	if _, err := s.SetProjectSpace(p.ID, strings.Repeat("é", maxSpaceLen+1)); err == nil {
+		t.Fatalf("un libellé trop long doit être refusé")
+	}
+	if updated, err = s.SetProjectSpace(p.ID, ""); err != nil || updated.Space != "" {
+		t.Fatalf("vider l'espace doit sortir le projet de tout espace: %v %q", err, updated.Space)
+	}
+	if _, err := s.SetProjectSpace("nope", "Perso"); err == nil || !strings.Contains(err.Error(), "not found") {
+		t.Fatalf("projet inconnu: erreur not found attendue, reçu %v", err)
+	}
+}
+
 func TestUpdateProjectDescriptionAndContextPrompt(t *testing.T) {
 	dir := t.TempDir()
 	s, err := NewStore(dir)

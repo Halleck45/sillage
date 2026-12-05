@@ -107,6 +107,12 @@ type Project struct {
 	// projets", seul endroit d'où on peut le remettre dans la barre.
 	HiddenFromSidebar bool `json:"hiddenFromSidebar"`
 
+	// Space range le projet dans un espace (« Perso », « Boulot »…), un simple
+	// libellé : la liste des espaces se déduit des projets. Vide : sans espace.
+	// L'espace affiché n'est pas un état du serveur, il vit dans l'URL de
+	// chaque fenêtre (#/@<espace>/…) ; le travail de fond l'ignore.
+	Space string `json:"space"`
+
 	// Watch est le réglage de Vigie du projet (voir watch.go) : surveillance
 	// des PR et issues GitHub de ses dépôts, analysées par un agent en lecture
 	// seule. Désactivée par défaut.

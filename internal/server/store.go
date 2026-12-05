@@ -13,6 +13,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // stateFormatVersion est le format de state.json que ce binaire écrit et sait
@@ -21,7 +23,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 16
+const stateFormatVersion = 17
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -1657,6 +1659,44 @@ func (s *Store) SetProjectReuse(id string, dependencies, sharedCache *bool) (Pro
 	if sharedCache != nil {
 		p.SharedCache = *sharedCache
 	}
+	s.Projects[id] = p
+	if err := s.save(); err != nil {
+		return Project{}, err
+	}
+	return p, nil
+}
+
+// maxSpaceLen borne le libellé d'un espace : il tient dans la barre latérale.
+const maxSpaceLen = 40
+
+// NormalizeSpace nettoie le libellé d'un espace : espaces de bord retirés,
+// caractères de contrôle refusés, longueur bornée. "" veut dire « sans espace ».
+func NormalizeSpace(space string) (string, error) {
+	space = strings.Join(strings.Fields(space), " ")
+	for _, r := range space {
+		if unicode.IsControl(r) {
+			return "", fmt.Errorf("invalid space name")
+		}
+	}
+	if utf8.RuneCountInString(space) > maxSpaceLen {
+		return "", fmt.Errorf("space name too long")
+	}
+	return space, nil
+}
+
+// SetProjectSpace range un projet dans un espace ("" le sort de tout espace).
+func (s *Store) SetProjectSpace(id, space string) (Project, error) {
+	space, err := NormalizeSpace(space)
+	if err != nil {
+		return Project{}, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[id]
+	if !ok {
+		return Project{}, fmt.Errorf("project not found")
+	}
+	p.Space = space
 	s.Projects[id] = p
 	if err := s.save(); err != nil {
 		return Project{}, err

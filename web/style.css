@@ -215,7 +215,7 @@ button, input, textarea { font-family: inherit; }
 .pill:active, .nav-item:active, .project-item:active, .agent-item:active,
 .search-btn:active, .search-result:active, .card-menu-item:active,
 .project-menu-item:active, .reassign-item:active, .ptab:active, .tab:active,
-.diff-file-tab:active {
+.diff-file-tab:active, .space-switch:active, .space-chip:active {
   transform: scale(0.98);
 }
 .kanban-card:active, .project-tile:active, .task-row:active, .agent-choice:active,
@@ -348,6 +348,35 @@ button, input, textarea { font-family: inherit; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23122220' d='M4.4 0h11.2A4.4 4.4 0 0 1 20 4.4v11.2a4.4 4.4 0 0 1-4.4 4.4H4.4A4.4 4.4 0 0 1 0 15.6V4.4A4.4 4.4 0 0 1 4.4 0Z'/%3E%3Cg clip-path='url(%23c)'%3E%3Cpath fill='%23f0eae1' d='M9 2h1v1h-1z'/%3E%3Cpath fill='%23f0eae1' d='M9 3h2v1h-2z'/%3E%3Cpath fill='%23f0eae1' d='M9 4h3v1h-3z'/%3E%3Cpath fill='%23f0eae1' d='M9 5h4v1h-4z'/%3E%3Cpath fill='%23f0eae1' d='M9 6h5v1h-5z'/%3E%3Cpath fill='%23f0eae1' d='M9 7h6v1h-6z'/%3E%3Cpath fill='%23789799' d='M1 8h1v1h-1z'/%3E%3Cpath fill='%23f0eae1' d='M9 8h1v1h-1z'/%3E%3Cpath fill='%23789799' d='M18 8h1v1h-1z'/%3E%3Cpath fill='%23789799' d='M1 9h2v1h-2z'/%3E%3Cpath fill='%23f0eae1' d='M7 9h6v1h-6z'/%3E%3Cpath fill='%23789799' d='M17 9h2v1h-2z'/%3E%3Cpath fill='%23789799' d='M1 10h3v1h-3z'/%3E%3Cpath fill='%23f0eae1' d='M6 10h8v1h-8z'/%3E%3Cpath fill='%23789799' d='M16 10h3v1h-3z'/%3E%3Cpath fill='%23789799' d='M2 11h3v1h-3z'/%3E%3Cpath fill='%23f0eae1' d='M7 11h6v2h-6z'/%3E%3Cpath fill='%23789799' d='M15 11h3v1h-3z'/%3E%3Cpath fill='%23789799' d='M2 12h4v1h-4z'/%3E%3Cpath fill='%23789799' d='M14 12h4v1h-4z'/%3E%3Cpath fill='%23789799' d='M3 13h4v1h-4z'/%3E%3Cpath fill='%23789799' d='M13 13h4v1h-4z'/%3E%3Cpath fill='%23789799' d='M3 14h5v1h-5z'/%3E%3Cpath fill='%23789799' d='M12 14h5v1h-5z'/%3E%3Cpath fill='%23789799' d='M4 15h5v1h-5z'/%3E%3Cpath fill='%23789799' d='M11 15h5v1h-5z'/%3E%3Cpath fill='%23789799' d='M5 16h10v1h-10z'/%3E%3Cpath fill='%23789799' d='M6 17h8v1h-8z'/%3E%3Cpath fill='%23789799' d='M7 18h6v1h-6z'/%3E%3Cpath fill='%23789799' d='M8 19h4v1h-4z'/%3E%3C/g%3E%3CclipPath id='c'%3E%3Cpath d='M4.4 0h11.2A4.4 4.4 0 0 1 20 4.4v11.2a4.4 4.4 0 0 1-4.4 4.4H4.4A4.4 4.4 0 0 1 0 15.6V4.4A4.4 4.4 0 0 1 4.4 0Z'/%3E%3C/clipPath%3E%3C/svg%3E") center/contain no-repeat;
 }
 .brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; }
+
+/* Sélecteur d'espace : la marque elle-même, cliquable dès qu'un projet porte
+   un espace. Le nom affiché dit où l'on est ; un point discret, quand un
+   autre espace attend quelque chose. Rien de plus : on ne jongle pas avec un
+   tableau de bord. */
+.space-switch {
+  display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;
+  margin: 0 -8px; padding: 5px 8px; border: 0; border-radius: var(--radius-btn);
+  background: transparent; color: var(--text); font: inherit; cursor: pointer; text-align: left;
+}
+.space-switch:hover { background: var(--hover); }
+.space-switch .brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.space-chevron { display: inline-flex; margin-left: auto; color: var(--muted-3); }
+.space-elsewhere { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--text); }
+.space-menu-item { display: flex; align-items: center; gap: 8px; }
+.space-menu-item.current { color: var(--text); font-weight: 600; }
+.space-menu-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+
+.space-menu-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+.space-project-list { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; margin-bottom: 8px; }
+.space-project-row .muted-sm { margin-left: auto; }
+.space-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; }
+.space-chip {
+  border: 1px solid var(--border); background: transparent; color: var(--text-2);
+  border-radius: var(--radius-btn); padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.space-chip:hover { background: var(--hover); }
+.space-chip.current { border-color: var(--text); color: var(--text); font-weight: 600; }
+.space-chip-none { color: var(--muted-3); }
 
 .sidebar-search-wrap { padding: 4px 12px 12px; }
 .search-btn {
@@ -3210,6 +3239,7 @@ body { background: var(--canvas); }
 .onboarding-card-head, .diff-file-tab, .agent-manage-row, .composer, .diff-tree-row, .diff-file-toggle, .diff-summary,
 .msg-actions, .msg-copy, .code-copy, .conv-jump, .composer-attach,
 .attach-remove, .attach-btn, .msg-image, .issue-row, .btn-quiet, .frame-row, .sidebar-agents-setup, .sd-github, .autoconf-pill,
+.space-switch, .space-chip,
 #login-form button[type="submit"] {
   transition-property: background-color, box-shadow, border-color, color, opacity, filter, transform, translate;
   transition-duration: .2s;
@@ -3226,7 +3256,7 @@ body { background: var(--canvas); }
 .card-menu-item:active, .project-menu-item:active, .reassign-item:active,
 .ptab:active, .tab:active, .diff-file-tab:active, .agent-manage-row:active, .diff-tree-row:active, .diff-file-toggle:active, .diff-summary:active,
 .issue-row:active, .btn-quiet:active, .sidebar-agents-setup:active, .sd-github:active, .autoconf-pill:active,
-.msg-copy:active, .code-copy:active, .conv-jump:active,
+.msg-copy:active, .code-copy:active, .conv-jump:active, .space-switch:active, .space-chip:active,
 #login-form button[type="submit"]:active {
   transition-duration: .06s;
 }

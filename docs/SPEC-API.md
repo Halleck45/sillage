@@ -42,7 +42,7 @@ Project { "id": "p1", "name": "sillage", "description": "...", "repos": [Repo, .
           "permissionProfiles": ["ruby", "node"],
           "reuseDependencies": false, "sharedCache": false,
           "delivery": Delivery, "deliveryWarning": "...", "githubRepos": ["api"], "githubSlugs": {"api": "owner/repo"},
-          "hiddenFromSidebar": false }
+          "hiddenFromSidebar": false, "space": "Boulot" }
           // description : une phrase, affichée sous le nom. checkCmd/contextPrompt/description peuvent être vides.
           // allowedTools : outils supplémentaires accordés aux agents de ce projet, en plus
           // du socle du binaire (voir "Outils autorisés aux agents"). Vide par défaut.
@@ -61,6 +61,10 @@ Project { "id": "p1", "name": "sillage", "description": "...", "repos": [Repo, .
           // de chaque dépôt n'est lu qu'une fois. Voir "Import d'une issue GitHub".
           // hiddenFromSidebar : retire le projet de la barre latérale sans le supprimer ;
           // il reste listé (et modifiable) depuis la page "Tous les projets". Faux par défaut.
+          // space : l'espace du projet, un libellé libre ("" : aucun). Espaces de bord
+          // repliés, 40 caractères au plus, caractères de contrôle refusés (400). La liste
+          // des espaces se déduit des projets. L'espace affiché n'est pas un état du
+          // serveur : il vit dans l'URL de chaque fenêtre (voir « Espaces »).
 
 CardBranch { "repoName": "api", "branch": "sillage/ws-101-refonte-auth", "base": "main",
              "worktreeDir": "...", "prUrl": "", "prState": "", "adopted": false, "shippedAt": null }
@@ -329,8 +333,8 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 | PATCH | `/api/agents/{id}` | mêmes champs, tous optionnels | Agent |
 | DELETE | `/api/agents/{id}` | | 204 (400 si une tâche référence encore l'agent) |
 | POST | `/api/agents/{id}/fix-warning` | | AgentOut, avertissement recalculé (donc vide si le correctif a marché). Applique le seul correctif de configuration machine que Sillage sait poser, dans `~/.gemini/antigravity-cli/settings.json` : `"toolPermission": "proceed-in-sandbox"` et les règles `read_file(<dataDir>/worktrees)` / `write_file(<dataDir>/worktrees)` ajoutées à `permissions.allow`. 404 agent inconnu, 400 `"no automatic fix for this agent"` si `cli != "agy"`, 500 si le fichier existe mais n'est pas du JSON valide (il n'est alors **pas** écrasé). Les autres clés et les règles déjà présentes sont conservées ; l'opération est idempotente. SSE : `agents` |
-| POST | `/api/projects` | `{name?, path}` ou `{name?, repos:[{name?,path}, ...], description?, contextPrompt?, links?:[{url,title?}, ...], delivery?}` | Project (400 si aucun dépôt, un path invalide/pas un dépôt git, noms de repo dupliqués, mode de livraison inconnu, ou lien invalide/en trop grand nombre). Seul le chemin d'un dépôt est requis : `name` absent ou vide = basename du premier dépôt, `delivery` absent = déduit des remotes des dépôts (voir « Livraison d'un chantier ») |
-| PATCH | `/api/projects/{id}` | `{name?, description?, checkCmd?, contextPrompt?, allowedTools?, permissionProfiles?, reuseDependencies?, sharedCache?, repos?, links?, delivery?, hiddenFromSidebar?}` | Project (repos/links/allowedTools/permissionProfiles, si fournis, remplacent la liste entière ; profil inconnu refusé en 400 ; retirer un repo ne casse pas les tâches existantes ; changer le `path` d'un repo (dossier de code déplacé) valide le nouveau chemin comme à la création et répare best-effort les worktrees de tâches/chantiers déjà créés sur ce dépôt (`git worktree repair`) ; `previewCmd`/`previewUrl` se posent sur chaque Repo, et une `previewUrl` qui n'est ni http(s) ni file:/// est refusée en 400) |
+| POST | `/api/projects` | `{name?, path}` ou `{name?, repos:[{name?,path}, ...], description?, contextPrompt?, links?:[{url,title?}, ...], delivery?, space?}` | Project (400 si aucun dépôt, un path invalide/pas un dépôt git, noms de repo dupliqués, mode de livraison inconnu, ou lien invalide/en trop grand nombre). Seul le chemin d'un dépôt est requis : `name` absent ou vide = basename du premier dépôt, `delivery` absent = déduit des remotes des dépôts (voir « Livraison d'un chantier ») |
+| PATCH | `/api/projects/{id}` | `{name?, description?, checkCmd?, contextPrompt?, allowedTools?, permissionProfiles?, reuseDependencies?, sharedCache?, repos?, links?, delivery?, hiddenFromSidebar?, space?}` | Project (repos/links/allowedTools/permissionProfiles, si fournis, remplacent la liste entière ; profil inconnu refusé en 400 ; retirer un repo ne casse pas les tâches existantes ; changer le `path` d'un repo (dossier de code déplacé) valide le nouveau chemin comme à la création et répare best-effort les worktrees de tâches/chantiers déjà créés sur ce dépôt (`git worktree repair`) ; `previewCmd`/`previewUrl` se posent sur chaque Repo, et une `previewUrl` qui n'est ni http(s) ni file:/// est refusée en 400) |
 | DELETE | `/api/projects/{id}` | `{confirm:true}` | 204 (voir « Suppressions » ci-dessous). **Validation humaine obligatoire** : refus 400 sans `confirm` |
 | POST | `/api/projects/{id}/mark-all-read` | | 204 (marque `unread=false` sur toutes les tâches non lues du projet, ne modifie jamais `updatedAt` : même règle que `/api/tasks/{id}/read`). **Aucune confirmation** : action locale et réversible |
 | GET | `/api/projects/{id}/issues?repoName=&q=` | | IssueListResponse : les issues **ouvertes** d'un dépôt du projet, lues via `gh`. **Lecture seule de bout en bout** : rien n'est écrit sur la forge, rien n'est créé dans l'état. `repoName` optionnel si le projet n'a qu'un dépôt, sinon obligatoire (mêmes règles et mêmes erreurs 400 que `POST /api/tasks`). `q` est passé à la recherche GitHub. 404 projet inconnu ; 502 si le dépôt n'est pas sur github.com (`"origin remote is not a github repository"`), si `gh` manque au PATH, expire (20 s) ou échoue. Voir « Import d'une issue GitHub » ci-dessous |
@@ -822,6 +826,17 @@ Le frontend maintient son état en mémoire à partir de `/api/state` + SSE ; re
 - Un outil refusé à un agent s'affiche dans le fil comme une ligne système, qui nomme l'outil demandé et pointe vers les réglages du projet (voir « Outils autorisés aux agents »). Un refus silencieux se paie en tours d'agent que personne ne sait expliquer.
 - Le panneau Permissions propose d'abord cinq profils technologiques à cocher, chacun avec ses commandes et la conséquence sur les caches. `allowedTools` reste dessous comme option avancée, une règle Claude par ligne. Profils et champ avancé sont vides par défaut : aucune permission n'est inférée du dépôt.
 - Une tâche s'ouvre → POST `/read`.
+
+### Espaces
+
+Un espace regroupe des projets (perso, open source, travail) : c'est `Project.space`, un libellé. Il n'y a ni entité ni route dédiée, la liste se déduit des projets, et un espace que plus aucun projet ne porte disparaît.
+
+L'espace affiché vit dans l'URL de la fenêtre, en tête du hash : `#/@<espace encodé>/inbox`, `#/@<espace>/p/{id}/c/{cardId}`. Sans préfixe, la fenêtre montre tout. Deux fenêtres peuvent donc afficher deux espaces, et un lien copié emporte le sien. Le serveur n'en sait rien.
+
+- Dans un espace, la barre latérale (projets et agents « Au travail »), l'accueil, la Vigie, la liste des projets et la recherche ne montrent que ses projets. Le travail de fond n'est pas filtré : agents, Vigie et vérifications tournent pour tous.
+- La marque en haut de la barre latérale est le sélecteur. Son menu se termine par « Nouvel espace… » : un nom et les projets à y ranger (au moins un, un espace vide n'existe pas), puis la fenêtre passe dans l'espace créé. Chaque ligne du menu compte ce qui attend un humain dans l'espace (même calcul que l'accueil), et un point sur la marque signale qu'un autre espace attend quelque chose.
+- Un lien vers un projet d'un autre espace fait passer la fenêtre dans le sien ; un espace inconnu ramène à « Tous ».
+- On range un projet depuis son menu « ⋯ ». Un projet créé depuis un espace y naît (`space` sur `POST /api/projects`).
 
 ### Créer un projet : une seule question
 
