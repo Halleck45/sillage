@@ -3,28 +3,28 @@
 class Sillage < Formula
   desc "Calm web dashboard to pilot AI coding agents across your projects"
   homepage "https://github.com/Halleck45/sillage"
-  version "0.17.0"
+  version "0.18.0"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/Halleck45/sillage/releases/download/v0.17.0/sillage_darwin_arm64"
-      sha256 "9e6eba0b5a6e34f7b0718fb97a569ae165800ce7b38f28bdebb10976386bad1d"
+      url "https://github.com/Halleck45/sillage/releases/download/v0.18.0/sillage_darwin_arm64"
+      sha256 "d668389139e6f9bcc88a999d9129d20cc8835a5aee4479dc04c734976f7bd8c7"
     end
     on_intel do
-      url "https://github.com/Halleck45/sillage/releases/download/v0.17.0/sillage_darwin_amd64"
-      sha256 "49a399af80e9dd19196b96e4d70a484c8b8ba89f6aeeefe4748d698cfc4db4b9"
+      url "https://github.com/Halleck45/sillage/releases/download/v0.18.0/sillage_darwin_amd64"
+      sha256 "d6701dcd575fb7a583f6fde165bbd88ec24524df198416b8372c1eef61e6201f"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Halleck45/sillage/releases/download/v0.17.0/sillage_linux_arm64"
-      sha256 "0064c76be94c3e105eb2832bc918ed8bee01d33e17fd9813cddbd7c34c5c9b79"
+      url "https://github.com/Halleck45/sillage/releases/download/v0.18.0/sillage_linux_arm64"
+      sha256 "3494a6389cfa9172a85665dacab88aaa9b5f465e6754852d0bca0ab6d2385027"
     end
     on_intel do
-      url "https://github.com/Halleck45/sillage/releases/download/v0.17.0/sillage_linux_amd64"
-      sha256 "0b0138e1fde689ddd731c5352ff53967edede8c3a310125ac5475665abe9f9ab"
+      url "https://github.com/Halleck45/sillage/releases/download/v0.18.0/sillage_linux_amd64"
+      sha256 "665df9be8a77e70af7eb1ea4b8c7d79e1e5033acadb13e63fe1732d407c7ea40"
     end
   end
 
