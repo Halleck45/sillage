@@ -195,6 +195,9 @@ func TestOpenDifftool(t *testing.T) {
 	if _, err := exec.LookPath("git"); err != nil {
 		t.Skip("git non disponible dans cet environnement")
 	}
+	// Le cas « aucun diff.tool » ne doit pas dépendre du poste : un diff.tool
+	// global (meld, vimdiff…) ferait réussir l'ouverture.
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 
 	repo := t.TempDir()
 	runTestGit(t, repo, "init")
