@@ -23,7 +23,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 18
+const stateFormatVersion = 19
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -2087,7 +2087,7 @@ func (s *Store) ReserveTaskID() (id string, ref int) {
 
 // CreateTask enregistre une nouvelle tâche (statut initial "running").
 func (s *Store) CreateTask(id string, ref int, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName string) (Task, error) {
-	return s.createTask(id, ref, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, "", "")
+	return s.createTask(id, ref, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, "", "", false)
 }
 
 // CreateWaitingTask enregistre une nouvelle tâche "waiting" : le worktree est
@@ -2095,10 +2095,17 @@ func (s *Store) CreateTask(id string, ref int, cardID, projectID, title, agentID
 // pendingPrompt mémorise le texte à lui envoyer une fois waitsForTaskID
 // (obligatoire) accepté ; voir Server.startWaitingTask.
 func (s *Store) CreateWaitingTask(id string, ref int, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, waitsForTaskID, pendingPrompt string) (Task, error) {
-	return s.createTask(id, ref, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, waitsForTaskID, pendingPrompt)
+	return s.createTask(id, ref, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, waitsForTaskID, pendingPrompt, false)
 }
 
-func (s *Store) createTask(id string, ref int, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, waitsForTaskID, pendingPrompt string) (Task, error) {
+// CreateNightTask enregistre une tâche armée pour la fournée du projet : même
+// chose qu'une tâche "waiting", mais c'est l'heure qui décide de son départ et
+// non l'acceptation d'une autre tâche (voir factory.go).
+func (s *Store) CreateNightTask(id string, ref int, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, pendingPrompt string) (Task, error) {
+	return s.createTask(id, ref, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, "", pendingPrompt, true)
+}
+
+func (s *Store) createTask(id string, ref int, cardID, projectID, title, agentID, branch, base, worktreeDir, repoName, waitsForTaskID, pendingPrompt string, night bool) (Task, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	t := Task{
@@ -2107,9 +2114,10 @@ func (s *Store) createTask(id string, ref int, cardID, projectID, title, agentID
 		Unread: false, UpdatedAt: time.Now().UTC(), Tokens: Tokens{},
 		Base: base, WorktreeDir: worktreeDir,
 	}
-	if waitsForTaskID != "" {
+	if waitsForTaskID != "" || night {
 		t.Status = "waiting"
 		t.WaitsForTaskID = waitsForTaskID
+		t.WaitsForNight = night
 		t.PendingPrompt = pendingPrompt
 	}
 	s.Tasks[id] = t

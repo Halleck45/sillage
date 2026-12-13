@@ -239,6 +239,12 @@ func (r *Runner) runPeer(ctx context.Context, handle *peerHandle, taskID string,
 		r.startQueued(taskID, peerFeedback(agent, verdict.Comment))
 		return
 	}
+	// Un feu vert peut compléter les conditions de l'acceptation automatique :
+	// la fabrique en décide (factory.go), et ne fait rien si le projet ne l'a
+	// pas demandé. Un verdict posé, c'est aussi une relecture de moins.
+	if kind == "review" && runErr == nil && verdict.Verdict == "approve" {
+		r.requestAutoAccept(taskID)
+	}
 	// La main revient à l'humain.
 	if kind == "review" && runErr == nil && verdict.Verdict == "changes" {
 		if msg, _, err := r.store.AddMessage(taskID, "agent", "", fmt.Sprintf("[peer-limit:%d]", peerMaxRounds)); err == nil {
@@ -355,11 +361,16 @@ func (r *Runner) peerPrompt(task Task, agent Agent, kind string) string {
 	if transcript := buildTranscript(r.store.GetMessages(task.ID)); transcript != "" {
 		fmt.Fprintf(&b, "\nConversation so far:\n%s\n", transcript)
 	}
-	if len(task.Checks) > 0 {
-		c := task.Checks[0]
-		if c.Ok {
+	// Toutes les portes, pas seulement la vérification projet : le plan de
+	// relecture dit en combien de temps ce travail se lit, ce qui est une
+	// information de revue (voir readPlanCheck).
+	for _, c := range task.Checks {
+		switch {
+		case c.Kind == "read":
+			fmt.Fprintf(&b, "\nReading plan for this work:\n%s\n", lastChars(c.Output, 2000))
+		case c.Ok:
 			fmt.Fprintf(&b, "\nThe project check `%s` passed.\n", c.Label)
-		} else {
+		default:
 			fmt.Fprintf(&b, "\nThe project check `%s` FAILED (%s). End of its output:\n%s\n", c.Label, c.Reason, lastChars(c.Output, 3000))
 		}
 	}

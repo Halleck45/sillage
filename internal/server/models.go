@@ -117,6 +117,10 @@ type Project struct {
 	// des PR et issues GitHub de ses dépôts, analysées par un agent en lecture
 	// seule. Désactivée par défaut.
 	Watch Watch `json:"watch"`
+
+	// Factory règle ce que Sillage fait sans qu'on le lui demande sur ce projet
+	// (voir Factory et docs/SPEC-FABRIQUE.md). Tout éteint par défaut.
+	Factory Factory `json:"factory"`
 }
 
 // Watch règle la Vigie d'un projet. Since est posé à l'activation : rien de
@@ -129,6 +133,48 @@ type Watch struct {
 	// UpkeepAt : la dernière veille d'entretien (voir upkeep.go), nil si
 	// jamais faite ou redemandée.
 	UpkeepAt *time.Time `json:"upkeepAt"`
+}
+
+// Factory règle ce que la fabrique fait sans qu'on le lui demande, projet par
+// projet (voir docs/SPEC-FABRIQUE.md). Zéro, vide ou faux veut partout dire
+// « comme avant » : un projet sans fabrique réglée se comporte comme si elle
+// n'existait pas.
+type Factory struct {
+	// Repair : tours de correction automatique après une vérification rouge,
+	// avant toute remontée à l'humain (0 = aucun). La reprise prime sur le
+	// relecteur, qu'elle annule : un binôme n'a pas à relire ce qui ne compile
+	// pas. Un message humain remet le compteur de la tâche à zéro.
+	Repair int `json:"repair"`
+
+	// Wip : tâches à relire tolérées dans le projet avant de refuser d'en
+	// lancer une nouvelle (0 = pas de limite). C'est le seul réglage qui agit
+	// sur la cause du goulot et non sur ses symptômes.
+	Wip int `json:"wip"`
+
+	// ReadBudget : budget de lecture passé à cribelo (--fail-over), par exemple
+	// "20m". Vide, le plan de relecture est quand même produit et la porte est
+	// éteinte (voir readPlanCheck).
+	ReadBudget string `json:"readBudget"`
+
+	// AutoAccept : une tâche dont le relecteur a approuvé le travail courant et
+	// dont toutes les portes sont vertes sur ce même travail entre dans la
+	// branche du chantier sans que l'humain ouvre son diff. Une acceptation est
+	// une fusion locale, réversible ; la livraison reste un geste humain.
+	AutoAccept bool `json:"autoAccept"`
+
+	// Night est la fenêtre de la fournée nocturne (voir Night).
+	Night Night `json:"night"`
+}
+
+// Night est la fenêtre horaire où la fabrique démarre les tâches armées pour la
+// nuit (Task.WaitsForNight). From et To sont des heures locales "HH:MM" ; From
+// vide éteint la fournée, et From après To traverse minuit (le cas ordinaire).
+type Night struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+	// Max : tâches démarrées par relève, pour qu'une fournée ne lance pas
+	// trente agents à la même minute (0 = nightDefaultMax).
+	Max int `json:"max"`
 }
 
 // Signal est une PR ou une issue GitHub repérée par la Vigie, avec l'analyse
@@ -418,6 +464,12 @@ type AgentQuota struct {
 // pour périmé. Output garde la fin de la sortie, succès compris : sur un
 // échec, c'est là qu'on lit quoi corriger ; sur un succès, ce qui a tourné.
 type Check struct {
+	// Kind distingue les portes : vide pour la commande de vérification du
+	// projet, "read" pour le plan de relecture de cribelo, dont la sortie est
+	// faite pour être lue et s'affiche donc ailleurs (voir readPlanCheck). Une
+	// porte de plus veut dire une valeur de plus ici, pas un champ de plus sur
+	// Task.
+	Kind       string     `json:"kind,omitempty"`
 	Label      string     `json:"label"`
 	Ok         bool       `json:"ok"`
 	Reason     string     `json:"reason,omitempty"` // "exit 1", "timeout", "error: ..." ; vide si ok
@@ -504,6 +556,22 @@ type Task struct {
 	// Tested est le verdict de recette (le dépôt a une commande de recette et
 	// l'humain a essayé le résultat), mêmes règles que Review.
 	Tested *TaskReview `json:"tested"`
+
+	// Repairs compte les corrections automatiques enchaînées sur le travail
+	// courant (voir Factory.Repair) : plafonné par le réglage du projet, remis
+	// à zéro par un message humain et par un redépart de zéro.
+	Repairs int `json:"repairs,omitempty"`
+
+	// CancelReason est le motif du refus, écrit par l'humain en une ligne au
+	// moment où il refuse (facultatif). Les derniers motifs du projet
+	// accompagnent le contexte transmis aux agents (voir ProjectLessons) : une
+	// tâche refusée sans motif n'apprend rien à personne.
+	CancelReason string `json:"cancelReason,omitempty"`
+
+	// WaitsForNight arme la tâche pour la fournée : elle reste "waiting"
+	// jusqu'à ce que l'heure entre dans la fenêtre du projet (voir factory.go).
+	// L'humain a validé le travail, il en a seulement différé l'exécution.
+	WaitsForNight bool `json:"waitsForNight,omitempty"`
 
 	// WaitsForTaskID, si non vide, indique que le lancement de l'agent est
 	// retardé jusqu'à l'acceptation de la tâche référencée (statut "waiting"
@@ -724,7 +792,11 @@ type State struct {
 	Lan       LanStatus       `json:"lan"`
 	// Autoconfigs : les autoconfigurations de projet en cours ou à relire.
 	Autoconfigs []AutoconfigRun `json:"autoconfigs"`
-	Tokens      struct {
+	// ReadPlan dit si cribelo répond sur cette machine. Calculé à chaque
+	// requête et jamais persisté, comme AgentOut.Warning : sans lui, le budget
+	// de lecture serait un réglage qui ne fait rien sans dire pourquoi.
+	ReadPlan bool `json:"readPlan"`
+	Tokens   struct {
 		Global Tokens `json:"global"`
 	} `json:"tokens"`
 }

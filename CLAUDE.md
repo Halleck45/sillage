@@ -47,6 +47,7 @@ Ce sont les promesses de sécurité du produit (voir `CONTRIBUTING.md`) :
 - `docs/SPEC-BACKEND.md` : internes (store, auth, SSE, git, adaptateurs d'agents, seed).
 - `docs/SPEC-RECETTE.md` : spec de fournée de la recette manuelle (une commande par dépôt, lancée dans le worktree d'un chantier ou d'une tâche, journal en direct). Le lot 1 est implémenté ; le contrat courant est SPEC-API.md §« Recette manuelle ». Le §5 garde la trace des pistes écartées.
 - `docs/SPEC-LIVRAISON.md` : spec de fournée du modèle de livraison (chantier = branche de feature, acceptation, Ship de chantier, réglage de livraison). Contexte du « pourquoi » et lots restants ; le contrat courant reste SPEC-API.md.
+- `docs/SPEC-FABRIQUE.md` : spec de fournée de la fabrique (reprise automatique, limite d'encours, plan de relecture par cribelo, acceptation par exception, fournée nocturne, motifs de refus). Porte le raisonnement sur le goulot de relecture et les pistes écartées ; le contrat courant est SPEC-API.md §« Fabrique ».
 
 ## Architecture
 
@@ -69,6 +70,8 @@ internal/server/
   dependencies.go           reprise des dépendances installées (vendor, node_modules) : copie dans le worktree,
                             pas d'overlayfs ni de liens physiques (le pourquoi est en tête du fichier)
   peer.go                   binôme : un second agent relit en lecture seule et renvoie ses retours, boucle bornée
+  factory.go                la fabrique (`Project.Factory`, tout éteint par défaut) : encours, motifs de refus,
+                            acceptation par exception, fournée nocturne. Elle accepte, elle ne livre jamais
   preview.go                recette manuelle : un process par worktree, journal en mémoire
   preview_handlers.go       routes de recette (lancer, arrêter, journal)
   attachments.go            images jointes aux messages : écriture sur disque, service HTTP,
@@ -123,7 +126,9 @@ L'« app » n'est pas un runtime embarqué : c'est une fenêtre `--app` d'un nav
 
 Le binôme (`peer.go`) part de la fin d'une exécution saine, attend la vérification, et tourne par `runReadOnly` : jamais d'écriture ni d'outil en plus. `CancelCheck` arrête aussi le relecteur ; `startCheck`, lui, n'arrête que la vérification (`cancelCheckOnly`). Son feu vert ne pose jamais `Task.Review` : la relecture humaine reste entière.
 
-La vérification projet (`check.go`) tourne en tâche de fond après chaque exécution et chaque rebase, jamais en même temps que l'agent : tout ce qui touche au worktree appelle d'abord `CancelCheck`. Son résultat et le verdict de relecture (`Task.Review`) sont attachés à une empreinte du travail (`WorkFingerprint`, stable à travers un rebase sans conflit) : une empreinte différente de `Task.WorkSha` veut dire « périmé ».
+La vérification projet (`check.go`) tourne en tâche de fond après chaque exécution et chaque rebase, jamais en même temps que l'agent : tout ce qui touche au worktree appelle d'abord `CancelCheck`. Son résultat et le verdict de relecture (`Task.Review`) sont attachés à une empreinte du travail (`WorkFingerprint`, stable à travers un rebase sans conflit) : une empreinte différente de `Task.WorkSha` veut dire « périmé ». `Task.Checks` porte **une entrée par porte** : la commande du projet, et le plan de relecture de cribelo (`readPlanCheck`, `Check.Kind == "read"`), dont la sortie n'est jamais parsée et qui s'affiche en tête de l'onglet des modifications.
+
+La fabrique (`factory.go`, `docs/SPEC-FABRIQUE.md`) décide de la suite d'une vérification, et seulement si le projet l'a réglée : reprise automatique d'une porte rouge (le relecteur n'a pas à relire ce qui ne compile pas), puis acceptation sans l'humain d'une tâche verte et approuvée par son binôme. **Accepter est une fusion locale, réversible ; livrer reste un geste humain confirmé, et la fabrique ne livre jamais** (invariant 2 ci-dessus).
 
 Un `procHandle` par tâche au maximum (`map[taskID]*procHandle`). Un message envoyé pendant qu'un agent tourne est mis en file (`pending`) et rejoué à la fin de l'exécution en cours. Les process sont lancés avec `Setpgid` pour qu'`Interrupt` puisse SIGINT le groupe (puis SIGKILL après 5 s).
 

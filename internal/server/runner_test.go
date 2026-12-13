@@ -798,3 +798,57 @@ func TestDockerProfileNeverPushesImages(t *testing.T) {
 		}
 	}
 }
+
+// Profil navigateur : les lanceurs et les binaires Chrome passent,
+// playwright install-deps reste refusé, et le refus figé est conservé.
+func TestBrowserProfileAllowsRunnersAndDeniesSystemInstall(t *testing.T) {
+	got := claudeTools(nil, []string{"browser"})
+	for _, required := range []string{"Bash(playwright:*)", "Bash(npx playwright:*)", "Bash(cypress:*)",
+		"Bash(chromedriver:*)", "Bash(google-chrome:*)", "Bash(chromium:*)"} {
+		if !strings.Contains(got, required) {
+			t.Fatalf("le profil navigateur doit autoriser %q : %q", required, got)
+		}
+	}
+	denied := claudeDenied([]string{"browser"})
+	for _, required := range []string{"Bash(git push:*)", "Bash(gh:*)",
+		"Bash(playwright install-deps:*)", "Bash(npx playwright install-deps:*)"} {
+		if !strings.Contains(denied, required) {
+			t.Fatalf("le refus avec profil navigateur doit couvrir %q", required)
+		}
+	}
+}
+
+// Les navigateurs téléchargés vont dans le cache de la tâche, jamais dans le
+// HOME de l'utilisateur, et passent au cache du projet avec sharedCache.
+func TestBrowserProfileDownloadsIntoSillageCache(t *testing.T) {
+	dataDir := t.TempDir()
+	task := Task{ID: "t42"}
+	browserCacheVars := []string{"CYPRESS_CACHE_FOLDER", "PLAYWRIGHT_BROWSERS_PATH", "PUPPETEER_CACHE_DIR"}
+
+	runtime, err := preparePermissionRuntime(dataDir, task, Project{ID: "p1", PermissionProfiles: []string{"browser"}})
+	if err != nil {
+		t.Fatalf("prepare browser runtime: %v", err)
+	}
+	wantRoot := filepath.Join(dataDir, "package-cache", "t42", "browser")
+	if len(runtime.WritableDirs) != 1 || runtime.WritableDirs[0] != wantRoot {
+		t.Fatalf("un seul cache navigateur inscriptible attendu en %q, got %v", wantRoot, runtime.WritableDirs)
+	}
+	env := environmentMap(runtime.Env)
+	for _, key := range browserCacheVars {
+		if !isDirWithin(filepath.Clean(env[key]), wantRoot) {
+			t.Errorf("%s doit rester dans le cache Sillage, got %q", key, env[key])
+		}
+	}
+
+	shared, err := preparePermissionRuntime(dataDir, task, Project{ID: "p1", PermissionProfiles: []string{"browser"}, SharedCache: true})
+	if err != nil {
+		t.Fatalf("prepare shared browser runtime: %v", err)
+	}
+	sharedRoot := filepath.Join(dataDir, "package-cache", ".shared-p1", "browser")
+	sharedEnv := environmentMap(shared.Env)
+	for _, key := range browserCacheVars {
+		if !isDirWithin(filepath.Clean(sharedEnv[key]), sharedRoot) {
+			t.Errorf("%s doit passer au cache partagé du projet, got %q", key, sharedEnv[key])
+		}
+	}
+}
