@@ -930,6 +930,16 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 		}
 		body.Space = &space
 	}
+	// Validé avant toute écriture : un réglage de fabrique illisible ne doit pas
+	// laisser derrière lui la moitié du PATCH déjà enregistrée.
+	if body.Factory != nil {
+		factory, ferr := NormalizeFactory(*body.Factory)
+		if ferr != nil {
+			writeError(w, http.StatusBadRequest, ferr.Error())
+			return
+		}
+		body.Factory = &factory
+	}
 	before, _ := s.store.GetProject(id)
 	if body.Repos != nil {
 		normalized, err := NormalizeRepos(*body.Repos)
@@ -972,12 +982,7 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if body.Factory != nil {
-		factory, ferr := NormalizeFactory(*body.Factory)
-		if ferr != nil {
-			writeError(w, http.StatusBadRequest, ferr.Error())
-			return
-		}
-		if project, err = s.store.SetProjectFactory(id, factory); err != nil {
+		if project, err = s.store.SetProjectFactory(id, *body.Factory); err != nil {
 			writeError(w, statusForStoreError(err), err.Error())
 			return
 		}

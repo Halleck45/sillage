@@ -51,6 +51,35 @@ func TestNormalizeFactoryClampsAndValidates(t *testing.T) {
 	}
 }
 
+// TestProjectPatchSavesFactory : les réglages arrivent par le PATCH du projet,
+// normalisés puis persistés. Une heure illisible refuse tout le PATCH plutôt
+// que d'enregistrer la moitié des réglages.
+func TestProjectPatchSavesFactory(t *testing.T) {
+	f := newDeliveryFixture(t, Delivery{Mode: "merge", Target: "main"})
+	factory := map[string]any{
+		"repair": 9, "wip": 4, "readBudget": " 20m ", "autoAccept": true,
+		"night": map[string]any{"from": "23:00", "to": "07:00", "max": 2},
+	}
+	rec := f.patchProject(t, map[string]any{"factory": factory})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("200 attendu, reçu %d : %s", rec.Code, rec.Body.String())
+	}
+	got, _ := f.srv.store.GetProject(f.project.ID)
+	want := Factory{Repair: factoryMaxRepair, Wip: 4, ReadBudget: "20m", AutoAccept: true,
+		Night: Night{From: "23:00", To: "07:00", Max: 2}}
+	if got.Factory != want {
+		t.Fatalf("réglages enregistrés = %+v, attendu %+v", got.Factory, want)
+	}
+
+	factory["night"] = map[string]any{"from": "minuit", "to": "07:00"}
+	if rec := f.patchProject(t, map[string]any{"factory": factory}); rec.Code != http.StatusBadRequest {
+		t.Fatalf("400 attendu sur une heure illisible, reçu %d : %s", rec.Code, rec.Body.String())
+	}
+	if again, _ := f.srv.store.GetProject(f.project.ID); again.Factory != want {
+		t.Errorf("un PATCH refusé ne doit rien changer, reçu %+v", again.Factory)
+	}
+}
+
 // TestNightWindowCrossesMidnight : le cas ordinaire d'une fournée est une
 // fenêtre qui traverse minuit (23:00 → 07:00).
 func TestNightWindowCrossesMidnight(t *testing.T) {
@@ -597,11 +626,21 @@ func mustTask(t *testing.T, f *deliveryFixture, id string) Task {
 // obligatoire comme en vrai (voir withMiddleware).
 func (f *deliveryFixture) post(t *testing.T, path string, body any) *httptest.ResponseRecorder {
 	t.Helper()
+	return f.do(t, http.MethodPost, path, body)
+}
+
+func (f *deliveryFixture) patchProject(t *testing.T, body any) *httptest.ResponseRecorder {
+	t.Helper()
+	return f.do(t, http.MethodPatch, "/api/projects/"+f.project.ID, body)
+}
+
+func (f *deliveryFixture) do(t *testing.T, method, path string, body any) *httptest.ResponseRecorder {
+	t.Helper()
 	payload, err := json.Marshal(body)
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(string(payload)))
+	req := httptest.NewRequest(method, path, strings.NewReader(string(payload)))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 	f.srv.Handler().ServeHTTP(rec, req)
