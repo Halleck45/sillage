@@ -99,7 +99,7 @@ func TestReviewLoadAndWipLimit(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewStore: %v", err)
 	}
-	project, err := store.AddProject("demo", "", "", nil, nil, nil)
+	project, err := store.AddProject("demo", "", "", []Repo{{Name: "demo", Path: t.TempDir()}}, nil, nil)
 	if err != nil {
 		t.Fatalf("AddProject: %v", err)
 	}
@@ -143,7 +143,7 @@ func TestProjectLessonsKeepsRecentReasons(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewStore: %v", err)
 	}
-	project, err := store.AddProject("demo", "", "", nil, nil, nil)
+	project, err := store.AddProject("demo", "", "", []Repo{{Name: "demo", Path: t.TempDir()}}, nil, nil)
 	if err != nil {
 		t.Fatalf("AddProject: %v", err)
 	}
