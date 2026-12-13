@@ -115,7 +115,7 @@ func TestDependenciesAreReleasedOnceTheTaskIsSettled(t *testing.T) {
 	vendor := filepath.Join(task.WorktreeDir, "vendor")
 	busy := true
 	r.worktreeBusy = func(string) bool { return busy }
-	if _, err := r.Cancel(task.ID); err != nil {
+	if _, err := r.Cancel(task.ID, ""); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(vendor); err != nil {

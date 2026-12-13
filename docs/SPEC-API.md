@@ -42,7 +42,7 @@ Project { "id": "p1", "name": "sillage", "description": "...", "repos": [Repo, .
           "permissionProfiles": ["ruby", "node"],
           "reuseDependencies": false, "sharedCache": false,
           "delivery": Delivery, "deliveryWarning": "...", "githubRepos": ["api"], "githubSlugs": {"api": "owner/repo"},
-          "hiddenFromSidebar": false, "space": "Boulot" }
+          "hiddenFromSidebar": false, "space": "Boulot", "factory": Factory }
           // description : une phrase, affichée sous le nom. checkCmd/contextPrompt/description peuvent être vides.
           // allowedTools : outils supplémentaires accordés aux agents de ce projet, en plus
           // du socle du binaire (voir "Outils autorisés aux agents"). Vide par défaut.
@@ -65,6 +65,22 @@ Project { "id": "p1", "name": "sillage", "description": "...", "repos": [Repo, .
           // repliés, 40 caractères au plus, caractères de contrôle refusés (400). La liste
           // des espaces se déduit des projets. L'espace affiché n'est pas un état du
           // serveur : il vit dans l'URL de chaque fenêtre (voir « Espaces »).
+          // factory : ce que Sillage fait sans qu'on le lui demande (voir « Fabrique »).
+
+Factory { "repair": 0, "wip": 0, "readBudget": "", "autoAccept": false,
+          "night": { "from": "", "to": "", "max": 0 } }
+          // Tout éteint par défaut (voir « Fabrique » et docs/SPEC-FABRIQUE.md).
+          //   repair      tours de correction automatique après une porte d'exécution rouge
+          //               (0 à 3, hors bornes ramené dans les bornes)
+          //   wip         tâches à relire tolérées avant de refuser d'en lancer (0 = aucune
+          //               limite, 100 au plus)
+          //   readBudget  budget de lecture du plan de relecture ("20m") ; doit être une
+          //               durée Go, sinon 400. Vide : plan produit, porte éteinte.
+          //   autoAccept  une tâche approuvée par son relecteur et toutes portes vertes
+          //               entre dans la branche du chantier sans geste humain
+          //   night       fenêtre de la fournée, heures locales "HH:MM" (sinon 400) ;
+          //               from vide = éteinte, from > to traverse minuit, max 0 = 3,
+          //               20 au plus
 
 CardBranch { "repoName": "api", "branch": "sillage/ws-101-refonte-auth", "base": "main",
              "worktreeDir": "...", "prUrl": "", "prState": "", "adopted": false, "shippedAt": null }
@@ -117,7 +133,7 @@ Task    { "id": "t1", "cardId": "c1", "projectId": "p1", "ref": 482, "title": ".
           "agentId": "bolt", "repoName": "api", "branch": "sillage/482-slug",
           "status": "waiting|running|review|accepted|cancelled",
           "messagesCount": 5, "filesCount": 3, "docsCount": 1, "commitsCount": 2,
-          "checks": [ Check ],   // [] si aucun ; au plus un
+          "checks": [ Check ],   // [] si aucune porte ; la plus grave en premier
           "checking": false, "checkStartedAt": "..." | null,
           "workSha": "1b66ab97ce0bf17c", "acceptedBase": "9f2c1e0…", "review": TaskReview | null, "tested": TaskReview | null,
           // Binôme (voir « Binôme ») : relecteur choisi, absent sans relecture automatique
@@ -126,7 +142,9 @@ Task    { "id": "t1", "cardId": "c1", "projectId": "p1", "ref": 482, "title": ".
           "liveActivity": "Edit · internal/server/store.go" | null,
           "commandLog": [ { "text": "Edit · internal/server/store.go", "at": "..." } ],
           "unread": true, "updatedAt": "2026-08-02T10:00:00Z", "tokens": Tokens,
-          "rebasing": false, "waitsForTaskId": "t0" }
+          "rebasing": false, "waitsForTaskId": "t0",
+          // Fabrique (voir « Fabrique ») : tous omis du JSON quand ils sont à zéro
+          "repairs": 1, "cancelReason": "ne lit pas le contexte", "waitsForNight": true }
           // repoName : nom du Repo du projet utilisé pour le worktree
           // commitsCount : commits de base..branche, recalculé à la fin de chaque exécution
           //   (comme filesCount/docsCount) ; pas de recalcul entre-temps
@@ -137,6 +155,13 @@ Task    { "id": "t1", "cardId": "c1", "projectId": "p1", "ref": 482, "title": ".
           //   chargement de state.json. N'affecte jamais updatedAt.
           // waitsForTaskId : absent/vide sauf statut "waiting" (voir "Démarrage différé
           //   d'une tâche" ci-dessous). Vidé dès que la tâche démarre, sans garder de trace.
+          // repairs : corrections automatiques enchaînées sur le travail courant (voir
+          //   « Fabrique »). Remis à zéro par un message humain et par « Repartir de zéro ».
+          // cancelReason : motif du refus, écrit par l'humain, facultatif, 300 caractères
+          //   au plus. Les cinq derniers motifs du projet partent dans le contexte des
+          //   agents.
+          // waitsForNight : la tâche attend la fournée du projet (statut "waiting"). Jamais
+          //   posé en même temps que waitsForTaskId (400). Vidé dès que la tâche démarre.
           // pendingAttachments : images jointes à la création d'une tâche "waiting", en
           //   attente d'être remises à l'agent (voir "Images jointes"). Même cycle de vie
           //   que pendingPrompt : vidé dès que la tâche démarre.
@@ -317,6 +342,7 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 | GET | `/api/projects/{id}/claude-sessions` | | `{sessions:[ClaudeSession]}` : les sessions Claude Code interactives lancées dans un dépôt du projet (voir « Sessions Claude Code ») |
 | POST | `/api/signals/{id}/stop` | | 202 : arrête la relecture en cours du signal, qui passe `error` avec `error:"stopped"` ; 409 si ce n'est pas lui qui est relu. Classer (`dismissed`) un signal en cours de relecture l'arrête aussi |
 | POST | `/api/signals/{id}/refresh` | | Signal : relit tout de suite l'état de la PR ou de l'issue sur la forge (`gh pr view` / `issue view`, champ state seul) et la ferme si elle est mergée ou fermée, sans attendre la relève. Sans effet sur un signal terminal ou d'entretien. L'UI l'appelle à l'ouverture de la fiche et au retour sur l'onglet après un lien sortant vers la forge (au plus une fois toutes les 20 s par signal) |
+| POST | `/api/projects/{id}/factory/night` | `{confirm:true}` | `{started: n}` : joue une relève de fournée tout de suite, sans attendre l'heure (voir « Fabrique »). 400 sans `confirm`, 409 si l'encours du projet est saturé |
 | POST | `/api/projects/{id}/autoconfigure` | `{agentId?}` | 202 AutoconfigRun : lance la configuration automatique en tâche de fond (voir ci-dessous). `agentId` vide = l'analyste de la Vigie, sinon le choix par défaut de la Vigie. 400 `"this agent cannot run read-only"` hors claude/codex/fake, 409 si une tourne déjà |
 | POST | `/api/projects/{id}/autoconfigure/stop` | | 202 ; 409 si rien ne tourne |
 | DELETE | `/api/projects/{id}/autoconfigure` | | 204 : oublie la proposition ; 409 si elle tourne |
@@ -347,7 +373,7 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 | POST | `/api/cards/{id}/catch-up` | | CatchUpResponse : fusionne la branche de destination dans celle du chantier pour débloquer la livraison (voir « Livraison d'un chantier »). Local, aucune confirmation ; un conflit est annulé et rapporté par dépôt |
 | POST | `/api/cards/{id}/pr-draft` | `{repoName}` | PRDraft `{repoName, agentId, title, body}` : un agent rédige le titre et la description de la pull request du dépôt. **Lecture seule, n'écrit rien**, ni état ni forge. Synchrone, jusqu'à 5 min. 404 sans branche de chantier pour ce dépôt, 422 `"no agent can draft a pull request"`, 502 si l'agent échoue ou ne rend rien d'exploitable. Voir « Titre et description de la pull request » |
 | POST | `/api/cards/{id}/plan` | `{agentId, repoName?, prompt?}` | PlanResponse : un agent propose un découpage du chantier en tâches. **Ne crée rien** (ni tâche, ni branche de chantier), **lecture seule**. Synchrone, jusqu'à 5 min. 400 si `agentId` manque, est inconnu, ou si son CLI ne sait pas planifier (`"this agent cannot plan"`) ; 400 sur `repoName` inconnu/manquant ; 502 si l'agent échoue, expire ou ne rend pas de plan. Voir « Plan de tâches » ci-dessous |
-| POST | `/api/tasks` | `{cardId \| projectId, title, agentId, prompt?, repoName?, waitsForTaskId?, attachments?, signalId?}` | Task (créée `running`, agent lancé avec title+prompt). `projectId` sans `cardId` : chantier implicite, voir ci-dessous. `signalId` : le signal de la Vigie passe en `handled`, rattaché au chantier de la tâche. `attachments` : mêmes règles et mêmes limites que pour un message (voir « Images jointes »). `repoName` optionnel si le projet n'a qu'un repo ; sinon 400 `"repoName required (project has several repositories)"` ou 400 si inconnu. `waitsForTaskId` : voir « Démarrage différé d'une tâche » ci-dessous |
+| POST | `/api/tasks` | `{cardId \| projectId, title, agentId, prompt?, repoName?, waitsForTaskId?, night?, attachments?, signalId?}` | Task (créée `running`, agent lancé avec title+prompt). `projectId` sans `cardId` : chantier implicite, voir ci-dessous. `signalId` : le signal de la Vigie passe en `handled`, rattaché au chantier de la tâche. `attachments` : mêmes règles et mêmes limites que pour un message (voir « Images jointes »). `repoName` optionnel si le projet n'a qu'un repo ; sinon 400 `"repoName required (project has several repositories)"` ou 400 si inconnu. `waitsForTaskId` : voir « Démarrage différé d'une tâche » ci-dessous. `night: true` arme la tâche pour la fournée du projet (créée `waiting`, voir « Fabrique ») ; 400 avec `waitsForTaskId`. 409 `work in progress limit reached (n of m waiting for review)` quand l'encours du projet est saturé, sauf pour une tâche qui attend |
 | PATCH | `/api/tasks/{id}` | `{agentId}` | Task : réassigne l'agent (voir « Réassignation » ci-dessous). 400 si `status=running` (`"interrupt the agent before reassigning"`) ou si l'agent est inconnu |
 | DELETE | `/api/tasks/{id}` | `{confirm:true}` | 204 (voir « Suppressions » ci-dessous). **Validation humaine obligatoire** : refus 400 sans `confirm` |
 | GET | `/api/tasks/{id}` | | `{task, messages}` |
@@ -358,7 +384,7 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 | POST | `/api/tasks/{id}/restart` | `{confirm: true}` | Task. « Repartir de zéro » : seulement une tâche `review` sans agent ni rebase en cours (400 sinon). Le worktree revient à la pointe de `base` (`reset --hard` + `clean -fd`, les fichiers ignorés restent), `sessionId`, vérification, verdicts et journal de commandes sont vidés, et un message marqueur `[restarted:<agentId>]` borne le fil : le prochain message part sans rien rejouer d'avant. Destructif pour le travail non accepté, rien n'est poussé |
 | POST | `/api/tasks/{id}/start` | | Task (waiting → running) : démarre manuellement une tâche en attente sans attendre sa dépendance (voir « Démarrage différé d'une tâche »). 400 si `status≠waiting` |
 | POST | `/api/tasks/{id}/accept` | | `{task, workstreamBranch, output}` : commite le worktree de la tâche puis fusionne sa branche dans celle du chantier. Accepté depuis `review` uniquement (400 sinon). **Aucune confirmation** : action locale, réversible par `/reopen`. 409 en cas de conflit (voir ci-dessous). 422 `task worktree is not on the task branch <branche>` quand l'agent a changé de branche dans son worktree : fusionner la branche de la tâche n'accepterait rien. La constatation d'une fusion faite à la main et le rebase des tâches sœurs ignorent une telle tâche pour la même raison |
-| POST | `/api/tasks/{id}/cancel` | | Task (waiting/running/review → cancelled, c'est le « refuser » de l'UI). Si `running`, l'agent est d'abord interrompu (même mécanique qu'`/interrupt`). 400 depuis accepted/cancelled |
+| POST | `/api/tasks/{id}/cancel` | `{reason?}` | Task (waiting/running/review → cancelled, c'est le « refuser » de l'UI). Si `running`, l'agent est d'abord interrompu (même mécanique qu'`/interrupt`). 400 depuis accepted/cancelled. `reason` est le motif du refus, facultatif, gardé sur la tâche (voir « Fabrique ») |
 | POST | `/api/tasks/{id}/reopen` | | Task (accepted/cancelled → review). 400 sinon |
 | POST | `/api/tasks/{id}/read` | | 204 (unread=false, ne modifie jamais `updatedAt` : voir plus bas) |
 | POST | `/api/tasks/{id}/check` | | 202 Task (`checking=true`) : relance la vérification projet en tâche de fond, le résultat suit par SSE `task`. 400 sans `checkCmd` (`"project has no check command"`) ou hors `review` ; 409 pendant un rebase ou si un agent tourne. Voir « Revue d'une tâche » |
@@ -388,6 +414,53 @@ Quand l'agent qui code a fini sans erreur, et une fois la vérification projet t
 `POST /messages` avec `to` égal au `reviewerId` parle au relecteur (texte seul, 400 sinon ; 409 s'il travaille déjà) : il répond dans le fil (`Message.to` sur la question), sans relancer personne. L'agent qui code apprend l'échange à son prochain message. `/interrupt` arrête aussi le relecteur ; tout ce qui touche au worktree l'arrête de même, et il reprend après un rebase automatique. Ses tokens ne sont pas comptés dans ceux de la tâche.
 
 **Une tâche `running` ne survit pas à un arrêt du serveur.** `running` décrit un processus, pas un travail : au chargement de state.json, ce processus n'existe plus (arrêt, redémarrage, mise à jour en place). Chaque tâche trouvée `running` repasse donc en `review`, `unread=true`, `liveActivity=null`, avec un message marqueur `"[interrupted:server-restart]"` au fil (`author="agent"`, `authorName=""`, ligne système localisée côté frontend) et ses compteurs `filesCount`/`docsCount`/`commitsCount` relus depuis git, puisqu'ils ne sont écrits qu'à la fin d'une exécution. Sans cette remise à plat la tâche est un cul-de-sac : plus aucune sortie n'arrive, `/interrupt` répond 400 `"no agent is running for this task"` faute de processus, la colonne du chantier reste figée et un travail commité s'affiche « 0 fichier ». Le travail lui-même n'est jamais perdu : il est dans la branche de la tâche. Un message envoyé à la tâche relance l'agent, avec reprise de session pour les CLI qui la portent (`claude`).
+
+### Fabrique
+
+`Project.factory` règle ce que Sillage fait sans qu'on le lui demande, projet par projet. Tout est éteint par défaut : un projet sans fabrique réglée se comporte comme si elle n'existait pas. Le « pourquoi » est dans `docs/SPEC-FABRIQUE.md`.
+
+**La ligne que la fabrique ne franchit pas** : accepter une tâche est une fusion locale, réversible, confinée à la machine ; livrer est la seule action sortante du produit et reste un geste humain confirmé. La fabrique produit, corrige, mesure et accepte. **Elle ne livre jamais.**
+
+#### `repair` : reprise automatique
+
+Une porte d'exécution rouge (`Check.kind` vide) relance l'agent avec la fin de la sortie de la commande, au plus `repair` fois d'affilée. `Task.repairs` compte les tours, un marqueur `[repair:<n>]` entre au fil à chaque reprise, et `[repair-limit:<n>]` quand le crédit est épuisé (posé une seule fois, jamais répété par une vérification relancée). Un message humain, ou « Repartir de zéro », remet le compteur à zéro.
+
+La reprise **prime sur le relecteur**, qu'elle annule : un binôme n'a pas à relire un travail qui ne compile pas. Le budget de lecture (`kind: "read"`) ne déclenche jamais de reprise, ni une mesure annulée (`reason: "cancelled"`).
+
+#### `wip` : limite d'encours
+
+L'encours d'un projet est le nombre de ses tâches `review` ou `running` : ce qui arrivera devant l'humain. Quand il atteint `wip`, `POST /api/tasks` répond 409 `work in progress limit reached (n of m waiting for review)`, et la fournée s'arrête pour ce projet.
+
+La limite porte sur le **lancement**, pas sur l'enregistrement : une tâche qui attend (`waitsForTaskId`, `night`) se crée toujours, et `POST /api/tasks/{id}/start` n'est jamais bridé, parce qu'un geste humain explicite n'est pas un débordement.
+
+#### `readBudget` : le plan de relecture (cribelo)
+
+Après chaque exécution, si [cribelo](https://github.com/cribelo/cribelo) est dans le PATH, Sillage l'appelle dans le worktree de la tâche (`cribelo --base <base> [--fail-over <readBudget>]`, en local, sans réseau) et garde sa sortie dans un `Check` de `kind: "read"` : c'est le plan de relecture, les fichiers à lire dans l'ordre et le temps que ça coûte. Avec un budget, son code de sortie 1 rend la porte rouge (`reason: "over 20m"`).
+
+Trois partis pris : la sortie **n'est pas parsée** (c'est un texte écrit pour être lu, pas un format documenté) ; cribelo absent n'est pas une erreur, il n'y a simplement pas de plan ; et un code de sortie inattendu (version trop ancienne, dépôt illisible) garde le texte comme plan sans rendre la porte rouge, parce qu'une porte qui ne sait pas mesurer ne doit pas peser sur une acceptation. Sans texte, aucune porte n'est ajoutée.
+
+`POST /api/tasks/{id}/check` relance les deux portes ensemble ; un projet sans `checkCmd` **et** sans cribelo répond 400 `project has no check command`.
+
+#### `autoAccept` : acceptation par exception
+
+Une tâche entre dans la branche de son chantier sans geste humain si, et seulement si, les quatre conditions tiennent ensemble :
+
+1. le projet a `autoAccept: true` ;
+2. la tâche a un `reviewerId`, et `peer.verdict` vaut `approve` ;
+3. toutes ses portes sont vertes (au moins une) ;
+4. verdict et portes portent sur le travail courant (`sha` égal à `workSha`), la tâche est `review`, sans rebase ni vérification en cours, et a quelque chose à fusionner.
+
+La décision est reprise à deux moments : à la fin d'une vérification et à la fin d'une relecture de binôme, les deux instants où la dernière condition peut tomber. Le chemin d'acceptation est exactement celui de `/accept` (commit, rebase, fast-forward, rebase des tâches sœurs, démarrage des dépendantes) ; seul le marqueur du fil change, `[factory-accepted:<workstreamBranch>]` au lieu de `[accepted:…]`. Un conflit laisse la tâche à relire par un humain, comme une acceptation humaine en conflit.
+
+#### `night` : la fournée
+
+`POST /api/tasks` avec `night: true` crée une tâche `waiting` qui porte `waitsForNight`. Toutes les cinq minutes, les projets dont la fenêtre est ouverte (heures locales, `from > to` traverse minuit) démarrent leurs tâches armées, les plus anciennes d'abord, au plus `night.max` par relève et jamais au-delà de la limite d'encours. Le démarrage est celui d'une tâche en attente ordinaire (worktree rejoué sur la pointe du chantier, prompt initial mémorisé), et `waitsForNight` est vidé à ce moment.
+
+`night` et `waitsForTaskId` ne se combinent pas (400) : la dépendance décide du tour d'une tâche, ou l'heure, pas les deux. `POST /api/projects/{id}/factory/night` joue une relève tout de suite, pour éprouver un réglage sans veiller.
+
+#### Les motifs de refus
+
+`POST /api/tasks/{id}/cancel` accepte un `reason` facultatif, gardé dans `Task.cancelReason` (300 caractères au plus). Les cinq derniers motifs du projet, les plus récents d'abord, accompagnent le contexte transmis aux agents de ce projet, sous un intitulé qui dit ce qu'ils sont : du travail refusé ici, et pourquoi. Un refus sans motif ne compte pas. Rien n'est synthétisé par un modèle : ce sont les mots de l'humain, tels quels.
 
 #### Démarrage différé d'une tâche
 
@@ -501,9 +574,13 @@ Côté UI, la succession se traduit par le chaînage déjà existant : les tâch
 Une tâche à relire porte deux faits indépendants, chacun attaché à une empreinte du travail.
 
 ```
-Check      { "label": "go test ./...", "ok": false, "reason": "exit 1" | "timeout" | "error: ...",
+Check      { "kind": "read", "label": "go test ./...",
+             "ok": false, "reason": "exit 1" | "timeout" | "error: ..." | "over 20m",
              "output": "...fin de la sortie (12 Kio max, succès compris)...",
              "sha": "1b66ab97ce0bf17c", "at": "...", "durationMs": 4210 }
+             // kind : absent pour la commande de vérification du projet ; "read" pour le
+             // plan de relecture de cribelo, dont output est un texte à lire et non une
+             // trace d'échec (voir « Fabrique »).
 TaskReview { "verdict": "approved" | "changes", "sha": "1b66ab97ce0bf17c", "at": "..." }
 ```
 

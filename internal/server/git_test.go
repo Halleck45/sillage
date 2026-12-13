@@ -1716,7 +1716,7 @@ func TestCancelWaitingTask(t *testing.T) {
 		t.Fatalf("réponse illisible : %v", err)
 	}
 
-	cancelled, err := f.srv.runner.Cancel(waiting.ID)
+	cancelled, err := f.srv.runner.Cancel(waiting.ID, "")
 	if err != nil {
 		t.Fatalf("Cancel: %v", err)
 	}

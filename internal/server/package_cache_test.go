@@ -76,7 +76,7 @@ func TestPackageCacheFollowsTaskLifecycle(t *testing.T) {
 		mkReadOnlyCache(t, f.dataDir, id)
 	}
 	f.accept(t, accepted)
-	if _, err := f.srv.runner.Cancel(refused); err != nil {
+	if _, err := f.srv.runner.Cancel(refused, ""); err != nil {
 		t.Fatal(err)
 	}
 	if err := f.srv.runner.DeleteTask(deleted); err != nil {

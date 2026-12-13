@@ -69,6 +69,9 @@ type Server struct {
 
 	// autoconf : les autoconfigurations de projet (voir autoconfig.go).
 	autoconf *autoconfTracker
+
+	// factory : la fabrique (voir factory.go), fournée nocturne comprise.
+	factory *factoryState
 }
 
 // waitRebases attend la fin des rebases automatiques en cours. Réservé aux
@@ -92,9 +95,11 @@ func NewServer(store *Store, passwordHash, dataDir string, webFS fs.FS) *Server 
 		updates:      &updateTracker{},
 		watch:        newWatcher(),
 		autoconf:     newAutoconfTracker(),
+		factory:      newFactoryState(),
 	}
 	// Avant d'écouter : aucun agent ne peut encore être lancé.
 	s.runner.worktreeBusy = s.previews.IsRunningIn
+	s.runner.autoAccept = s.factoryAutoAccept
 	s.runner.sweepPackageCaches()
 	s.runner.sweepDependencies()
 	if store.GetWorkspace().AutoSync {
@@ -106,6 +111,8 @@ func NewServer(store *Store, passwordHash, dataDir string, webFS fs.FS) *Server 
 	// Ne fait rien, pas même un appel à gh, tant qu'aucun projet n'a activé
 	// la Vigie.
 	s.startWatcher()
+	// Ne fait rien tant qu'aucun projet n'a réglé de fournée.
+	s.startFactory()
 	return s
 }
 
@@ -118,6 +125,7 @@ func (s *Server) Shutdown() {
 	s.stopAutoSync()
 	s.stopUpdateChecker()
 	s.stopWatcher()
+	s.stopFactory()
 	s.stopLAN()
 	s.autoconf.stopAll()
 }
@@ -200,6 +208,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/projects/{id}/target-status/update", s.handleTargetUpdate)
 	mux.HandleFunc("POST /api/projects/{id}/upkeep", s.handleUpkeepNow)
 	mux.HandleFunc("POST /api/projects/{id}/upkeep/stop", s.handleUpkeepStop)
+	mux.HandleFunc("POST /api/projects/{id}/factory/night", s.handleFactoryNightRun)
 	mux.HandleFunc("POST /api/projects/{id}/autoconfigure", s.handleStartAutoconfig)
 	mux.HandleFunc("POST /api/projects/{id}/autoconfigure/stop", s.handleStopAutoconfig)
 	mux.HandleFunc("DELETE /api/projects/{id}/autoconfigure", s.handleForgetAutoconfig)
@@ -907,6 +916,7 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 		ReuseDependencies  *bool     `json:"reuseDependencies"`
 		SharedCache        *bool     `json:"sharedCache"`
 		Space              *string   `json:"space"`
+		Factory            *Factory  `json:"factory"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
@@ -957,6 +967,17 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Space != nil {
 		if project, err = s.store.SetProjectSpace(id, *body.Space); err != nil {
+			writeError(w, statusForStoreError(err), err.Error())
+			return
+		}
+	}
+	if body.Factory != nil {
+		factory, ferr := NormalizeFactory(*body.Factory)
+		if ferr != nil {
+			writeError(w, http.StatusBadRequest, ferr.Error())
+			return
+		}
+		if project, err = s.store.SetProjectFactory(id, factory); err != nil {
 			writeError(w, statusForStoreError(err), err.Error())
 			return
 		}
@@ -1210,6 +1231,9 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		PullRequest int `json:"pullRequest"`
 		// ReviewerID : second agent qui relit et fait ses retours (peer.go).
 		ReviewerID string `json:"reviewerId"`
+		// Night arme la tâche pour la fournée du projet : elle reste "waiting"
+		// jusqu'à ce que l'heure entre dans la fenêtre (voir factory.go).
+		Night bool `json:"night"`
 	}
 	if err := decodeJSON(r, &body); err != nil || (body.CardID == "" && body.ProjectID == "") || body.Title == "" || body.AgentID == "" {
 		writeError(w, http.StatusBadRequest, "cardId (or projectId), title and agentId are required")
@@ -1279,6 +1303,21 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "project not found")
 		return
 	}
+	// Les deux attentes ne se combinent pas : la dépendance décide du tour
+	// d'une tâche, ou l'heure, pas les deux (voir Store.NightQueue).
+	if body.Night && body.WaitsForTaskID != "" {
+		writeError(w, http.StatusBadRequest, "a task waits for another task or for the night, not both")
+		return
+	}
+	// Limite d'encours : un projet saturé refuse de lancer, pas d'enregistrer.
+	// Une tâche qui attend (une autre tâche, ou la nuit) ne lance rien ici, et
+	// la fournée revérifiera la limite à son tour.
+	if body.WaitsForTaskID == "" && !body.Night {
+		if load, full := s.store.WipExceeded(project.ID); full {
+			writeError(w, http.StatusConflict, wipError(load, project.Factory.Wip))
+			return
+		}
+	}
 	repo, err := s.store.ResolveTaskRepo(project.ID, body.RepoName)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -1311,7 +1350,9 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var task Task
-	if body.WaitsForTaskID != "" {
+	if body.Night {
+		task, err = s.store.CreateNightTask(id, ref, card.ID, project.ID, body.Title, body.AgentID, branch, base, dir, repo.Name, body.Prompt)
+	} else if body.WaitsForTaskID != "" {
 		task, err = s.store.CreateWaitingTask(id, ref, card.ID, project.ID, body.Title, body.AgentID, branch, base, dir, repo.Name, body.WaitsForTaskID, body.Prompt)
 	} else {
 		task, err = s.store.CreateTask(id, ref, card.ID, project.ID, body.Title, body.AgentID, branch, base, dir, repo.Name)
@@ -1406,6 +1447,7 @@ func (s *Server) startWaitingTask(task Task) error {
 	atts := task.PendingAttachments
 	if _, err := s.store.UpdateTask(task.ID, func(t *Task) {
 		t.WaitsForTaskID = ""
+		t.WaitsForNight = false
 		t.PendingPrompt = ""
 		t.PendingAttachments = nil
 	}); err != nil {
@@ -1713,12 +1755,14 @@ func (s *Server) handleAccept(w http.ResponseWriter, r *http.Request) {
 		}
 		cardBranch = created
 	}
-	s.acceptTaskInto(w, task, cardBranch)
+	s.acceptTaskInto(w, task, cardBranch, false)
 }
 
 // acceptTaskInto commite le worktree de la tâche puis fusionne sa branche dans
-// celle du chantier, et écrit la réponse HTTP.
-func (s *Server) acceptTaskInto(w http.ResponseWriter, task Task, cardBranch CardBranch) {
+// celle du chantier, et écrit la réponse HTTP. byFactory distingue dans le fil
+// une acceptation de la fabrique (personne n'a cliqué, voir factory.go) d'une
+// acceptation humaine : c'est la seule différence entre les deux chemins.
+func (s *Server) acceptTaskInto(w http.ResponseWriter, task Task, cardBranch CardBranch, byFactory bool) {
 	id := task.ID
 	if !IsOnBranch(task.WorktreeDir, task.Branch) {
 		writeError(w, http.StatusUnprocessableEntity, "task worktree is not on the task branch "+task.Branch)
@@ -1789,7 +1833,11 @@ func (s *Server) acceptTaskInto(w http.ResponseWriter, task Task, cardBranch Car
 		writeError(w, statusForStoreError(err), err.Error())
 		return
 	}
-	msg, task, err := s.store.AddMessage(task.ID, "agent", "", "[accepted:"+cardBranch.Branch+"]")
+	marker := "[accepted:" + cardBranch.Branch + "]"
+	if byFactory {
+		marker = "[factory-accepted:" + cardBranch.Branch + "]"
+	}
+	msg, task, err := s.store.AddMessage(task.ID, "agent", "", marker)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -2452,7 +2500,14 @@ func shipBlockerMessage(blocker string) string {
 // si elle est en cours d'exécution, l'agent est interrompu au préalable.
 func (s *Server) handleCancel(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	task, err := s.runner.Cancel(id)
+	// reason est le motif du refus, facultatif : une ligne, écrite au moment où
+	// l'humain est le plus précis. Les derniers motifs du projet accompagnent
+	// le contexte transmis aux agents (voir Store.ProjectLessons).
+	var body struct {
+		Reason string `json:"reason"`
+	}
+	_ = decodeJSON(r, &body)
+	task, err := s.runner.Cancel(id, body.Reason)
 	if err != nil {
 		writeError(w, statusForStoreError(err), err.Error())
 		return
@@ -2496,7 +2551,9 @@ func (s *Server) handleRunCheck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	project, _ := s.store.GetProject(task.ProjectID)
-	if strings.TrimSpace(project.CheckCmd) == "" {
+	// Sans commande de vérification, il reste le plan de relecture : il n'y a
+	// rien à relancer seulement quand le projet n'a aucune porte du tout.
+	if strings.TrimSpace(project.CheckCmd) == "" && !hasReadPlan() {
 		writeError(w, http.StatusBadRequest, "project has no check command")
 		return
 	}

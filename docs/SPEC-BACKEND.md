@@ -91,7 +91,15 @@ Deux niveaux de worktree, un par branche (voir docs/SPEC-LIVRAISON.md) :
 4. Goroutine : lire stdout ligne par ligne (JSONL), publier `activity`, créer les Messages agent, cumuler les tokens (SSE `tokens`).
 5. Fin de process : compteurs et `workSha` relus depuis git ; statut → `review` (sauf si interrompu : déjà review) ; `unread=true` ; `liveActivity=null` ; SSE `task`, `cards`, `agents`, `activity(null)`. Puis la vérification du projet (`Project.checkCmd`) part en tâche de fond (`check.go`, `Runner.startCheck`, délai 10 min, groupe de process tué à l'annulation) ; son résultat (`Task.checks`, avec la fin de la sortie) arrive par SSE `task`. Tout départ d'agent, rebase, acceptation, refus ou suppression appelle d'abord `Runner.CancelCheck`.
 
+6. La fabrique (`factory.go`) décide de la suite, et seulement si le projet l'a réglée (`Project.factory`, tout éteint par défaut) : une porte d'exécution rouge renvoie l'agent corriger (`maybeRepair`, au plus `factory.repair` tours, marqueurs `[repair:n]` et `[repair-limit:n]`, le relecteur annulé au passage) ; sinon, une tâche verte et approuvée par son binôme est fusionnée dans la branche du chantier (`factoryAutoAccept`, hook `Runner.autoAccept` posé par `NewServer`, marqueur `[factory-accepted:<branche>]`). L'acceptation réemprunte `acceptTaskInto` avec un `http.ResponseWriter` jetable (`silentWriter`) : aucun chemin d'acceptation dupliqué. La fabrique ne livre jamais.
+
 `Interrupt(taskID)` : SIGINT au groupe de process (Setpgid à la création), 5 s, puis SIGKILL. Statut → review.
+
+### La fabrique (`factory.go`)
+
+Les réglages (`NormalizeFactory`, bornes ramenées plutôt que refusées ; seules les durées et les heures sont rejetées), l'encours (`ReviewLoad`, `WipExceeded`, appliqué à la création d'une tâche et à la fournée, jamais au démarrage manuel d'une tâche en attente), les motifs de refus (`ProjectLessons`, cinq au plus, joints au contexte du projet dans `Runner.run` via `factoryContext`), l'acceptation par exception (`factoryAcceptable`, quatre conditions, plus un garde contre la double acceptation quand vérification et relecture finissent au même instant) et la fournée nocturne (ticker de cinq minutes, `nightShift`, qui ne lit l'état que pour les projets ayant une fenêtre).
+
+Le plan de relecture et sa porte sont dans `check.go` (`readPlanCheck`, `hasReadPlan`) : un seul sous-process `cribelo` rend les deux, sa sortie n'est jamais parsée, et `cribeloBin` est une variable pour que les tests y substituent un script (`TestMain` l'éteint pour toute la suite).
 
 Images jointes : `Message`/`Start` reçoivent les `Attachment` déjà écrites sur le disque par le handler (attachments.go). Le Message stocké garde le texte de l'utilisateur ; le texte transmis au CLI reçoit en plus les chemins absolus (`withAttachmentPaths`), y compris quand le message passe par la file `pending`. Aucun adaptateur ne transporte l'image elle-même : tous lisent le fichier.
 

@@ -529,6 +529,39 @@
       'peer.placeholder': 'Demander l\'avis de {name}…',
       'peer.talkTo': 'Parler à {name}',
       'peer.status': '{name} relit',
+      // Fabrique (voir docs/SPEC-FABRIQUE.md)
+      'factory.panel': 'Fabrique',
+      'factory.intro': 'Ce que Sillage fait sans vous le demander, sur ce projet. Tout est éteint par défaut.',
+      'factory.repairLabel': 'Faire corriger une vérification rouge avant de me la montrer',
+      'factory.repairHint': 'Tours de correction au plus, puis la main revient à vous. 0 : jamais.',
+      'factory.wipLabel': 'Ne pas lancer au-delà de',
+      'factory.wipHint': 'Tâches à relire ou en cours. Au-delà, lancer une tâche est refusé. 0 : aucune limite.',
+      'factory.readBudgetLabel': 'Budget de lecture d\'une tâche',
+      'factory.readBudgetHint': 'Une durée (20m, 1h). Le plan de relecture vient de cribelo ; vide, il reste affiché sans servir de porte.',
+      'factory.autoAcceptLabel': 'Accepter sans moi ce qui est vert et approuvé',
+      'factory.autoAcceptHint': 'Il faut un relecteur, son feu vert, et toutes les portes vertes sur le même travail. Fusion locale : livrer reste votre geste.',
+      'factory.nightLabel': 'Fournée de nuit',
+      'factory.nightFrom': 'de',
+      'factory.nightTo': 'à',
+      'factory.nightMax': 'au plus',
+      'factory.nightHint': 'Les tâches lancées « cette nuit » démarrent dans cette fenêtre. Vide : pas de fournée.',
+      'factory.nightRun': 'Lancer la fournée maintenant',
+      'factory.nightRunNone': 'Aucune tâche n\'attend la nuit.',
+      'factory.nightRunDone': '{n} tâche(s) démarrée(s).',
+      'factory.wipReached': 'Trop de travail attend votre relecture ({load} sur {limit}). Tranchez-en une avant d\'en lancer une autre.',
+      'chat.repair': 'Vérification rouge : l\'agent corrige lui-même (reprise {n}).',
+      'chat.repairLimit': 'Après {n} reprise(s), la vérification ne passe toujours pas : à vous de voir.',
+      'chat.factoryAccepted': 'Acceptée sans vous : feu vert du relecteur et portes vertes. Fusionnée dans {branch}.',
+      'readPlan.title': 'Temps de lecture',
+      'readPlan.over': 'Au-dessus du budget',
+      'refuse.title': 'Refuser cette tâche',
+      'refuse.why': 'Pourquoi ? (facultatif)',
+      'refuse.placeholder': 'Une ligne, pour que les prochains agents l\'évitent',
+      'refuse.hint': 'Le motif part avec le contexte du projet. Le travail reste dans la branche de la tâche, rien n\'est détruit.',
+      'refuse.submit': 'Refuser',
+      'night.waiting': 'Attend la fournée de nuit.',
+      'newTask.night': 'Lancer cette nuit',
+      'newTask.nightHint': 'La tâche est créée et attend la fenêtre de la fournée ({from} à {to}).',
       'projects.title': 'Projets',
       'projects.hidden.one': '{n} projet masqué',
       'projects.hidden.other': '{n} projets masqués',
@@ -1501,6 +1534,39 @@
       'peer.placeholder': 'Ask {name}…',
       'peer.talkTo': 'Talk to {name}',
       'peer.status': '{name} is reviewing',
+      // Factory (see docs/SPEC-FABRIQUE.md)
+      'factory.panel': 'Factory',
+      'factory.intro': 'What Sillage does on this project without being asked. All off by default.',
+      'factory.repairLabel': 'Have a failing check fixed before showing it to me',
+      'factory.repairHint': 'At most this many rounds, then it comes back to you. 0: never.',
+      'factory.wipLabel': 'Do not start beyond',
+      'factory.wipHint': 'Tasks in review or running. Beyond that, starting a task is refused. 0: no limit.',
+      'factory.readBudgetLabel': 'Reading budget for one task',
+      'factory.readBudgetHint': 'A duration (20m, 1h). The reading plan comes from cribelo; empty, it still shows but gates nothing.',
+      'factory.autoAcceptLabel': 'Accept without me what is green and approved',
+      'factory.autoAcceptHint': 'Needs a reviewer, its approval, and every gate green on the same work. Local merge: shipping stays your move.',
+      'factory.nightLabel': 'Night shift',
+      'factory.nightFrom': 'from',
+      'factory.nightTo': 'to',
+      'factory.nightMax': 'at most',
+      'factory.nightHint': 'Tasks started "tonight" run inside this window. Empty: no night shift.',
+      'factory.nightRun': 'Run the night shift now',
+      'factory.nightRunNone': 'No task is waiting for the night.',
+      'factory.nightRunDone': '{n} task(s) started.',
+      'factory.wipReached': 'Too much work waits for your review ({load} of {limit}). Settle one before starting another.',
+      'chat.repair': 'Check failing: the agent is fixing it itself (round {n}).',
+      'chat.repairLimit': 'After {n} round(s), the check still fails: your call.',
+      'chat.factoryAccepted': 'Accepted without you: reviewer approved and gates green. Merged into {branch}.',
+      'readPlan.title': 'Reading time',
+      'readPlan.over': 'Over budget',
+      'refuse.title': 'Refuse this task',
+      'refuse.why': 'Why? (optional)',
+      'refuse.placeholder': 'One line, so the next agents avoid it',
+      'refuse.hint': 'The reason goes out with the project context. The work stays on the task branch, nothing is destroyed.',
+      'refuse.submit': 'Refuse',
+      'night.waiting': 'Waiting for the night shift.',
+      'newTask.night': 'Start tonight',
+      'newTask.nightHint': 'The task is created and waits for the shift window ({from} to {to}).',
       'projects.title': 'Projects',
       'projects.hidden.one': '{n} hidden project',
       'projects.hidden.other': '{n} hidden projects',
@@ -4424,7 +4490,8 @@
     }
     if (t.status === 'waiting') {
       var dep = state.tasksById[t.waitsForTaskId];
-      var waitLabel = dep ? t2('taskRow.waitingFor', { title: dep.title }) : t2('status.waiting');
+      var waitLabel = t.waitsForNight ? t2('night.waiting')
+        : (dep ? t2('taskRow.waitingFor', { title: dep.title }) : t2('status.waiting'));
       return '<div class="task-row-state task-row-state-waiting" title="' + escapeHtml(waitLabel) + '">' + escapeHtml(t2('status.waiting')) + '</div>';
     }
     if (t.status === 'review') {
@@ -6207,6 +6274,17 @@
     }).join('');
   }
 
+  // Les portes d'une tâche ne se lisent pas au même endroit : la vérification
+  // du projet est un succès ou un échec, le plan de relecture de cribelo est un
+  // texte à lire, posé en tête de l'onglet des modifications (voir
+  // readPlanCheck côté serveur).
+  function runGates(task) {
+    return ((task && task.checks) || []).filter(function (c) { return c.kind !== 'read'; });
+  }
+  function readPlanOf(task) {
+    return ((task && task.checks) || []).filter(function (c) { return c.kind === 'read'; })[0] || null;
+  }
+
   // ---------------------------------------------------------------------
   // Réassignation d'une tâche à un autre agent
   // ---------------------------------------------------------------------
@@ -6381,7 +6459,7 @@
   function reviewInfo(task) {
     var project = state.projectsById[task.projectId];
     var hasCmd = !!(project && project.checkCmd);
-    var c = (task.checks || [])[0] || null;
+    var c = runGates(task)[0] || null;
     var check;
     if (task.checking) check = 'run';
     else if (!hasCmd) check = 'off';
@@ -6661,7 +6739,8 @@
   // donc le verdict suit.
   function sendCheckFailure(taskId) {
     var task = state.tasksById[taskId];
-    var c = task && (task.checks || [])[0];
+    var gates = runGates(task);
+    var c = gates.filter(function (g) { return !g.ok; })[0] || gates[0];
     if (!c) return;
     var output = (c.output || '').slice(-6000);
     var text = t('review.fixPrompt', { cmd: c.label, reason: checkReasonText(c.reason) || c.reason || '', output: output });
@@ -6741,7 +6820,8 @@
     var waitingRow = '';
     if (task.status === 'waiting') {
       var waitDep = state.tasksById[task.waitsForTaskId];
-      var waitText = waitDep ? t('waitingFor.note', { title: waitDep.title }) : t('waitingFor.unknownTask');
+      var waitText = task.waitsForNight ? t('night.waiting')
+        : (waitDep ? t('waitingFor.note', { title: waitDep.title }) : t('waitingFor.unknownTask'));
       waitingRow = '<div class="behind-row"><span class="behind-text">' + escapeHtml(waitText) + '</span></div>';
     }
 
@@ -6749,8 +6829,14 @@
     // de l'action principale, plus un lien perdu sous elle. Même action côté API
     // (/cancel), seul le libellé change selon le contexte.
     var secondaryBtnHTML = '';
-    if (task.status === 'waiting' || task.status === 'running' || task.status === 'review') {
-      var cancelDefault = task.status === 'review' ? t('action.refuse') : t('action.cancelTask');
+    if (task.status === 'review') {
+      // Une tâche à relire porte un travail à juger : refuser demande pourquoi
+      // (voir openRefuseModal), et cette question tient lieu de confirmation.
+      secondaryBtnHTML = '<button class="btn-outline btn-action-secondary"' + (accepting ? ' disabled' : '') +
+        ' data-action="open-refuse-modal" data-task-id="' + task.id + '"' +
+        ' title="' + escapeHtml(t('action.refuseTooltip')) + '">' + escapeHtml(t('action.refuse')) + '</button>';
+    } else if (task.status === 'waiting' || task.status === 'running') {
+      var cancelDefault = t('action.cancelTask');
       var cancelKey = 'task-cancel:' + task.id;
       var cancelLabel = isPendingConfirm(cancelKey) ? t('action.cancelTaskConfirm') : cancelDefault;
       secondaryBtnHTML = '<button class="btn-outline btn-action-secondary"' + (accepting ? ' disabled' : '') + ' data-action="confirm-click" data-confirm-key="' + cancelKey + '" data-confirm-action="task-cancel" data-confirm-id="' + task.id + '" data-default-label="' + escapeHtml(cancelDefault) + '" data-confirm-label="' + escapeHtml(t('action.cancelTaskConfirm')) + '">' + escapeHtml(cancelLabel) + '</button>';
@@ -6895,6 +6981,20 @@
     var autoAcceptedBranch = parseMarker('auto-accepted', m.text);
     if (autoAcceptedBranch) {
       return '<div class="msg-system">' + escapeHtml(t('chat.autoAccepted', { branch: autoAcceptedBranch })) + '</div>';
+    }
+    // Acceptation de la fabrique : personne n'a cliqué (voir factory.go).
+    var factoryBranch = parseMarker('factory-accepted', m.text);
+    if (factoryBranch) {
+      return '<div class="msg-system">' + escapeHtml(t('chat.factoryAccepted', { branch: factoryBranch })) + '</div>';
+    }
+    // Reprise automatique après une vérification rouge, et sa borne.
+    var repairRound = parseMarker('repair', m.text);
+    if (repairRound) {
+      return '<div class="msg-system">' + escapeHtml(t('chat.repair', { n: repairRound })) + '</div>';
+    }
+    var repairLimit = parseMarker('repair-limit', m.text);
+    if (repairLimit) {
+      return '<div class="msg-system msg-system-warning">' + escapeHtml(t('chat.repairLimit', { n: repairLimit })) + '</div>';
     }
     var conflictFiles = parseMarker('merge-conflict', m.text);
     if (conflictFiles) {
@@ -7825,6 +7925,23 @@
     }).join('');
   }
 
+  // Le temps de lecture avant la lecture : le plan de cribelo en tête de
+  // l'onglet des modifications, dans le même bandeau de terminal que les
+  // journaux de vérification et de recette. Son texte est affiché tel quel
+  // (voir readPlanCheck côté serveur) ; périmé, il ne s'affiche pas, un plan
+  // qui décrit un autre code trompe plus qu'il n'aide.
+  function buildReadPlanHTML(task) {
+    var plan = readPlanOf(task);
+    if (!plan || !plan.output) return '';
+    if (plan.sha && task.workSha && plan.sha !== task.workSha) return '';
+    return terminalHTML({
+      status: plan.ok ? 'ok' : 'fail',
+      title: t('readPlan.title'),
+      statusText: plan.ok ? '' : t('readPlan.over'),
+      body: ansiToHTML(plan.output)
+    });
+  }
+
   function buildDiffHTML(task) {
     var diff = state.diffByTask[task.id];
     if (!diff) {
@@ -7842,7 +7959,8 @@
     var allCollapsed = diff.files.every(function (f) { return diffFileCollapsed(task.id, f); });
     var toolBtn = '<button class="btn-outline diff-open-all" data-action="open-difftool" data-task-id="' + task.id + '" data-path="" title="' + escapeHtml(diff.tool ? t('diff.openAllHint') : t('diff.noToolHint')) + '">' +
       externalIconHTML() + '<span>' + escapeHtml(diffToolLabel(diff)) + '</span></button>';
-    return '<div class="diff-view' + (state.diffTreeOpen ? ' tree-open' : '') + '" data-diff-task="' + task.id + '">' +
+    return buildReadPlanHTML(task) +
+      '<div class="diff-view' + (state.diffTreeOpen ? ' tree-open' : '') + '" data-diff-task="' + task.id + '">' +
       '<div class="diff-toolbar">' +
         '<button class="diff-summary" data-action="diff-tree-toggle" aria-expanded="' + (state.diffTreeOpen ? 'true' : 'false') + '">' +
           '<span class="diff-summary-count">' + escapeHtml(tCount('diff.files', diff.files.length)) + '</span>' +
@@ -8211,14 +8329,42 @@
       if (state.taskId !== taskId) openTask(taskId);
     });
   }
-  function doCancelTask(taskId) {
+  function doCancelTask(taskId, reason) {
     var task = state.tasksById[taskId];
     var cardId = task ? task.cardId : null;
-    api('/api/tasks/' + taskId + '/cancel', { method: 'POST' }).then(function (task) {
+    api('/api/tasks/' + taskId + '/cancel', { method: 'POST', body: { reason: reason || '' } }).then(function (task) {
       upsertTask(task);
       if (cardId) loadDelivery(cardId);
       renderMain();
     }).catch(function (e) { if (e instanceof ApiError) showDetailError(taskId, e.message || t('errors.cancelFailed')); });
+  }
+
+  // Refuser une tâche à relire passe par une question, pas par une
+  // confirmation : le motif est la seule chose qu'un refus puisse apprendre à
+  // quelqu'un (voir ProjectLessons côté serveur), et il s'écrit au moment où on
+  // est le plus précis. La modale est la confirmation, comme pour la livraison.
+  function openRefuseModal(taskId) {
+    var task = state.tasksById[taskId];
+    if (!task) return;
+    openModal('<div class="modal modal-sm">' +
+      '<div class="modal-head"><span class="modal-title">' + escapeHtml(t('refuse.title')) + '</span>' +
+      '<button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
+      '<div class="modal-sub">#' + task.ref + ' ' + escapeHtml(task.title) + '</div>' +
+      '<div class="modal-label">' + escapeHtml(t('refuse.why')) + '</div>' +
+      '<textarea id="refuse-reason" class="modal-textarea" rows="2" placeholder="' + escapeHtml(t('refuse.placeholder')) + '"></textarea>' +
+      '<div class="modal-note">' + escapeHtml(t('refuse.hint')) + '</div>' +
+      '<div class="modal-foot">' +
+      '<button class="btn-outline" data-action="submit-refuse" data-task-id="' + task.id + '">' + escapeHtml(t('refuse.submit')) + '</button>' +
+      '</div></div>');
+    var el = document.getElementById('refuse-reason');
+    if (el) el.focus();
+  }
+
+  function submitRefuse(taskId) {
+    var el = document.getElementById('refuse-reason');
+    var reason = el ? el.value.trim() : '';
+    closeModal();
+    doCancelTask(taskId, reason);
   }
   function doDeleteTask(taskId) {
     api('/api/tasks/' + taskId, { method: 'DELETE', body: { confirm: true } }).then(function () {
@@ -8637,7 +8783,7 @@
     var selected = state.agentsById[modalAgentId];
     var project = state.projectsById[card.projectId];
     var repos = (project && project.repos) || [];
-    var draft = newTaskDraft || { title: '', prompt: '', repoName: '', waitsForTaskId: '', pullRequest: '' };
+    var draft = newTaskDraft || { title: '', prompt: '', repoName: '', waitsForTaskId: '', pullRequest: '', night: false };
     var repoSelectHTML = '';
     if (repos.length > 1) {
       var repoOptions = repos.map(function (r) {
@@ -8679,7 +8825,15 @@
       waitsForSelectHTML = '<div class="modal-label">' + escapeHtml(t('newTask.waitsForLabel')) + '</div>' +
         '<select id="new-task-waits-for" class="modal-input">' + waitOptions + '</select>';
     }
-    var options = prFieldHTML + waitsForSelectHTML;
+    // Lancer cette nuit : seulement si le projet a une fenêtre de fournée,
+    // sinon la case promettrait un départ que personne ne déclencherait.
+    var night = (project && project.factory && project.factory.night) || {};
+    var nightHTML = night.from
+      ? '<label class="workspace-autosync-row"><input type="checkbox" id="new-task-night"' + (draft.night ? ' checked' : '') + '>' +
+        '<span>' + escapeHtml(t('newTask.night')) + '</span></label>' +
+        '<div class="modal-note">' + escapeHtml(t('newTask.nightHint', { from: night.from, to: night.to })) + '</div>'
+      : '';
+    var options = prFieldHTML + waitsForSelectHTML + nightHTML;
     // Un titre, un visage, Lancer. Le reste se déplie : la description, une
     // image, une issue, et les options que la plupart des tâches n'ont pas.
     return '<div class="modal nt-modal">' +
@@ -8695,14 +8849,14 @@
           attachIconHTML() + '<span>' + escapeHtml(t('newTask.image')) + '</span></button>' +
         '<input type="file" id="new-task-file" class="hidden" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-scope="new-task">' +
         importHTML +
-        (options ? '<button class="attach-btn' + (draft.pullRequest || draft.waitsForTaskId ? ' hidden' : '') + '" data-action="unfold" data-fold="options">' + uiIconHTML('settings', 13) + '<span>' + escapeHtml(t('newTask.addOptions')) + '</span></button>' : '') +
+        (options ? '<button class="attach-btn' + (draft.pullRequest || draft.waitsForTaskId || draft.night ? ' hidden' : '') + '" data-action="unfold" data-fold="options">' + uiIconHTML('settings', 13) + '<span>' + escapeHtml(t('newTask.addOptions')) + '</span></button>' : '') +
         repoSelectHTML +
       '</div>' +
       '<div class="fold nt-prompt' + (draft.prompt ? '' : ' hidden') + '" id="fold-prompt">' +
         '<textarea id="new-task-prompt" class="modal-textarea" placeholder="' + escapeHtml(t('newTask.promptPlaceholder')) + '" rows="' + (draft.prompt ? 8 : 4) + '">' + escapeHtml(draft.prompt) + '</textarea>' +
         micButtonHTML('new-task-prompt') +
       '</div>' +
-      (options ? '<div class="fold' + (draft.pullRequest || draft.waitsForTaskId ? '' : ' hidden') + '" id="fold-options">' + options + '</div>' : '') +
+      (options ? '<div class="fold' + (draft.pullRequest || draft.waitsForTaskId || draft.night ? '' : ' hidden') + '" id="fold-options">' + options + '</div>' : '') +
       '<div class="attach-strip" id="new-task-attach-strip">' + buildAttachStripHTML(modalAttachments, 'new-task') + '</div>' +
       '<div class="nt-label">' + escapeHtml(t('newTask.who')) + '</div>' +
       '<div class="agent-choices" id="agent-choices" role="radiogroup" aria-label="' + escapeHtml(t('newTask.who')) + '">' + agentChoices + '</div>' +
@@ -8821,12 +8975,14 @@
     var repoEl = document.getElementById('new-task-repo');
     var waitsForEl = document.getElementById('new-task-waits-for');
     var prEl = document.getElementById('new-task-pr');
+    var nightEl = document.getElementById('new-task-night');
     newTaskDraft = {
       title: titleEl ? titleEl.value : '',
       prompt: promptEl ? promptEl.value : '',
       repoName: repoEl ? repoEl.value : '',
       waitsForTaskId: waitsForEl ? waitsForEl.value : '',
-      pullRequest: prEl ? prEl.value : ''
+      pullRequest: prEl ? prEl.value : '',
+      night: !!(nightEl && nightEl.checked)
     };
   }
 
@@ -8933,6 +9089,8 @@
     if (repoEl && repoEl.value) body.repoName = repoEl.value;
     var waitsForEl = document.getElementById('new-task-waits-for');
     if (waitsForEl && waitsForEl.value) body.waitsForTaskId = waitsForEl.value;
+    var nightEl = document.getElementById('new-task-night');
+    if (nightEl && nightEl.checked) body.night = true;
     var prEl = document.getElementById('new-task-pr');
     var prNumber = prEl ? parseInt(prEl.value, 10) : 0;
     if (prNumber > 0) body.pullRequest = prNumber;
@@ -8967,9 +9125,18 @@
       }
       openTask(task.id);
     }).catch(function (e) {
-      errEl.textContent = (e instanceof ApiError && e.message) || t('newTask.errorCreateFailed');
+      errEl.textContent = wipMessage(e) || (e instanceof ApiError && e.message) || t('newTask.errorCreateFailed');
       errEl.classList.remove('hidden');
     });
+  }
+
+  // La limite d'encours se dit en français dans l'UI : le serveur rend un
+  // message court en anglais (règle des erreurs d'API), avec les deux nombres
+  // qui expliquent le refus.
+  function wipMessage(e) {
+    if (!(e instanceof ApiError) || !e.message) return '';
+    var m = /work in progress limit reached \((\d+) of (\d+)/.exec(e.message);
+    return m ? t('factory.wipReached', { load: m[1], limit: m[2] }) : '';
   }
 
   // Dépôts de projet (lignes éditables de l'onglet Dépôts). La création de
@@ -10357,6 +10524,7 @@
     { key: 'instructions', labelKey: 'project.tabInstructions' },
     { key: 'permissions', labelKey: 'project.tabPermissions' },
     { key: 'delivery', labelKey: 'project.tabDelivery' },
+    { key: 'factory', labelKey: 'factory.panel' },
     { key: 'danger', labelKey: 'project.tabDanger', danger: true }
   ];
 
@@ -10390,6 +10558,65 @@
     return panelHeadHTML('project.tabCheck', 'project.checkHint') +
       '<input id="project-edit-checkcmd" class="modal-input mono" aria-label="' + escapeHtml(t('project.checkCmd')) + '" placeholder="go test ./..." value="' + escapeHtml(projectDraft.checkCmd) + '">' +
       buildAutoconfSectionHTML(project);
+  }
+
+  // La fabrique : cinq réglages, chacun une phrase avec un champ plutôt qu'une
+  // case dans une grille. Un réglage qui agit sans qu'on le regarde doit se
+  // lire comme une promesse (voir docs/SPEC-FABRIQUE.md §4).
+  function buildProjectFactoryPanelHTML(project) {
+    var f = projectDraft.factory;
+    var rows = [
+      factoryRowHTML('factory.repairLabel', 'factory.repairHint',
+        '<input id="factory-repair" class="modal-input factory-num" type="number" min="0" max="3" inputmode="numeric" value="' + escapeHtml(String(f.repair)) + '">'),
+      factoryRowHTML('factory.wipLabel', 'factory.wipHint',
+        '<input id="factory-wip" class="modal-input factory-num" type="number" min="0" max="100" inputmode="numeric" value="' + escapeHtml(String(f.wip)) + '">'),
+      factoryRowHTML('factory.readBudgetLabel', 'factory.readBudgetHint',
+        '<input id="factory-read-budget" class="modal-input factory-num mono" placeholder="20m" value="' + escapeHtml(f.readBudget) + '">'),
+      factoryRowHTML('factory.autoAcceptLabel', 'factory.autoAcceptHint',
+        '<input id="factory-auto-accept" type="checkbox"' + (f.autoAccept ? ' checked' : '') + '>'),
+      factoryRowHTML('factory.nightLabel', 'factory.nightHint',
+        '<span class="factory-night">' +
+        '<span class="factory-night-sep">' + escapeHtml(t('factory.nightFrom')) + '</span>' +
+        '<input id="factory-night-from" class="modal-input factory-time mono" placeholder="23:00" value="' + escapeHtml(f.night.from) + '">' +
+        '<span class="factory-night-sep">' + escapeHtml(t('factory.nightTo')) + '</span>' +
+        '<input id="factory-night-to" class="modal-input factory-time mono" placeholder="07:00" value="' + escapeHtml(f.night.to) + '">' +
+        '<span class="factory-night-sep">' + escapeHtml(t('factory.nightMax')) + '</span>' +
+        '<input id="factory-night-max" class="modal-input factory-num" type="number" min="0" max="20" inputmode="numeric" value="' + escapeHtml(String(f.night.max)) + '">' +
+        '</span>')
+    ].join('');
+    // Éprouver un réglage de nuit sans veiller : une relève jouée tout de
+    // suite. N'apparaît que si la fournée est réglée et enregistrée.
+    var nightRun = (project.factory && project.factory.night && project.factory.night.from)
+      ? '<div class="factory-run"><button class="btn-outline" data-action="run-night-shift" data-project-id="' + project.id + '">' +
+        escapeHtml(t('factory.nightRun')) + '</button>' +
+        '<span id="factory-night-note" class="modal-note"></span></div>'
+      : '';
+    return panelHeadHTML('factory.panel', 'factory.intro') + rows + nightRun;
+  }
+
+  // Une ligne de la fabrique : la promesse, le champ, puis la précision en
+  // dessous. Le même gabarit pour les cinq, qu'il s'agisse d'un nombre, d'une
+  // durée, d'une case ou d'une fenêtre horaire.
+  function factoryRowHTML(labelKey, hintKey, inputHTML) {
+    return '<div class="factory-row">' +
+      '<div class="factory-row-top"><span class="factory-row-label">' + escapeHtml(t(labelKey)) + '</span>' +
+      '<span class="factory-row-input">' + inputHTML + '</span></div>' +
+      '<div class="factory-row-hint">' + escapeHtml(t(hintKey)) + '</div>' +
+      '</div>';
+  }
+
+  // La fournée jouée à la demande : le même geste que la relève de la Vigie,
+  // avec la réponse écrite sous le bouton plutôt que dans une modale.
+  function runNightShift(projectId) {
+    var note = document.getElementById('factory-night-note');
+    api('/api/projects/' + projectId + '/factory/night', { method: 'POST', body: { confirm: true } })
+      .then(function (res) {
+        if (!note) return;
+        note.textContent = res.started ? t('factory.nightRunDone', { n: res.started }) : t('factory.nightRunNone');
+      })
+      .catch(function (e) {
+        if (note) note.textContent = (e instanceof ApiError && e.message) || '';
+      });
   }
 
   function buildProjectPreviewPanelHTML(project) {
@@ -10491,6 +10718,7 @@
     if (projectModalTab === 'instructions') return buildProjectInstructionsPanelHTML();
     if (projectModalTab === 'permissions') return buildProjectPermissionsPanelHTML();
     if (projectModalTab === 'delivery') return buildDeliveryPanelHTML(project);
+    if (projectModalTab === 'factory') return buildProjectFactoryPanelHTML(project);
     if (projectModalTab === 'danger') return buildProjectDangerPanelHTML(project);
     return buildProjectGeneralPanelHTML();
   }
@@ -10559,8 +10787,31 @@
     if (reuseEl) projectDraft.reuseDependencies = reuseEl.checked;
     var sharedEl = document.getElementById('project-shared-cache');
     if (sharedEl) projectDraft.sharedCache = sharedEl.checked;
+    captureFactoryFromDOM();
     captureRepoRowsFromDOM();
     captureLinksFromDOM();
+  }
+
+  // Le panneau de la fabrique n'est dans le DOM que quand il est ouvert : ses
+  // champs ne sont relus que là, comme les autres panneaux.
+  function captureFactoryFromDOM() {
+    var from = document.getElementById('factory-night-from');
+    if (!from) return;
+    var num = function (id) {
+      var el = document.getElementById(id);
+      var n = el ? parseInt(el.value, 10) : 0;
+      return isNaN(n) || n < 0 ? 0 : n;
+    };
+    var budget = document.getElementById('factory-read-budget');
+    var auto = document.getElementById('factory-auto-accept');
+    var to = document.getElementById('factory-night-to');
+    projectDraft.factory = {
+      repair: num('factory-repair'),
+      wip: num('factory-wip'),
+      readBudget: budget ? budget.value.trim() : '',
+      autoAccept: !!(auto && auto.checked),
+      night: { from: from.value.trim(), to: to ? to.value.trim() : '', max: num('factory-night-max') }
+    };
   }
 
   function setProjectTab(tabKey) {
@@ -10570,6 +10821,20 @@
     projectModalTab = tabKey;
     var body = document.getElementById('project-modal-body');
     if (body) body.innerHTML = buildProjectModalBodyHTML(project);
+  }
+
+  // Un projet d'avant la fabrique n'a pas le champ : le brouillon part de zéro
+  // partout, ce qui veut dire « éteint ».
+  function factoryDraftOf(project) {
+    var f = project.factory || {};
+    var night = f.night || {};
+    return {
+      repair: f.repair || 0,
+      wip: f.wip || 0,
+      readBudget: f.readBudget || '',
+      autoAccept: !!f.autoAccept,
+      night: { from: night.from || '', to: night.to || '', max: night.max || 0 }
+    };
   }
 
   function openEditProjectModal(initialTab, projectId) {
@@ -10588,7 +10853,8 @@
       permissionProfiles: (project.permissionProfiles || []).slice(),
       reuseDependencies: !!project.reuseDependencies,
       sharedCache: !!project.sharedCache,
-      mode: (project.delivery && project.delivery.mode) || 'pr'
+      mode: (project.delivery && project.delivery.mode) || 'pr',
+      factory: factoryDraftOf(project)
     };
     var repos = (project.repos && project.repos.length) ? project.repos : [{ name: '', path: '' }];
     modalRepos = repos.map(function (r) {
@@ -10637,7 +10903,8 @@
       permissionProfiles: projectDraft.permissionProfiles.slice(),
       reuseDependencies: projectDraft.reuseDependencies, sharedCache: projectDraft.sharedCache,
       links: linksToBody(links),
-      delivery: { mode: projectDraft.mode, target: projectDraft.target.trim() }
+      delivery: { mode: projectDraft.mode, target: projectDraft.target.trim() },
+      factory: projectDraft.factory
     };
     api('/api/projects/' + projectId, { method: 'PATCH', body: body }).then(function (project) {
       upsertProject(project);
@@ -11719,6 +11986,9 @@
       case 'run-check': runTaskCheck(el.getAttribute('data-task-id')); break;
       case 'toggle-check-log': toggleCheckLog(el.getAttribute('data-task-id')); break;
       case 'refuse-task': doCancelTask(el.getAttribute('data-task-id')); break;
+      case 'open-refuse-modal': openRefuseModal(el.getAttribute('data-task-id')); break;
+      case 'submit-refuse': submitRefuse(el.getAttribute('data-task-id')); break;
+      case 'run-night-shift': runNightShift(el.getAttribute('data-project-id')); break;
       case 'ask-rebase': askRebase(el.getAttribute('data-task-id')); break;
       case 'open-ship-modal': openShipModal(el.getAttribute('data-card-id')); break;
       case 'submit-ship': submitShip(el.getAttribute('data-card-id')); break;

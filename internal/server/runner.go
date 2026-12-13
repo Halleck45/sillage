@@ -106,7 +106,11 @@ type Runner struct {
 	runWG sync.WaitGroup
 	// worktreeBusy dit si une recette tourne dans un worktree (posé par Server).
 	worktreeBusy func(dir string) bool
-	cacheWG      sync.WaitGroup // effacements de caches de paquets en cours
+	// autoAccept confie une tâche à la fabrique, qui décide seule si elle peut
+	// entrer dans la branche du chantier (factory.go, posé par Server). Nil :
+	// l'acceptation automatique n'existe pas, et rien n'est tenté.
+	autoAccept func(taskID string)
+	cacheWG    sync.WaitGroup // effacements de caches de paquets en cours
 
 	// checks : vérification projet en cours par tâche (check.go), protégé par
 	// mu. checkWG est son pendant de runWG pour les tests.
@@ -137,6 +141,7 @@ func NewRunner(store *Store, hub *Hub) *Runner {
 // plus (voir withAttachmentPaths).
 func (r *Runner) Message(taskID, text string, atts ...Attachment) (queued bool, err error) {
 	r.resetPeerRounds(taskID)
+	r.resetRepairs(taskID)
 	r.mu.Lock()
 	_, running := r.procs[taskID]
 	if running {
@@ -332,7 +337,7 @@ func (r *Runner) startQueued(taskID, text string) {
 // markerPrefixes liste les préfixes des messages marqueurs posés par le
 // backend (le frontend les remplace par une ligne système localisée). Ce ne
 // sont pas des tours de conversation : ils sont exclus du transcript rejoué.
-var markerPrefixes = []string{"[restarted:", "[reassigned:", "[accepted:", "[auto-accepted:", "[merge-conflict:", "[tool-denied:", "[interrupted:", "[peer-limit:"}
+var markerPrefixes = []string{"[restarted:", "[reassigned:", "[accepted:", "[auto-accepted:", "[factory-accepted:", "[merge-conflict:", "[tool-denied:", "[interrupted:", "[peer-limit:", "[repair:", "[repair-limit:"}
 
 func isMarkerMessage(text string) bool {
 	for _, prefix := range markerPrefixes {
@@ -426,6 +431,7 @@ func (r *Runner) RestartTask(taskID string) (Task, Message, error) {
 		t.LiveActivity = nil
 		t.Unread = false
 		t.Peer = nil
+		t.Repairs = 0
 	}); err != nil {
 		return Task{}, Message{}, err
 	}
@@ -474,8 +480,11 @@ func (r *Runner) Interrupt(taskID string) (Task, error) {
 // Cancel annule une tâche (autorisé depuis running/review/ready, voir
 // Store.CancelTask). Si elle est en cours d'exécution, l'agent est interrompu
 // au préalable (même mécanique qu'Interrupt) avant de passer au statut final
-// "cancelled" (et non "review").
-func (r *Runner) Cancel(taskID string) (Task, error) {
+// "cancelled" (et non "review"). reason est le motif du refus, facultatif :
+// gardé sur la tâche, il part ensuite dans le contexte des agents du projet
+// (voir Store.ProjectLessons), ce qui est la seule façon qu'un refus apprenne
+// quelque chose à quelqu'un.
+func (r *Runner) Cancel(taskID, reason string) (Task, error) {
 	task, ok := r.store.GetTask(taskID)
 	if !ok {
 		return Task{}, fmt.Errorf("task not found")
@@ -497,6 +506,13 @@ func (r *Runner) Cancel(taskID string) (Task, error) {
 	updated, err := r.store.CancelTask(taskID)
 	if err != nil {
 		return Task{}, err
+	}
+	if reason = strings.TrimSpace(reason); reason != "" {
+		if t, err := r.store.PatchTask(taskID, func(t *Task) {
+			t.CancelReason = truncate(reason, factoryLessonMax)
+		}); err == nil {
+			updated = t
+		}
 	}
 	r.publishTask(updated)
 	r.publishCards(updated.ProjectID)
@@ -725,7 +741,9 @@ func (r *Runner) run(task Task, agent Agent, handle *procHandle, cliInput string
 	project, _ := r.store.GetProject(task.ProjectID)
 	card, _ := r.store.GetCard(task.CardID)
 	note := r.seedTaskDependencies(task, project, handle.interrupted.Load)
-	project.ContextPrompt = joinNonEmpty(project.ContextPrompt, note)
+	// Les motifs des refus récents partent avec le contexte du projet : ce que
+	// l'humain a rejeté ici, et pourquoi (voir ProjectLessons).
+	project.ContextPrompt = joinNonEmpty(project.ContextPrompt, note, r.factoryContext(task.ProjectID))
 	runtime, runtimeErr := preparePermissionRuntime(r.store.DataDir(), task, project)
 
 	var runErr error
