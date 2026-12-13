@@ -792,7 +792,11 @@ type State struct {
 	Lan       LanStatus       `json:"lan"`
 	// Autoconfigs : les autoconfigurations de projet en cours ou à relire.
 	Autoconfigs []AutoconfigRun `json:"autoconfigs"`
-	Tokens      struct {
+	// ReadPlan dit si cribelo répond sur cette machine. Calculé à chaque
+	// requête et jamais persisté, comme AgentOut.Warning : sans lui, le budget
+	// de lecture serait un réglage qui ne fait rien sans dire pourquoi.
+	ReadPlan bool `json:"readPlan"`
+	Tokens   struct {
 		Global Tokens `json:"global"`
 	} `json:"tokens"`
 }

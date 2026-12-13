@@ -332,7 +332,7 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 |---|---|---|---|
 | POST | `/api/login` | `{password}` | 204 ou 401 `{error}` |
 | POST | `/api/logout` | | 204 |
-| GET | `/api/state` | | `{projects, cards, tasks, agents, workspace, settings, previews, update, signals, watch, lan, autoconfigs:[AutoconfigRun], tokens:{global:Tokens}}` |
+| GET | `/api/state` | | `{projects, cards, tasks, agents, workspace, settings, previews, update, signals, watch, lan, autoconfigs:[AutoconfigRun], readPlan:bool, tokens:{global:Tokens}}`. `readPlan` dit si `cribelo` répond sur la machine : calculé à chaque requête, jamais persisté (comme `AgentOut.warning`) |
 | PUT | `/api/projects/{id}/watch` | `{enabled, agentId?}` | ProjectOut (voir "Vigie" ; `agentId` vide = l'analyste déjà choisi, sinon le premier agent claude, codex puis fake sans avertissement ; 400 `"this agent cannot analyze"` pour tout autre CLI) |
 | POST | `/api/watch/check` | | 202 (relève immédiate, en tâche de fond) |
 | POST | `/api/projects/{id}/upkeep` | | 202 : redemande la veille d'entretien du projet (remet `watch.upkeepAt` à null) et lance une relève ; 400 si la Vigie est coupée |
@@ -439,7 +439,7 @@ Après chaque exécution, si [cribelo](https://github.com/cribelo/cribelo) est d
 
 Trois partis pris : la sortie **n'est pas parsée** (c'est un texte écrit pour être lu, pas un format documenté) ; cribelo absent n'est pas une erreur, il n'y a simplement pas de plan ; et un code de sortie inattendu (version trop ancienne, dépôt illisible) garde le texte comme plan sans rendre la porte rouge, parce qu'une porte qui ne sait pas mesurer ne doit pas peser sur une acceptation. Sans texte, aucune porte n'est ajoutée.
 
-`POST /api/tasks/{id}/check` relance les deux portes ensemble ; un projet sans `checkCmd` **et** sans cribelo répond 400 `project has no check command`.
+`POST /api/tasks/{id}/check` relance les deux portes ensemble ; un projet sans `checkCmd` **et** sans cribelo répond 400 `project has no check command`. Côté UI, `readPlan` de `GET /api/state` dit si cribelo répond, pour que le réglage annonce qu'il ne mesurera rien au lieu de rester muet.
 
 #### `autoAccept` : acceptation par exception
 

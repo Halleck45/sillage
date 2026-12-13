@@ -376,6 +376,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 	state.Watch = s.WatchStatus()
 	state.Lan = s.LanStatus()
 	state.Autoconfigs = s.autoconf.list()
+	state.ReadPlan = hasReadPlan()
 	writeJSON(w, http.StatusOK, state)
 }
 

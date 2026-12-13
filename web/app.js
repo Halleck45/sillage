@@ -538,6 +538,7 @@
       'factory.wipHint': 'Tâches à relire ou en cours. Au-delà, lancer une tâche est refusé. 0 : aucune limite.',
       'factory.readBudgetLabel': 'Budget de lecture d\'une tâche',
       'factory.readBudgetHint': 'Une durée (20m, 1h). Le plan de relecture vient de cribelo ; vide, il reste affiché sans servir de porte.',
+      'factory.readBudgetMissing': 'cribelo ne répond pas sur cette machine : ni plan, ni budget, tant qu\'il n\'est pas installé.',
       'factory.autoAcceptLabel': 'Accepter sans moi ce qui est vert et approuvé',
       'factory.autoAcceptHint': 'Il faut un relecteur, son feu vert, et toutes les portes vertes sur le même travail. Fusion locale : livrer reste votre geste.',
       'factory.nightLabel': 'Fournée de nuit',
@@ -1543,6 +1544,7 @@
       'factory.wipHint': 'Tasks in review or running. Beyond that, starting a task is refused. 0: no limit.',
       'factory.readBudgetLabel': 'Reading budget for one task',
       'factory.readBudgetHint': 'A duration (20m, 1h). The reading plan comes from cribelo; empty, it still shows but gates nothing.',
+      'factory.readBudgetMissing': 'cribelo does not answer on this machine: no plan and no budget until it is installed.',
       'factory.autoAcceptLabel': 'Accept without me what is green and approved',
       'factory.autoAcceptHint': 'Needs a reviewer, its approval, and every gate green on the same work. Local merge: shipping stays your move.',
       'factory.nightLabel': 'Night shift',
@@ -2076,6 +2078,7 @@
     projects: [], cards: [], tasks: [], agents: [],
     signals: [], watch: {}, // Vigie : signaux actifs et état du veilleur
     autoconfigs: {}, // configurations automatiques en cours ou à relire, par projet
+    readPlan: true, // cribelo répond : sinon le budget de lecture le dit (voir GET /api/state)
     claudeSessions: {}, // sessions Claude Code hors Sillage, par projet : {at, list}
     targetStatus: {},   // retard de la branche de destination, par projet : {at, repos, updating, error}
     vigieError: '',
@@ -2431,6 +2434,7 @@
     state.signals = data.signals || [];
     state.watch = data.watch || {};
     state.lan = data.lan || {};
+    state.readPlan = !!data.readPlan;
     state.autoconfigs = {};
     (data.autoconfigs || []).forEach(function (r) { state.autoconfigs[r.projectId] = r; });
     state.workspace = data.workspace || state.workspace || null;
@@ -7934,12 +7938,12 @@
     var plan = readPlanOf(task);
     if (!plan || !plan.output) return '';
     if (plan.sha && task.workSha && plan.sha !== task.workSha) return '';
-    return terminalHTML({
+    return '<div class="read-plan">' + terminalHTML({
       status: plan.ok ? 'ok' : 'fail',
       title: t('readPlan.title'),
       statusText: plan.ok ? '' : t('readPlan.over'),
       body: ansiToHTML(plan.output)
-    });
+    }) + '</div>';
   }
 
   function buildDiffHTML(task) {
@@ -8351,10 +8355,12 @@
       '<button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
       '<div class="modal-sub">#' + task.ref + ' ' + escapeHtml(task.title) + '</div>' +
       '<div class="modal-label">' + escapeHtml(t('refuse.why')) + '</div>' +
-      '<textarea id="refuse-reason" class="modal-textarea" rows="2" placeholder="' + escapeHtml(t('refuse.placeholder')) + '"></textarea>' +
+      // Un champ d'une ligne, pas une zone de texte : c'est une ligne qu'on
+      // demande, et Entrée y valide (voir onModalKeydown).
+      '<input id="refuse-reason" class="modal-input" placeholder="' + escapeHtml(t('refuse.placeholder')) + '">' +
       '<div class="modal-note">' + escapeHtml(t('refuse.hint')) + '</div>' +
       '<div class="modal-foot">' +
-      '<button class="btn-outline" data-action="submit-refuse" data-task-id="' + task.id + '">' + escapeHtml(t('refuse.submit')) + '</button>' +
+      '<button class="btn-outline" data-primary data-action="submit-refuse" data-task-id="' + task.id + '">' + escapeHtml(t('refuse.submit')) + '</button>' +
       '</div></div>');
     var el = document.getElementById('refuse-reason');
     if (el) el.focus();
@@ -10570,8 +10576,11 @@
         '<input id="factory-repair" class="modal-input factory-num" type="number" min="0" max="3" inputmode="numeric" value="' + escapeHtml(String(f.repair)) + '">'),
       factoryRowHTML('factory.wipLabel', 'factory.wipHint',
         '<input id="factory-wip" class="modal-input factory-num" type="number" min="0" max="100" inputmode="numeric" value="' + escapeHtml(String(f.wip)) + '">'),
+      // Sans cribelo sur la machine, le budget ne mesure rien : le dire ici
+      // plutôt que de laisser un réglage muet (voir state.readPlan).
       factoryRowHTML('factory.readBudgetLabel', 'factory.readBudgetHint',
-        '<input id="factory-read-budget" class="modal-input factory-num mono" placeholder="20m" value="' + escapeHtml(f.readBudget) + '">'),
+        '<input id="factory-read-budget" class="modal-input factory-num mono" placeholder="20m" value="' + escapeHtml(f.readBudget) + '">',
+        state.readPlan ? '' : '<div class="modal-note modal-note-warning">' + escapeHtml(t('factory.readBudgetMissing')) + '</div>'),
       factoryRowHTML('factory.autoAcceptLabel', 'factory.autoAcceptHint',
         '<input id="factory-auto-accept" type="checkbox"' + (f.autoAccept ? ' checked' : '') + '>'),
       factoryRowHTML('factory.nightLabel', 'factory.nightHint',
@@ -10597,11 +10606,12 @@
   // Une ligne de la fabrique : la promesse, le champ, puis la précision en
   // dessous. Le même gabarit pour les cinq, qu'il s'agisse d'un nombre, d'une
   // durée, d'une case ou d'une fenêtre horaire.
-  function factoryRowHTML(labelKey, hintKey, inputHTML) {
+  function factoryRowHTML(labelKey, hintKey, inputHTML, noteHTML) {
     return '<div class="factory-row">' +
       '<div class="factory-row-top"><span class="factory-row-label">' + escapeHtml(t(labelKey)) + '</span>' +
       '<span class="factory-row-input">' + inputHTML + '</span></div>' +
       '<div class="factory-row-hint">' + escapeHtml(t(hintKey)) + '</div>' +
+      (noteHTML || '') +
       '</div>';
   }
 
@@ -12095,9 +12105,11 @@
 
   var AGENT_ARROW_KEYS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-  // Bouton de validation d'une modale : le vert du pied, quelle que soit l'action.
+  // Bouton de validation d'une modale : le vert du pied, quelle que soit
+  // l'action. Une modale dont l'action ne se peint pas en vert (refuser) le
+  // marque d'un data-primary : sans quoi Entrée n'y validerait rien.
   function primarySubmitButton(modal) {
-    return modal.querySelector('.modal-foot .btn-green');
+    return modal.querySelector('.modal-foot .btn-green, .modal-foot [data-primary]');
   }
 
   // Raccourcis actifs dans une modale : validation, validation en série,
