@@ -225,6 +225,40 @@ var permissionProfiles = []permissionProfile{
 			"Bash(docker build --push:*)", "Bash(docker buildx build --push:*)",
 		},
 	},
+	{
+		// Piloter un navigateur pour vérifier son travail : les lanceurs
+		// (Playwright, Cypress, chromedriver) et les binaires Chrome/Chromium
+		// eux-mêmes. Les navigateurs téléchargés pèsent plusieurs centaines de
+		// Mo : le cache les sort du worktree, donc du diff, et sa part
+		// « téléchargements » se partage au niveau du projet.
+		// Deux limites à dire franchement, car ce profil est un choix humain :
+		//   - un navigateur a le réseau, et lancé sans --user-data-dir il ouvre
+		//     le profil par défaut de l'utilisateur, avec ses cookies et ses
+		//     sessions. Aucun refus par préfixe ne peut l'empêcher : les options
+		//     viennent après le binaire, dans n'importe quel ordre ;
+		//   - ce profil ne refuse donc que ce qu'un préfixe attrape vraiment,
+		//     `playwright install-deps`, qui installe des paquets système avec
+		//     sudo, hors du worktree comme hors du cache.
+		ID:     "browser",
+		Shared: []string{"CYPRESS_CACHE_FOLDER", "PLAYWRIGHT_BROWSERS_PATH", "PUPPETEER_CACHE_DIR"},
+		AllowedTools: []string{
+			"Bash(playwright:*)", "Bash(npx playwright:*)",
+			"Bash(cypress:*)", "Bash(npx cypress:*)",
+			"Bash(chromedriver:*)", "Bash(chrome-headless-shell:*)",
+			"Bash(chrome:*)", "Bash(chromium:*)", "Bash(chromium-browser:*)",
+			"Bash(google-chrome:*)", "Bash(google-chrome-stable:*)",
+		},
+		Denied: []string{
+			"Bash(playwright install-deps:*)", "Bash(npx playwright install-deps:*)",
+		},
+		Environment: func(root string) map[string]string {
+			return map[string]string{
+				"CYPRESS_CACHE_FOLDER":     filepath.Join(root, "cypress"),
+				"PLAYWRIGHT_BROWSERS_PATH": filepath.Join(root, "playwright"),
+				"PUPPETEER_CACHE_DIR":      filepath.Join(root, "puppeteer"),
+			}
+		},
+	},
 }
 
 func permissionProfileByID(id string) (permissionProfile, bool) {
