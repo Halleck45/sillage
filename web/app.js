@@ -10314,6 +10314,13 @@
     });
     autoconfApplied[projectId] = true;
     markProjectDraftDirty();
+    // Le panneau est reconstruit depuis le brouillon, pas seulement la section
+    // de la proposition : sans cela les champs et les cases à cocher gardent
+    // leur ancienne valeur, et le prochain Enregistrer la relit du DOM, donc
+    // écrase ce qu'on vient de reprendre.
+    var body = document.getElementById('project-modal-body');
+    var project = state.projectsById[projectId];
+    if (body && project) body.innerHTML = buildProjectModalBodyHTML(project);
     refreshAutoconfUI(projectId);
   }
 
@@ -10384,8 +10391,9 @@
       buildLinksSectionHTML();
   }
 
-  // La configuration automatique propose la vérification comme la recette :
-  // elle se tient sous les champs qu'elle remplit, sur ces deux panneaux.
+  // La configuration automatique propose la vérification, la recette et les
+  // profils de permissions : elle se tient sous les champs qu'elle remplit, sur
+  // ces trois panneaux.
   function buildProjectCheckPanelHTML(project) {
     return panelHeadHTML('project.tabCheck', 'project.checkHint') +
       '<input id="project-edit-checkcmd" class="modal-input mono" aria-label="' + escapeHtml(t('project.checkCmd')) + '" placeholder="go test ./..." value="' + escapeHtml(projectDraft.checkCmd) + '">' +
@@ -10443,7 +10451,7 @@
       '<div class="modal-note">' + escapeHtml(t('project.sharedCacheHint')) + '</div></div>';
   }
 
-  function buildProjectPermissionsPanelHTML() {
+  function buildProjectPermissionsPanelHTML(project) {
     var selected = projectDraft.permissionProfiles || [];
     var cards = PERMISSION_PROFILES.map(function (profile) {
       var checked = selected.indexOf(profile.id) >= 0;
@@ -10459,7 +10467,8 @@
       '<div class="choice-cards choice-cards-grid permission-profile-cards">' + cards + '</div>' +
       '<label class="modal-label panel-group" for="project-allowed-tools">' + escapeHtml(t('project.allowedTools')) + '</label>' +
       '<textarea id="project-allowed-tools" class="modal-textarea mono" rows="4" placeholder="' + escapeHtml(t('project.allowedToolsPlaceholder')) + '">' + escapeHtml(projectDraft.allowedTools) + '</textarea>' +
-      '<div class="modal-note">' + escapeHtml(t('project.allowedToolsHint')) + '</div>';
+      '<div class="modal-note">' + escapeHtml(t('project.allowedToolsHint')) + '</div>' +
+      buildAutoconfSectionHTML(project);
   }
 
   function refreshPermissionProfileCards() {
@@ -10489,7 +10498,7 @@
     if (projectModalTab === 'check') return buildProjectCheckPanelHTML(project);
     if (projectModalTab === 'preview') return buildProjectPreviewPanelHTML(project);
     if (projectModalTab === 'instructions') return buildProjectInstructionsPanelHTML();
-    if (projectModalTab === 'permissions') return buildProjectPermissionsPanelHTML();
+    if (projectModalTab === 'permissions') return buildProjectPermissionsPanelHTML(project);
     if (projectModalTab === 'delivery') return buildDeliveryPanelHTML(project);
     if (projectModalTab === 'danger') return buildProjectDangerPanelHTML(project);
     return buildProjectGeneralPanelHTML();

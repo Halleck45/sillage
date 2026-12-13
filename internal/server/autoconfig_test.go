@@ -3,6 +3,8 @@ package server
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -29,7 +31,13 @@ func TestExtractAutoconfigSanitizes(t *testing.T) {
 
 func TestAutoconfigProposesWithoutSaving(t *testing.T) {
 	srv := newTestServer(t)
-	p, err := srv.store.AddProject("widget", "", "", []Repo{{Name: "widget", Path: t.TempDir()}}, nil, nil)
+	dir := t.TempDir()
+	// L'agent simulé propose la pile go ; le package.json du dépôt ajoute node,
+	// que Sillage lit lui-même (detectPermissionProfiles).
+	if err := os.WriteFile(filepath.Join(dir, "package.json"), []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	p, err := srv.store.AddProject("widget", "", "", []Repo{{Name: "widget", Path: dir}}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,6 +63,9 @@ func TestAutoconfigProposesWithoutSaving(t *testing.T) {
 	}
 	if run.Proposal.CheckCmd == "" || len(run.Proposal.Repos) != 1 || run.Proposal.Repos[0].PreviewCmd == "" {
 		t.Fatalf("proposition incomplète : %+v", run.Proposal)
+	}
+	if strings.Join(run.Proposal.PermissionProfiles, ",") != "node,go" {
+		t.Fatalf("profils attendus node,go, reçu %v", run.Proposal.PermissionProfiles)
 	}
 	if len(run.Steps) == 0 {
 		t.Fatal("les étapes de l'agent doivent être remontées")
