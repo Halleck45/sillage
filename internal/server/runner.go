@@ -517,6 +517,9 @@ func (r *Runner) Cancel(taskID, reason string) (Task, error) {
 		}); err == nil {
 			updated = t
 		}
+		// Le motif rejoint aussi le journal des décisions du projet, qui, lui,
+		// survit à la suppression de la tâche (voir decisions.go).
+		r.store.AppendDecision(updated.ProjectID, updated.Title, reason)
 	}
 	r.publishTask(updated)
 	r.publishCards(updated.ProjectID)

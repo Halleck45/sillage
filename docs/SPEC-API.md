@@ -374,6 +374,8 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 | POST | `/api/projects/{id}/sources` | `{kind, url, label}` | ProjectOut : ajoute une source de veille (voir « Veille d'écosystème »). 400 `"unknown source kind"`, `"the source url must be http(s)"`, `"the source needs a label"`, `"this source is already watched"` (même URL, casse ignorée) ou `"too many sources"` (12 par projet) |
 | DELETE | `/api/projects/{id}/sources/{sourceId}` | | ProjectOut : retire la source. Les constats qu'elle a produits restent : ils ont été jugés |
 | PUT | `/api/projects/{id}/incidents` | `Incidents` (sans jeton) | ProjectOut : règle le suivi d'erreurs de production (voir « Erreurs de production »). `provider` vide le retire. 400 `"unknown incident provider"`, `"the incident tracker needs an organization"` ou `"the incident tracker url must be http(s)"`. Changer de seuil garde `lastSeenAt` (tant que fournisseur et organisation ne changent pas) : régler ne fait pas remonter l'historique |
+| GET | `/api/projects/{id}/decisions` | | `{text}` : le journal des décisions du projet (markdown), vide s'il n'existe pas. Voir « Décisions écartées » |
+| PUT | `/api/projects/{id}/decisions` | `{text}` | `{text}` : remplace le journal, un texte vide efface le fichier. 400 `"the decisions log is too long"` (20 000 caractères) |
 | GET | `/api/projects/{id}/target-status` | | `{repos:[TargetStatus]}` : retard de la branche de destination locale sur `origin` (voir « Branche de destination en retard ») |
 | POST | `/api/projects/{id}/target-status/update` | | `{repos:[TargetStatus]}` : avance en fast-forward chaque destination en retard. **Aucune confirmation** : local, rien n'est poussé |
 | GET | `/api/projects/{id}/claude-sessions` | | `{sessions:[ClaudeSession]}` : les sessions Claude Code interactives lancées dans un dépôt du projet (voir « Sessions Claude Code ») |
@@ -498,6 +500,12 @@ La décision est reprise à deux moments : à la fin d'une vérification et à l
 #### Les motifs de refus
 
 `POST /api/tasks/{id}/cancel` accepte un `reason` facultatif, gardé dans `Task.cancelReason` (300 caractères au plus). Les cinq derniers motifs du projet, les plus récents d'abord, accompagnent le contexte transmis aux agents de ce projet, sous un intitulé qui dit ce qu'ils sont : du travail refusé ici, et pourquoi. Un refus sans motif ne compte pas. Rien n'est synthétisé par un modèle : ce sont les mots de l'humain, tels quels.
+
+#### Décisions écartées
+
+Le même motif rejoint un markdown par projet, `<dataDir>/decisions/<projectId>.md`, qui lui survit à la suppression de la tâche et dépasse les cinq derniers refus. Une ligne `- <date> — <titre de la tâche>: <motif>`, posée **en tête** du fichier (sous l'en-tête et au-dessus des lignes existantes, les plus récentes d'abord), jamais deux fois la même. Le fichier entier, borné à 6 000 caractères (le début, là où sont les règles durables ; la coupe se voit, `[…]`), accompagne le contexte des agents du projet à côté des motifs de refus.
+
+Il se relit et se corrige : `GET` et `PUT /api/projects/{id}/decisions`, un champ de l'onglet « Instructions » des réglages du projet, ou n'importe quel éditeur de texte, puisque c'est un fichier. Un `PUT` vide efface le fichier. Les journaux sont versionnés par l'espace de travail, comme `state.json` (`decisions/` est suivi par `git add`). Aucun agent ne rédige ces lignes : l'humain les a écrites au moment du refus, c'est-à-dire au moment où il était le plus précis.
 
 #### Démarrage différé d'une tâche
 
@@ -829,7 +837,7 @@ Un dépôt en échec n'annule pas les autres : chaque ligne porte sa propre erre
 
 ### Espace de travail (synchronisation git de dataDir)
 
-Le répertoire de données (dataDir) peut devenir un dépôt git optionnel, pour sauvegarder/synchroniser `state.json`, `config.json` et `.gitignore` (seuls fichiers versionnés ; `.gitignore` exclut `worktrees/`, `attachments/`, `package-cache/`, `agent-homes/` et `*.tmp`). Un commit local est tenté silencieusement si git est activé, throttlé à au plus un par quart d'heure (`workspaceCommitInterval`) : chaque commit stocke un blob complet de `state.json`, et un agent qui travaille déclenche plusieurs sauvegardes par seconde. La sauvegarde de `state.json` elle-même reste atomique et immédiate à chaque mutation ; le commit n'est qu'un point de restauration. Le dépôt de l'espace de travail est configuré en `gc.auto 256` pour que git compacte souvent. Jamais de push automatique en dehors de la synchronisation automatique optionnelle (`autoSync`, voir ci-dessous), qui reste désactivée par défaut.
+Le répertoire de données (dataDir) peut devenir un dépôt git optionnel, pour sauvegarder/synchroniser `state.json`, `config.json`, `.gitignore` et `decisions/` (seuls fichiers versionnés ; `.gitignore` exclut `worktrees/`, `attachments/`, `package-cache/`, `agent-homes/` et `*.tmp`). Un commit local est tenté silencieusement si git est activé, throttlé à au plus un par quart d'heure (`workspaceCommitInterval`) : chaque commit stocke un blob complet de `state.json`, et un agent qui travaille déclenche plusieurs sauvegardes par seconde. La sauvegarde de `state.json` elle-même reste atomique et immédiate à chaque mutation ; le commit n'est qu'un point de restauration. Le dépôt de l'espace de travail est configuré en `gc.auto 256` pour que git compacte souvent. Jamais de push automatique en dehors de la synchronisation automatique optionnelle (`autoSync`, voir ci-dessous), qui reste désactivée par défaut.
 
 - `mode:"local"` : marque `setupDone`, aucun git. Refusé (400) si déjà fait.
 - `mode:"init"` : `git init` (branche main), écrit `.gitignore`, premier commit ; `remote` optionnel (`git remote add`, jamais de push). Rejouable plus tard (depuis les réglages) pour activer git sur un espace resté local, même si `setupDone` est déjà vrai.

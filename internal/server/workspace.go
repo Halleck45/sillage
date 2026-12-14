@@ -11,7 +11,8 @@ import (
 )
 
 // workspaceGitignore est le contenu figé du .gitignore de l'espace de
-// travail : seuls state.json, config.json et .gitignore sont versionnés.
+// travail : seuls state.json, config.json, .gitignore et les journaux de
+// décisions (decisions/) sont versionnés.
 const workspaceGitignore = "worktrees/\nattachments/\npackage-cache/\nagent-homes/\n*.tmp\n"
 
 // WorkspaceGitEnabled indique si dataDir est initialisé comme dépôt git.
@@ -53,12 +54,14 @@ func WorkspaceLastCommitAt(dataDir string) *time.Time {
 	return &t
 }
 
-// workspaceTrackedFiles retourne, parmi state.json/config.json/.gitignore,
-// ceux qui existent réellement sur disque dans dataDir : `git add` échoue si
-// on lui passe un chemin inexistant (ex : config.json absent quand
-// SILLAGE_PASSWORD est utilisée, qui ne l'écrit jamais sur disque).
+// workspaceTrackedFiles retourne, parmi state.json/config.json/.gitignore et le
+// dossier des journaux de décisions, ceux qui existent réellement sur disque
+// dans dataDir : `git add` échoue si on lui passe un chemin inexistant (ex :
+// config.json absent quand SILLAGE_PASSWORD est utilisée, qui ne l'écrit jamais
+// sur disque). Aucun secret n'entre ici : les jetons des connecteurs viennent de
+// l'environnement, jamais du dossier de données.
 func workspaceTrackedFiles(dataDir string) []string {
-	candidates := []string{"state.json", "config.json", ".gitignore"}
+	candidates := []string{"state.json", "config.json", ".gitignore", "decisions"}
 	var out []string
 	for _, name := range candidates {
 		if _, err := os.Stat(filepath.Join(dataDir, name)); err == nil {

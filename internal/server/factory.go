@@ -511,7 +511,10 @@ func (s *Server) handleFactoryNightRun(w http.ResponseWriter, r *http.Request) {
 }
 
 // factoryContext assemble ce que la fabrique ajoute au contexte d'un projet :
-// les motifs des refus récents. Appelé à chaque exécution d'agent (runner.go).
+// les motifs des refus récents, puis le journal des décisions. Les deux se
+// recoupent sur les refus récents, et c'est voulu : les motifs sont les mots
+// exacts des cinq derniers, le journal porte ce que l'humain a gardé et réécrit.
+// Appelé à chaque exécution d'agent (runner.go).
 func (r *Runner) factoryContext(projectID string) string {
-	return r.store.ProjectLessons(projectID)
+	return joinNonEmpty(r.store.ProjectLessons(projectID), r.store.decisionsContext(projectID))
 }

@@ -2,8 +2,9 @@
 
 Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fait foi sur les détails.
 Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
-écartées (§9). Les lots 1 (§3.1, la veille d'écosystème), 2 (§3.5, la conformité) et 3 (§3.2, les
-erreurs de production) sont implémentés ; le reste ne l'est pas.
+écartées (§9). Les lots 1 (§3.1, la veille d'écosystème), 2 (§3.5, la conformité), 3 (§3.2, les
+erreurs de production) et 4 (§3.3, la mémoire des décisions) sont implémentés ; le reste ne l'est
+pas.
 
 ## 1. Le problème
 
@@ -134,11 +135,16 @@ Un markdown par projet, `<dataDir>/decisions/<projectId>.md`, versionné par l'e
 Deux raisons de ne pas en faire un champ de `state.json` : il doit se relire et se corriger à la
 main, et un fichier se cite dans un prompt comme le fait `Project.ContextPrompt`.
 
-L'agrégateur tourne après un refus de tâche ou un motif de refus de la fabrique, propose une ligne,
-et l'humain la garde ou la jette. La configuration automatique a déjà ce comportement : proposer,
-ne jamais enregistrer. Le fichier est ensuite joint au contexte des agents du projet, ce qui arrête
-la boucle la plus coûteuse du travail avec des agents, réexpliquer chaque semaine pourquoi on ne
-fait pas comme ça ici.
+Le fichier est joint au contexte des agents du projet, ce qui arrête la boucle la plus coûteuse du
+travail avec des agents, réexpliquer chaque semaine pourquoi on ne fait pas comme ça ici.
+
+Un écart assumé à l'implémentation (lot 4) : **pas d'agrégateur**. Le premier jet confiait la
+rédaction de la ligne à un agent, l'humain la gardant ou la jetant, sur le modèle de la
+configuration automatique. Mais la ligne existe déjà : l'humain l'a écrite au moment du refus,
+c'est-à-dire au moment où il était le plus précis (c'est tout le raisonnement de `ProjectLessons`).
+La faire reformuler ajoute un appel, un délai et une déformation à une phrase qui n'en a pas
+besoin. Le journal s'écrit donc seul, en tête de fichier, et se corrige dans les réglages du projet
+ou dans un éditeur de texte.
 
 ### 3.4 Les mesures locales (`metric`)
 

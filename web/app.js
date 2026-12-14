@@ -154,6 +154,9 @@
       'project.sharedCache': 'Partager le cache de paquets entre les tâches',
       'project.sharedCacheHint': 'Une tâche peut alors modifier les paquets que les autres utilisent.',
       'project.checkCmd': 'Commande de vérification',
+      'project.decisions': 'Décisions écartées',
+      'project.decisionsHint': 'Sillage y ajoute une ligne à chaque tâche refusée avec un motif. Le fichier part dans le contexte des agents : corrigez-le, réordonnez-le, videz-le.',
+      'project.decisionsPlaceholder': '- 2026-03-12 — Passer à Tailwind: on reste sur du CSS écrit à la main',
       'project.permissionProfilesHint': 'Ce que les agents Claude peuvent lancer, et atteindre, dans ce projet. Les téléchargements d\'un langage vont dans un cache Sillage, hors du dépôt.',
       'project.profile.ruby': 'Ruby',
       'project.profile.rubyDesc': 'bundle, gem, rake et ruby · les gems ne sont jamais installées dans /usr/local',
@@ -1219,6 +1222,9 @@
       'project.sharedCache': 'Share the package cache between tasks',
       'project.sharedCacheHint': 'A task can then alter packages the others use.',
       'project.checkCmd': 'Check command',
+      'project.decisions': 'What we ruled out',
+      'project.decisionsHint': 'Sillage adds a line each time a task is rejected with a reason. The file goes into the agents\' context: fix it, reorder it, empty it.',
+      'project.decisionsPlaceholder': '- 2026-03-12 — Moving to Tailwind: we stay on hand-written CSS',
       'project.permissionProfilesHint': 'What Claude agents may run, and reach, in this project. A language\'s downloads go to a Sillage cache, outside the repository.',
       'project.profile.ruby': 'Ruby',
       'project.profile.rubyDesc': 'bundle, gem, rake, and ruby · gems are never installed in /usr/local',
@@ -10982,7 +10988,34 @@
   // hauteur du panneau.
   function buildProjectInstructionsPanelHTML() {
     return '<div class="panel-fill">' + panelHeadHTML('project.tabInstructions', 'project.instructionsHint') +
-      '<textarea id="project-context-prompt" class="modal-textarea modal-textarea-fill" aria-label="' + escapeHtml(t('project.tabInstructions')) + '" placeholder="' + escapeHtml(t('project.contextPromptPlaceholder')) + '">' + escapeHtml(projectDraft.contextPrompt) + '</textarea></div>';
+      '<textarea id="project-context-prompt" class="modal-textarea modal-textarea-fill" aria-label="' + escapeHtml(t('project.tabInstructions')) + '" placeholder="' + escapeHtml(t('project.contextPromptPlaceholder')) + '">' + escapeHtml(projectDraft.contextPrompt) + '</textarea>' +
+      buildDecisionsSectionHTML() + '</div>';
+  }
+
+  // Le journal des décisions, sous les instructions : c'est du contexte lui
+  // aussi, et il s'écrit tout seul à chaque refus motivé. Il se corrige ici ou
+  // dans un éditeur de texte, le fichier étant dans le dossier de données.
+  function buildDecisionsSectionHTML() {
+    var loaded = projectDraft.decisionsLoaded;
+    return '<label class="modal-label panel-group" for="project-decisions">' + escapeHtml(t('project.decisions')) + '</label>' +
+      '<textarea id="project-decisions" class="modal-textarea mono" rows="6" placeholder="' + escapeHtml(t('project.decisionsPlaceholder')) + '"' +
+        (loaded ? '' : ' disabled') + '>' + escapeHtml(loaded ? projectDraft.decisions : '') + '</textarea>' +
+      '<div class="modal-note">' + escapeHtml(t('project.decisionsHint')) + '</div>';
+  }
+
+  // Le journal n'est pas dans l'état : il vit dans un fichier, et se charge à
+  // l'ouverture de l'onglet qui le montre.
+  function loadProjectDecisions(projectId) {
+    api('/api/projects/' + encodeURIComponent(projectId) + '/decisions').then(function (res) {
+      if (!projectDraft || state.projectId !== projectId) return;
+      projectDraft.decisions = res.text || '';
+      projectDraft.decisionsLoaded = true;
+      if (projectModalTab === 'instructions') {
+        captureProjectDraftFromDOM();
+        var body = document.getElementById('project-modal-body');
+        if (body) body.innerHTML = buildProjectModalBodyHTML(state.projectsById[projectId]);
+      }
+    }).catch(function () { /* un journal illisible ne bloque pas les réglages */ });
   }
 
   var PERMISSION_PROFILES = [
@@ -11117,6 +11150,10 @@
       var el = document.getElementById(id);
       if (el) projectDraft[fields[id]] = el.value;
     });
+    // Le journal des décisions n'est relu du DOM qu'une fois chargé : son champ
+    // est vide et désactivé entre-temps, et l'écraser perdrait le fichier.
+    var decisionsEl = document.getElementById('project-decisions');
+    if (decisionsEl && !decisionsEl.disabled) projectDraft.decisions = decisionsEl.value;
     var mode = document.querySelector('input[name="project-delivery-mode"]:checked');
     if (mode) projectDraft.mode = mode.value;
     var profileInputs = document.querySelectorAll('input[name="project-permission-profile"]');
@@ -11203,7 +11240,10 @@
       sharedCache: !!project.sharedCache,
       compliance: (project.compliance || []).slice(),
       mode: (project.delivery && project.delivery.mode) || 'pr',
-      factory: factoryDraftOf(project)
+      factory: factoryDraftOf(project),
+      // Le journal des décisions vit dans un fichier, pas dans l'état : il
+      // arrive par son propre appel (voir loadProjectDecisions).
+      decisions: '', decisionsLoaded: false
     };
     var repos = (project.repos && project.repos.length) ? project.repos : [{ name: '', path: '' }];
     modalRepos = repos.map(function (r) {
@@ -11214,6 +11254,7 @@
     });
     modalLinks = (project.links || []).map(function (l) { return { url: l.url || '', title: l.title || '' }; });
     openModal(buildProjectModalHTML(project));
+    loadProjectDecisions(project.id);
     if (projectModalTab === 'general') focusById('project-edit-name');
   }
 
@@ -11256,18 +11297,26 @@
       delivery: { mode: projectDraft.mode, target: projectDraft.target.trim() },
       factory: projectDraft.factory
     };
-    api('/api/projects/' + projectId, { method: 'PATCH', body: body }).then(function (project) {
-      upsertProject(project);
-      invalidateDeliveryForProject(project.id);
-      // Une proposition reprise puis enregistrée n'a plus rien à dire.
-      if (autoconfApplied[project.id]) { delete autoconfApplied[project.id]; forgetAutoconf(project.id); }
-      closeModal();
-      renderSidebar(); renderMain();
+    // Le journal des décisions est un fichier : il s'enregistre à part, et son
+    // échec ne doit pas faire échouer le reste des réglages.
+    var decisions = projectDraft.decisionsLoaded
+      ? api('/api/projects/' + projectId + '/decisions', { method: 'PUT', body: { text: projectDraft.decisions } }).catch(function () {})
+      : Promise.resolve();
+    decisions.then(function () {
+      return api('/api/projects/' + projectId, { method: 'PATCH', body: body }).then(function (project) {
+        upsertProject(project);
+        invalidateDeliveryForProject(project.id);
+        // Une proposition reprise puis enregistrée n'a plus rien à dire.
+        if (autoconfApplied[project.id]) { delete autoconfApplied[project.id]; forgetAutoconf(project.id); }
+        closeModal();
+        renderSidebar(); renderMain();
+      });
     }).catch(function (e) {
       errEl.textContent = (e instanceof ApiError && e.message) || t('project.errorSaveFailed');
       errEl.classList.remove('hidden');
     });
   }
+
   function doDeleteProject(projectId) {
     api('/api/projects/' + projectId, { method: 'DELETE', body: { confirm: true } }).then(function () {
       closeModal();
