@@ -47,11 +47,8 @@
       'space.newMenu': 'Nouvel espace…',
       'space.editMenu': 'Modifier « {space} »…',
       'space.editTitle': 'Modifier l\'espace',
-      'space.manageTooltip': 'Espaces',
       'space.iconLabel': 'Icône',
       'space.iconInitial': 'Initiale',
-      'space.waiting.one': '{n} élément vous attend',
-      'space.waiting.other': '{n} éléments vous attendent',
       'space.icon.home': 'Maison',
       'space.icon.briefcase': 'Travail',
       'space.icon.code': 'Code',
@@ -1062,11 +1059,8 @@
       'space.newMenu': 'New space…',
       'space.editMenu': 'Edit “{space}”…',
       'space.editTitle': 'Edit space',
-      'space.manageTooltip': 'Spaces',
       'space.iconLabel': 'Icon',
       'space.iconInitial': 'Initial',
-      'space.waiting.one': '{n} item needs you',
-      'space.waiting.other': '{n} items need you',
       'space.icon.home': 'Home',
       'space.icon.briefcase': 'Work',
       'space.icon.code': 'Code',
@@ -2785,10 +2779,6 @@
     });
     return out.sort(function (a, b) { return a.localeCompare(b); });
   }
-  // Au-delà, les segments ne tiennent plus dans la barre latérale : la marque
-  // reprend le rôle de sélecteur, en menu.
-  var SPACE_SEGMENTED_MAX = 4;
-
   // Les icônes proposées pour un espace, au même trait que uiIconHTML. Le
   // serveur ne garde que l'identifiant (Settings.spaceIcons).
   var SPACE_ICONS = {
@@ -2887,12 +2877,15 @@
       var n = spaceAttention(space);
       var current = space === state.space;
       return '<button class="project-menu-item space-menu-item' + (current ? ' current' : '') + '" data-action="switch-space" data-space="' + escapeHtml(space) + '"' + (current ? ' aria-current="true"' : '') + '>' +
-        spaceIconHTML(space, 14) + '<span class="space-menu-label">' + escapeHtml(label) + '</span>' +
+        spaceIconHTML(space, 16) + '<span class="space-menu-label">' + escapeHtml(label) + '</span>' +
         (n ? '<span class="badge-unread">' + n + '</span>' : '') + '</button>';
     }
-    // Tant que les segments sont affichés, le menu ne les répète pas.
+    // Tous les espaces, nommés et comptés. C'est le seul endroit où l'on change
+    // d'espace : les segments qu'il remplace ne montraient que l'icône des
+    // espaces inactifs, et une icône de 15 px ne se lit pas plus vite qu'une
+    // ligne, ni ne dit combien attend de l'autre côté.
     var names = spaceNames();
-    var list = names.length > SPACE_SEGMENTED_MAX
+    var list = names.length
       ? item('', t('space.all')) + names.map(function (sp) { return item(sp, sp); }).join('') + '<div class="space-menu-sep"></div>'
       : '';
     root.innerHTML = '<div class="project-menu space-menu" style="position:fixed; top:' + (rect.bottom + 4) + 'px; left:' + rect.left + 'px; width:' + Math.max(rect.width, 200) + 'px;">' +
@@ -3106,51 +3099,24 @@
       escapeHtml(tCount('preview.running', running.length)) + '</button>';
   }
 
-  // La marque est le sélecteur d'espace : c'est là qu'on cherche à en créer un.
-  // Le nom de l'espace affiché dit où l'on est, et un point signale qu'un autre
-  // espace attend quelque chose.
-  // Peu d'espaces : côte à côte, sous la marque, comme un interrupteur. Le
-  // segment actif porte son nom, les autres leur icône seule (nom et compte en
-  // infobulle) ; un point dit qu'un espace attend quelque chose. Recliquer
-  // l'espace actif ouvre ses réglages.
-  function buildSpaceSegmentsHTML() {
-    var names = spaceNames();
-    if (!names.length || names.length > SPACE_SEGMENTED_MAX) return '';
-    function seg(space, label) {
-      var current = space === state.space;
-      var n = current ? 0 : spaceAttention(space);
-      var tip = current && space ? t('space.editMenu', { space: space }) : label + (n ? ' · ' + tCount('space.waiting', n) : '');
-      return '<button class="space-seg' + (current ? ' current' : '') + '" data-action="' + (current && space ? 'open-edit-space' : 'switch-space') + '" data-space="' + escapeHtml(space) + '"' +
-        (current ? ' aria-current="true"' : '') + ' title="' + escapeHtml(tip) + '">' +
-        spaceIconHTML(space, 15) + (current ? '<span class="space-seg-label">' + escapeHtml(label) + '</span>' : '') +
-        (n && space ? '<span class="space-seg-dot"></span>' : '') + '</button>';
-    }
-    return '<div class="space-segs" role="group" aria-label="' + escapeHtml(t('space.switchTooltip')) + '">' +
-      seg('', t('space.all')) + names.map(function (sp) { return seg(sp, sp); }).join('') +
-      // Au dernier espace qui tient, le « + » cède sa place au nom de l'espace
-      // actif : la création reste dans le menu de la marque.
-      (names.length < SPACE_SEGMENTED_MAX ? '<button class="space-seg space-seg-add" data-action="open-new-space" title="' + escapeHtml(t('space.newMenu')) + '">' + uiIconHTML('plus', 13) + '</button>' : '') +
-      '</div>';
-  }
-
+  // La marque est le sélecteur d'espace, et le seul : elle porte le nom de
+  // l'endroit où l'on est, un point quand un autre espace attend quelque chose,
+  // et son menu nomme et compte tous les espaces (voir toggleSpaceMenu). Les
+  // segments côte à côte qui la doublaient jusqu'à quatre espaces montraient
+  // l'icône seule des espaces inactifs, dans un bouton de 28 px : il fallait
+  // reconnaître un pictogramme, puis survoler pour savoir ce qui attendait
+  // derrière. Deux objets voisins pour un seul sujet, le plus petit des deux
+  // portant le geste le plus difficile.
   function buildSidebarBrandHTML() {
     var names = spaceNames();
-    // Les segments montrent déjà où l'on est : la marque reste la marque.
-    if (names.length && names.length <= SPACE_SEGMENTED_MAX) {
-      return '<div class="sidebar-brand">' +
-        '<button class="space-switch" data-action="toggle-space-menu" title="' + escapeHtml(t('space.manageTooltip')) + '" aria-haspopup="menu">' +
-          '<span class="brand-mark"></span><span class="brand-name">Sillage</span>' +
-          '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 12) + '</span>' +
-        '</button></div>' + buildSpaceSegmentsHTML();
-    }
     // En vue « Tous », rien n'est ailleurs : tout est déjà affiché.
     var elsewhere = !!state.space && names.some(function (sp) { return sp !== state.space && spaceAttention(sp) > 0; });
     return '<div class="sidebar-brand">' +
       '<button class="space-switch" data-action="toggle-space-menu" title="' + escapeHtml(t('space.switchTooltip')) + '" aria-haspopup="menu">' +
-        (state.space ? '<span class="space-brand-icon">' + spaceIconHTML(state.space, 16) + '</span>' : '<span class="brand-mark"></span>') +
+        (state.space ? '<span class="space-brand-icon">' + spaceIconHTML(state.space, 18) + '</span>' : '<span class="brand-mark"></span>') +
         '<span class="brand-name">' + escapeHtml(state.space || 'Sillage') + '</span>' +
         (elsewhere ? '<span class="space-elsewhere" aria-label="' + escapeHtml(t('space.elsewhere')) + '"></span>' : '') +
-        '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 12) + '</span>' +
+        '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 14) + '</span>' +
       '</button></div>';
   }
 
