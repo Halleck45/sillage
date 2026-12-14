@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre latérale : avant / après</title>
+<style>
+  body { margin: 0; padding: 24px; background: #e9e9ec; font: 13px -apple-system, 'Segoe UI', system-ui, sans-serif; color: #18181b; }
+  .pair { display: flex; gap: 24px; }
+  figure { margin: 0; }
+  figcaption { margin-bottom: 8px; font-weight: 600; letter-spacing: -0.01em; }
+  .frame { width: 300px; height: 820px; overflow: hidden; border-radius: 10px; background: #fafafa; box-shadow: 0 0 0 1px rgba(24,24,27,.12); }
+  iframe { width: 1280px; height: 820px; border: 0; }
+</style>
+</head>
+<body>
+<div class="pair">
+  <figure><figcaption>Avant</figcaption><div class="frame"><iframe src="mock-before.html" scrolling="no"></iframe></div></figure>
+  <figure><figcaption>Après (Normal)</figcaption><div class="frame"><iframe src="mock.html" scrolling="no"></iframe></div></figure>
+  <figure><figcaption>Après (Grand)</figcaption><div class="frame"><iframe src="mock-large.html" scrolling="no"></iframe></div></figure>
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette Sillage</title>
+<link rel="stylesheet" href="style-before.css">
+</head>
+<body>
+<div id="app">
+  <div id="shell" class="shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <button class="space-switch">
+          <span class="brand-mark"></span><span class="brand-name">Sillage</span>
+          <span class="space-chevron"><svg class="ui-icon" viewBox="0 0 16 16" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M5 6l3-3 3 3M5 10l3 3 3-3"/></svg></span>
+        </button>
+      </div>
+      <div class="sidebar-search-wrap">
+        <button class="search-btn"><svg class="ui-icon" viewBox="0 0 16 16" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM10.6 10.6l3.4 3.4"/></svg><span class="search-btn-label">Rechercher</span><span class="kbd">Ctrl+K</span></button>
+      </div>
+      <div class="nav-list">
+        <button class="nav-item active"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 16 16" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M2.5 9.5h3l1 1.75h3l1-1.75h3M3.6 3.5h8.8l1.6 6v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3l1.6-6Z"/></svg></span><span class="nav-label">Accueil</span></button>
+        <button class="nav-item"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 16 16" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M1.75 8S4 3.5 8 3.5 14.25 8 14.25 8 12 12.5 8 12.5 1.75 8 1.75 8ZM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></span><span class="nav-label">Vigie</span><span class="badge-unread">7</span></button>
+        <button class="nav-item"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 16 16" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M2.75 2.75h4v4h-4zM9.25 2.75h4v4h-4zM2.75 9.25h4v4h-4zM9.25 9.25h4v4h-4z"/></svg></span><span class="nav-label">Tous les projets</span></button>
+      </div>
+      <div class="sidebar-section-head"><span>Projets</span><button class="icon-btn-sm"><svg class="ui-icon" viewBox="0 0 16 16" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8 3v10M3 8h10"/></svg></button></div>
+      <nav class="project-list">
+        <div class="project-item-wrap"><button class="project-item active" data-tint="1"><span class="project-dot"></span><span class="project-name">Sillage</span><span class="badge-unread">3</span></button></div>
+        <div class="project-item-wrap"><button class="project-item" data-tint="5"><span class="project-dot"></span><span class="project-name">AST Metrics</span></button></div>
+        <div class="project-item-wrap"><button class="project-item" data-tint="0"><span class="project-dot"></span><span class="project-name">PhpMetrics</span><span class="badge-unread">1</span></button></div>
+        <div class="project-item-wrap"><button class="project-item" data-tint="3"><span class="project-dot"></span><span class="project-name">Carnet de bord</span></button></div>
+      </nav>
+      <div class="sidebar-section-head"><span>Au travail</span></div>
+      <div class="agent-list">
+        <div class="agent-item"><span class="agent-avatar" style="background:#e7eef0">🐙</span><span class="agent-name">Muse</span><span class="agent-dot"></span></div>
+        <div class="agent-item"><span class="agent-avatar" style="background:#f0ece4">🧪</span><span class="agent-name">Écho</span><span class="agent-dot"></span></div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="settings-btn"><svg class="ui-icon" viewBox="0 0 16 16" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8 10.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5ZM8 1.75v1.5M8 12.75v1.5M14.25 8h-1.5M3.25 8h-1.5M12.42 3.58l-1.06 1.06M4.64 11.36l-1.06 1.06M12.42 12.42l-1.06-1.06M4.64 4.64 3.58 3.58"/></svg>Réglages</button>
+        <div class="sidebar-footer-actions"><button class="icon-btn-sm">?</button></div>
+      </div>
+    </aside>
+    <main id="main" class="main">
+      <div class="view-shell">
+        <div class="view-body">
+          <div class="inbox-queue">
+            <div class="inbox-hello"><div><h1>Bonjour, Jean-François</h1><p>2 chantiers à livrer et 3 tâches à relire vous attendent. 4 suggestions en réserve. 2 agents travaillent.</p></div><button class="btn-primary inbox-start">Commencer</button></div>
+            <section class="signal-group list-group" data-tint="1">
+              <h2 class="signal-group-head">Sillage<span class="signal-group-count">4</span></h2>
+              <div class="rows">
+                <div class="row-wrap"><button class="row" data-action="x"><span class="face-wrap"><span class="face" style="background:#e7eef0">🐙</span></span><span class="queue-text"><span class="queue-title">Échelle typographique réglable</span><span class="queue-sub">3 commits, 12 fichiers, vérification passée</span></span><span class="queue-state queue-state-ready">À relire</span><span class="queue-when">il y a 4 min</span></button><button class="row-menu">⋯</button></div>
+                <button class="row" data-action="x"><span class="face-wrap is-busy"><span class="face" style="background:#f0ece4">🧪</span><span class="face face-mini" style="background:#e7eef0">🐙</span></span><span class="queue-text"><span class="queue-title">Barre de navigation flottante</span><span class="queue-sub">Écho travaille depuis 2 min · Edit(web/style.css)</span></span><span class="queue-state">En cours</span><span class="queue-when">maintenant</span></button>
+                <button class="row" data-action="x"><span class="face face-ship"><svg class="btn-icon" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M2 9.9h12a.6.6 0 0 1 .56.82l-1.1 2.7a2.2 2.2 0 0 1-2.04 1.37H4.58A2.2 2.2 0 0 1 2.54 13.4l-1.1-2.7A.6.6 0 0 1 2 9.9Z"/></svg></span><span class="queue-text"><span class="queue-title">Profils de permissions du navigateur</span><span class="queue-sub">7 commits prêts à livrer sur main</span></span><span class="queue-state queue-state-ready">À livrer</span><span class="queue-when">hier</span></button>
+                <button class="row queue-idea" data-action="x"><span class="face face-kind" data-tint="1"><svg class="ui-icon" viewBox="0 0 16 16" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M3 2.75h6.5L13 6.25v7H3zM9.25 2.75v3.5H13M5.5 9.75l1.6 1.5 3.2-3.4"/></svg></span><span class="queue-text"><span class="queue-title">PR #412 : corriger le rebase des tâches sœurs</span><span class="queue-sub">Mergeable, deux commentaires non traités</span></span><span class="queue-state">Prioritaire</span><span class="queue-when">il y a 2 h</span></button>
+              </div>
+            </section>
+            <section class="signal-group list-group" data-tint="5">
+              <h2 class="signal-group-head">AST Metrics<span class="signal-group-count">2</span></h2>
+              <div class="rows">
+                <button class="row" data-action="x"><span class="face-wrap"><span class="face" style="background:#f3e9e2">🦫</span></span><span class="queue-text"><span class="queue-title">Analyseur Rust : compter les traits</span><span class="queue-sub">Vérification en échec : go vet ./...</span></span><span class="queue-state queue-state-checkFailed">Échec</span><span class="queue-when">il y a 1 j</span></button>
+                <button class="row queue-idea" data-action="x"><span class="face face-kind" data-tint="5"><svg class="ui-icon" viewBox="0 0 16 16" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8 14.25a6.25 6.25 0 1 0 0-12.5 6.25 6.25 0 0 0 0 12.5ZM8 4.75v3.75M8 11.1v.15"/></svg></span><span class="queue-text"><span class="queue-title">Go 1.22 n'est plus maintenu depuis août</span><span class="queue-sub">Veille d'entretien, 2 versions de retard</span></span><span class="queue-state"></span><span class="queue-when">il y a 3 j</span></button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
