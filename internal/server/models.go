@@ -145,6 +145,37 @@ type Watch struct {
 	// Incidents : le suivi des erreurs de production (voir incidents.go), nil
 	// tant qu'aucun fournisseur n'est réglé.
 	Incidents *Incidents `json:"incidents,omitempty"`
+	// Folders : les dossiers de documents suivis (voir connectors.go). Un
+	// dossier Google Drive, Dropbox, OneDrive ou Nextcloud synchronisé sur la
+	// machine est un dossier comme un autre : c'est ce qui permet de les suivre
+	// sans OAuth ni jeton.
+	Folders []DocFolder `json:"folders,omitempty"`
+}
+
+// DocFolder est un dossier de documents suivi par un projet : les specs d'un
+// client, les comptes rendus d'une équipe, une base de connaissances exportée.
+// Sillage relève les fichiers lui-même, compare l'empreinte de chacun, et ne
+// fait lire que ceux qui ont changé.
+//
+// Pourquoi un dossier et non une API : Google Drive, Dropbox, OneDrive,
+// iCloud et Nextcloud montent tous un dossier local sur la machine. Le suivre
+// demande zéro OAuth, zéro jeton, zéro dépendance, et marche pour les cinq.
+// Voir docs/SPEC-VEILLE.md §3.7 pour les API écartées.
+type DocFolder struct {
+	ID    string `json:"id"`
+	Path  string `json:"path"`
+	Label string `json:"label"`
+	// Ext : les extensions suivies, sans le point, minuscules. Vide = le
+	// défaut (md, txt, markdown, adoc, rst, csv).
+	Ext []string `json:"ext,omitempty"`
+	// Seen : l'empreinte du dernier contenu lu de chaque fichier, par chemin
+	// relatif. Un fichier absent de la carte est nouveau ; une empreinte
+	// inchangée n'est jamais relue par un agent.
+	Seen map[string]string `json:"seen,omitempty"`
+	// LastSeenAt : la dernière relève aboutie, nil tant qu'il n'y en a aucune.
+	LastSeenAt *time.Time `json:"lastSeenAt,omitempty"`
+	// LastError : l'erreur de la dernière relève, vide si elle a abouti.
+	LastError string `json:"lastError,omitempty"`
 }
 
 // Incidents règle la relève des erreurs de production d'un projet. Le jeton
@@ -179,6 +210,13 @@ type Source struct {
 	Kind  string `json:"kind"`
 	URL   string `json:"url"`
 	Label string `json:"label"`
+	// TokenEnv : le nom d'une variable d'environnement du serveur dont la
+	// valeur part en `Authorization: Bearer`, pour une source qui demande un
+	// jeton (Notion, Linear, une API interne, un flux privé). Jamais le jeton
+	// lui-même, pour la même raison qu'Incidents. Le nom **doit** commencer par
+	// SILLAGE_ : sans cette règle, une source pointant vers n'importe quelle
+	// URL pourrait faire sortir AWS_SECRET_ACCESS_KEY de la machine.
+	TokenEnv string `json:"tokenEnv,omitempty"`
 	// LastHash : l'empreinte du dernier contenu relevé. Tant qu'elle ne change
 	// pas, rien n'est analysé, quel que soit le nombre de relèves.
 	LastHash string `json:"lastHash,omitempty"`
@@ -325,7 +363,9 @@ type AnalysisProgress struct {
 	// SignalID vide) | "source" (veille d'écosystème, SignalID et RepoName
 	// vides) | "incident" (une erreur de production, SignalID vide : le signal
 	// n'existe qu'une fois l'analyse finie) | "metric" (un fichier qui
-	// concentre le travail, SignalID vide pour la même raison).
+	// concentre le travail, SignalID vide pour la même raison) | "folder" (un
+	// document changé d'un dossier suivi, SignalID vide et RepoName = le
+	// libellé du dossier).
 	Kind      string    `json:"kind"`
 	ProjectID string    `json:"projectId"`
 	RepoName  string    `json:"repoName"`

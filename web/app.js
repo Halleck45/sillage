@@ -140,6 +140,10 @@
       'project.previewVars': 'Variables disponibles',
       'project.previewNoRepo': 'Ajoutez d\'abord un dépôt.',
       'project.tabInstructions': 'Instructions',
+      'project.tabConnectors': 'Connecteurs',
+      'project.connectorsHint': 'Ce que la Vigie lit en dehors de la forge pour ce projet. Tout est relevé par Sillage, en lecture seule, et rien n\'en sort.',
+      'project.connectorsOff': 'La Vigie est coupée sur ce projet : ces connecteurs ne seront relevés qu\'une fois la surveillance activée.',
+      'project.connectorsSettings': 'Connecteurs',
       'project.tabPermissions': 'Permissions',
       'project.tabDelivery': 'Livraison',
       'project.tabLinks': 'Liens',
@@ -689,6 +693,8 @@
       'vigie.kind.ecosystem': 'Veille',
       'vigie.kind.incident': 'Production',
       'vigie.kind.metric': 'Mesure',
+      'vigie.kind.document': 'Document',
+      'vigie.detail.kind.document': 'Document modifié',
       'vigie.detail.kind.upkeep': 'Suggestion',
       'vigie.detail.kind.ecosystem': 'Veille',
       'vigie.detail.kind.incident': 'Erreur en production',
@@ -700,6 +706,7 @@
       'vigie.detail.plan': 'Ce qu\'il faudrait faire',
       'vigie.detail.foundBy': 'Repéré par la veille d\'entretien {when}',
       'vigie.detail.foundBySource': 'Repéré dans {source} {when}',
+      'vigie.detail.foundInDoc': 'Lu dans {source} {when}',
       'vigie.detail.firstSeen': 'vue pour la première fois {when}',
       'vigie.detail.onSource': 'Ouvrir la source',
       'vigie.sources.title': 'Sources suivies',
@@ -708,6 +715,10 @@
       'vigie.sources.label': 'Nom',
       'vigie.sources.labelPlaceholder': 'Symfony',
       'vigie.sources.url': 'Adresse',
+      'vigie.sources.token': 'Variable du jeton',
+      'vigie.sources.tokenPlaceholder': 'SILLAGE_NOTION_TOKEN',
+      'vigie.sources.tokenHint': 'Source privée : le nom d\'une variable d\'environnement du serveur, qui doit commencer par SILLAGE_. Sa valeur part en en-tête Authorization et n\'est jamais enregistrée.',
+      'vigie.sources.tokenOn': 'jeton lu dans {env}',
       'vigie.sources.remove': 'Ne plus suivre',
       'vigie.sources.never': 'jamais relevée',
       'vigie.sources.checked': 'relevée {when}',
@@ -719,6 +730,25 @@
       'vigie.log.source': '{source} relevée, nouveaux constats : {n}',
       'vigie.log.sourceSeen': '{source} relevée, rien de neuf',
       'vigie.log.sourceFailed': 'Relève de {source} impossible : {error}',
+      'vigie.folders.title': 'Dossiers de documents',
+      'vigie.folders.hint': 'Les documents qui décident du travail sans être dans le dépôt : une spec, un compte rendu, une note. Un dossier Drive, Dropbox, OneDrive ou Nextcloud synchronisé est un dossier comme un autre. Sillage lit, n\'écrit jamais dedans, et ne fait relire qu\'un document qui a changé.',
+      'vigie.folders.add': 'Suivre un dossier',
+      'vigie.folders.label': 'Nom',
+      'vigie.folders.labelPlaceholder': 'Specs client',
+      'vigie.folders.path': 'Chemin',
+      'vigie.folders.pathPlaceholder': '/home/vous/Drive/Specs',
+      'vigie.folders.ext': 'Extensions',
+      'vigie.folders.extPlaceholder': 'md, txt',
+      'vigie.folders.remove': 'Ne plus suivre',
+      'vigie.folders.never': 'jamais relevé',
+      'vigie.folders.checked': 'relevé {when}',
+      'vigie.folders.docs.one': '{n} document',
+      'vigie.folders.docs.other': '{n} documents',
+      'vigie.folders.running': '{agent} lit un document de {folder}',
+      'vigie.folders.promptHeader': 'Document modifié ({folder}) : {title}.',
+      'vigie.log.folder': '{folder} relevé, nouveaux constats : {n}',
+      'vigie.log.folderSeen': '{folder} relevé, rien de neuf',
+      'vigie.log.folderFailed': 'Lecture de {folder} impossible : {error}',
       'vigie.incidents.title': 'Erreurs en production',
       'vigie.incidents.hint': 'Les erreurs non résolues de votre suivi d\'erreurs, confrontées au code local. Sillage lit, il ne résout rien chez le fournisseur.',
       'vigie.incidents.provider': 'Fournisseur',
@@ -1225,6 +1255,10 @@
       'project.previewVars': 'Available variables',
       'project.previewNoRepo': 'Add a repository first.',
       'project.tabInstructions': 'Instructions',
+      'project.tabConnectors': 'Connectors',
+      'project.connectorsHint': 'What the watch reads outside the forge for this project. Sillage checks all of it read-only, and nothing leaves the machine.',
+      'project.connectorsOff': 'The watch is off on this project: these connectors will only be checked once you turn it on.',
+      'project.connectorsSettings': 'Connectors',
       'project.tabPermissions': 'Permissions',
       'project.tabDelivery': 'Delivery',
       'project.tabLinks': 'Links',
@@ -1774,6 +1808,8 @@
       'vigie.kind.ecosystem': 'Watch',
       'vigie.kind.incident': 'Production',
       'vigie.kind.metric': 'Measure',
+      'vigie.kind.document': 'Document',
+      'vigie.detail.kind.document': 'Changed document',
       'vigie.detail.kind.upkeep': 'Suggestion',
       'vigie.detail.kind.ecosystem': 'Watch',
       'vigie.detail.kind.incident': 'Production error',
@@ -1785,6 +1821,7 @@
       'vigie.detail.plan': 'What to do',
       'vigie.detail.foundBy': 'Found by the upkeep check {when}',
       'vigie.detail.foundBySource': 'Found in {source} {when}',
+      'vigie.detail.foundInDoc': 'Read in {source} {when}',
       'vigie.detail.firstSeen': 'first seen {when}',
       'vigie.detail.onSource': 'Open the source',
       'vigie.sources.title': 'Watched sources',
@@ -1793,6 +1830,10 @@
       'vigie.sources.label': 'Name',
       'vigie.sources.labelPlaceholder': 'Symfony',
       'vigie.sources.url': 'Address',
+      'vigie.sources.token': 'Token variable',
+      'vigie.sources.tokenPlaceholder': 'SILLAGE_NOTION_TOKEN',
+      'vigie.sources.tokenHint': 'Private source: the name of a server environment variable, which must start with SILLAGE_. Its value goes out as an Authorization header and is never stored.',
+      'vigie.sources.tokenOn': 'token read from {env}',
       'vigie.sources.remove': 'Stop watching',
       'vigie.sources.never': 'never checked',
       'vigie.sources.checked': 'checked {when}',
@@ -1804,6 +1845,25 @@
       'vigie.log.source': '{source} checked, new findings: {n}',
       'vigie.log.sourceSeen': '{source} checked, nothing new',
       'vigie.log.sourceFailed': 'Could not check {source}: {error}',
+      'vigie.folders.title': 'Document folders',
+      'vigie.folders.hint': 'The documents that decide the work without living in the repository: a spec, meeting notes, a brief. A synced Drive, Dropbox, OneDrive or Nextcloud folder is just a folder. Sillage reads it, never writes to it, and only has a document read again once it changes.',
+      'vigie.folders.add': 'Watch a folder',
+      'vigie.folders.label': 'Name',
+      'vigie.folders.labelPlaceholder': 'Client specs',
+      'vigie.folders.path': 'Path',
+      'vigie.folders.pathPlaceholder': '/home/you/Drive/Specs',
+      'vigie.folders.ext': 'Extensions',
+      'vigie.folders.extPlaceholder': 'md, txt',
+      'vigie.folders.remove': 'Stop watching',
+      'vigie.folders.never': 'never checked',
+      'vigie.folders.checked': 'checked {when}',
+      'vigie.folders.docs.one': '{n} document',
+      'vigie.folders.docs.other': '{n} documents',
+      'vigie.folders.running': '{agent} is reading a document from {folder}',
+      'vigie.folders.promptHeader': 'Changed document ({folder}): {title}.',
+      'vigie.log.folder': '{folder} checked, new findings: {n}',
+      'vigie.log.folderSeen': '{folder} checked, nothing new',
+      'vigie.log.folderFailed': 'Could not read {folder}: {error}',
       'vigie.incidents.title': 'Production errors',
       'vigie.incidents.hint': 'The unresolved errors from your error tracker, read against the local code. Sillage reads, it never resolves anything on the provider\'s side.',
       'vigie.incidents.provider': 'Provider',
@@ -2349,6 +2409,9 @@
   // panneaux se rendent un par un : sans ce brouillon, changer d'onglet
   // perdrait ce qui vient d'être saisi dans le panneau qu'on quitte.
   var projectModalTab = 'general';
+  // Le projet dont la modale est ouverte : la Vigie règle un projet qui n'est
+  // pas celui de l'écran derrière.
+  var projectModalId = '';
   var projectDraft = null; // {name, description, target, contextPrompt, checkCmd, mode} ou null
   var projectDraftDirty = false;
   var searchIndex = 0; // résultat de recherche actif (navigation aux flèches)
@@ -3806,6 +3869,15 @@
         escapeHtml(t('vigie.metrics.running', { agent: reader ? reader.name : '', repo: c.repoName })) + ' · ' + elapsedHTML(c.startedAt) + '</span>' +
         '<span class="signal-line-now mono">' + escapeHtml(mSteps.length ? mSteps[mSteps.length - 1] : t('vigie.live.start')) + '</span></span>';
     }
+    // La lecture d'un document aussi : les réglages sont ailleurs, mais ce que
+    // la Vigie fait maintenant se lit ici.
+    if (c && c.kind === 'folder' && c.projectId === p.id) {
+      var docReader = p.watch && state.agentsById[p.watch.agentId];
+      var dSteps = c.steps || [];
+      return '<span class="task-spinner"></span><span class="signal-line-text"><span>' +
+        escapeHtml(t('vigie.folders.running', { agent: docReader ? docReader.name : '', folder: c.repoName })) + ' · ' + elapsedHTML(c.startedAt) + '</span>' +
+        '<span class="signal-line-now mono">' + escapeHtml(dSteps.length ? dSteps[dSteps.length - 1] : t('vigie.live.start')) + '</span></span>';
+    }
     var last = p.watch && p.watch.upkeepAt;
     return (last ? '<span class="vigie-upkeep-last">' + escapeHtml(t('vigie.upkeep.last', { when: timeAgo(last) })) + '</span>' : '') +
       '<button class="icon-btn icon-btn-sm" data-action="vigie-upkeep" data-project-id="' + p.id + '" title="' + escapeHtml(t('vigie.upkeep.checkTip')) + '" aria-label="' + escapeHtml(t('vigie.upkeep.checkTip')) + '">' + uiIconHTML('refresh', 13) + '</button>';
@@ -3832,8 +3904,11 @@
           (errors[p.id] ? '<span class="queue-sub vigie-project-error" title="' + escapeHtml(errors[p.id]) + '">' + escapeHtml(errors[p.id]) + '</span>' : '') +
           (on ? '<span class="queue-sub vigie-upkeep" data-upkeep-live="' + p.id + '">' + upkeepLiveInnerHTML(p) + '</span>' : '') + '</span>' +
         agentHTML +
+        // Les connecteurs se règlent dans les réglages du projet : la Vigie dit
+        // qui surveille quoi, elle ne porte pas trois formulaires par ligne.
+        (on ? '<button class="btn-quiet" data-action="open-project-connectors" data-project-id="' + p.id + '">' + escapeHtml(t('project.connectorsSettings')) + '</button>' : '') +
         '<button class="switch" role="switch" aria-checked="' + on + '" aria-label="' + label + '" title="' + escapeHtml(t(on ? 'vigie.unwatch' : 'vigie.watch')) + '" data-action="vigie-watch" data-project-id="' + p.id + '" data-enabled="' + (on ? '0' : '1') + '"></button>' +
-      '</div>' + (on ? buildSourcesHTML(p) + buildIncidentsHTML(p) : '');
+      '</div>';
     }).join('') + '</div>';
   }
 
@@ -3848,6 +3923,7 @@
       var sub = src.lastError
         ? '<span class="vigie-source-error" title="' + escapeHtml(src.lastError) + '">' + escapeHtml(src.lastError) + '</span>'
         : '<span>' + escapeHtml(src.lastSeenAt ? t('vigie.sources.checked', { when: timeAgo(src.lastSeenAt) }) : t('vigie.sources.never')) + '</span>';
+      if (src.tokenEnv) sub += '<span class="sd-dot">·</span><span class="mono">' + escapeHtml(t('vigie.sources.tokenOn', { env: src.tokenEnv })) + '</span>';
       return '<div class="vigie-source' + (reading ? ' shimmer' : '') + '">' +
         '<span class="vigie-source-text"><span class="vigie-source-label">' + escapeHtml(src.label) + '</span>' +
           '<span class="vigie-source-sub">' + escapeHtml(t('vigie.sources.kind.' + src.kind)) + '<span class="sd-dot">·</span>' + sub + '</span></span>' +
@@ -3867,9 +3943,52 @@
         '<select data-source-field="kind" aria-label="' + escapeHtml(t('vigie.sources.title')) + '">' + kinds + '</select>' +
         '<input data-source-field="label" type="text" maxlength="80" placeholder="' + escapeHtml(t('vigie.sources.labelPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.sources.label')) + '">' +
         '<input data-source-field="url" type="url" placeholder="https://" aria-label="' + escapeHtml(t('vigie.sources.url')) + '">' +
+        '<input data-source-field="tokenEnv" class="mono" type="text" maxlength="80" placeholder="' + escapeHtml(t('vigie.sources.tokenPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.sources.token')) + '" title="' + escapeHtml(t('vigie.sources.tokenHint')) + '">' +
         '<button class="btn-outline" data-action="vigie-source-add" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.sources.add')) + '</button>' +
       '</div>' +
     '</div>';
+  }
+
+  // Les dossiers de documents d'un projet : une spec, un compte rendu, une note
+  // qui décide du travail sans être dans le dépôt. Un Drive ou un Nextcloud
+  // synchronisé est un dossier comme un autre, d'où un seul champ de chemin et
+  // aucun bouton de connexion.
+  function buildFoldersHTML(p) {
+    var folders = (p.watch && p.watch.folders) || [];
+    var cur = state.watch && state.watch.current;
+    var rows = folders.map(function (f) {
+      var reading = cur && cur.kind === 'folder' && cur.projectId === p.id;
+      var docs = Object.keys(f.seen || {}).length;
+      var sub = f.lastError
+        ? '<span class="vigie-source-error" title="' + escapeHtml(f.lastError) + '">' + escapeHtml(f.lastError) + '</span>'
+        : '<span>' + escapeHtml(f.lastSeenAt ? t('vigie.folders.checked', { when: timeAgo(f.lastSeenAt) }) : t('vigie.folders.never')) + '</span>' +
+          (docs ? '<span class="sd-dot">·</span><span>' + escapeHtml(tCount('vigie.folders.docs', docs)) + '</span>' : '');
+      return '<div class="vigie-source' + (reading ? ' shimmer' : '') + '">' +
+        '<span class="vigie-source-text"><span class="vigie-source-label">' + escapeHtml(f.label) + '</span>' +
+          '<span class="vigie-source-sub">' + sub + '</span></span>' +
+        '<span class="vigie-source-url mono" title="' + escapeHtml(f.path) + '">' + escapeHtml(shortPath(f.path)) + '</span>' +
+        '<button class="btn-quiet" data-action="confirm-click" data-confirm-action="vigie-folder-remove" data-project-id="' + p.id + '" data-folder-id="' + escapeHtml(f.id) + '">' +
+          escapeHtml(t('vigie.folders.remove')) + '</button>' +
+      '</div>';
+    }).join('');
+    return '<div class="vigie-sources vigie-folders" data-project-id="' + p.id + '">' +
+      '<div class="vigie-sources-head"><span class="vigie-sources-title">' + escapeHtml(t('vigie.folders.title')) + '</span>' +
+        '<span class="vigie-sources-hint">' + escapeHtml(t('vigie.folders.hint')) + '</span></div>' +
+      rows +
+      '<div class="vigie-source-form">' +
+        '<input data-folder-field="label" type="text" maxlength="80" placeholder="' + escapeHtml(t('vigie.folders.labelPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.folders.label')) + '">' +
+        '<input data-folder-field="path" class="mono" type="text" placeholder="' + escapeHtml(t('vigie.folders.pathPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.folders.path')) + '">' +
+        '<input data-folder-field="ext" class="mono" type="text" maxlength="60" placeholder="' + escapeHtml(t('vigie.folders.extPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.folders.ext')) + '">' +
+        '<button class="btn-outline" data-action="vigie-folder-add" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.folders.add')) + '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // shortPath : la fin du chemin, celle qui dit lequel c'est. Le début (le home
+  // de l'utilisateur) est le même partout.
+  function shortPath(path) {
+    var clean = String(path || '');
+    return clean.length > 38 ? '…' + clean.slice(clean.length - 37) : clean;
   }
 
   // Le suivi d'erreurs d'un projet surveillé, sous ses sources. Replié tant
@@ -3943,6 +4062,9 @@
       : kind === 'metric'
       // Trois barres : une mesure, et le travail qui s'y accumule.
       ? '<path d="M3 13.5V9M8 13.5V4M13 13.5v-6"/>'
+      : kind === 'document'
+      // Une feuille au coin plié : ce qui décide du travail sans être du code.
+      ? '<path d="M9 1.8H4.5A1.2 1.2 0 0 0 3.3 3v10a1.2 1.2 0 0 0 1.2 1.2h7A1.2 1.2 0 0 0 12.7 13V5.5z"/><path d="M9 1.8v3.7h3.7"/><path d="M5.8 8.6h4.4M5.8 11h3"/>'
       : kind === 'pr'
       ? '<circle cx="4.5" cy="3.5" r="1.7"/><circle cx="4.5" cy="12.5" r="1.7"/><circle cx="11.5" cy="12.5" r="1.7"/>' +
         '<path d="M4.5 5.2v5.6M11.5 10.8V7.2a2.2 2.2 0 0 0-2.2-2.2H7"/><path d="M8.6 3.3L6.9 5l1.7 1.7"/>'
@@ -3966,6 +4088,7 @@
   // référence du fournisseur pour une erreur de production (WIDGET-42).
   function signalRefText(s) {
     if (s.kind === 'metric') return s.repoName || '';
+    if (s.kind === 'document') return s.body || '';
     if (s.kind === 'ecosystem' || s.kind === 'incident') return s.author || '';
     return s.kind === 'upkeep' ? s.repoName : s.repoName + '#' + s.number;
   }
@@ -4185,10 +4308,12 @@
     // Pour un constat de veille, l'auteur est le nom de la source, et pour une
     // erreur de production sa référence chez le fournisseur : ni l'un ni
     // l'autre n'est quelqu'un, et tous deux sont déjà sous la main.
-    if (s.author && s.kind !== 'ecosystem' && s.kind !== 'incident' && s.kind !== 'metric') byline.push(t('vigie.by', { login: s.author }));
+    if (s.author && s.kind !== 'ecosystem' && s.kind !== 'incident' && s.kind !== 'metric' && s.kind !== 'document') byline.push(t('vigie.by', { login: s.author }));
     if (s.createdAt) {
       byline.push(s.kind === 'ecosystem'
         ? t('vigie.detail.foundBySource', { source: s.author || '', when: timeAgo(s.createdAt) })
+        : s.kind === 'document'
+        ? t('vigie.detail.foundInDoc', { source: s.author || '', when: timeAgo(s.createdAt) })
         : t(s.kind === 'upkeep' ? 'vigie.detail.foundBy'
           : (s.kind === 'incident' ? 'vigie.detail.firstSeen'
           : (s.kind === 'metric' ? 'vigie.detail.measured' : 'vigie.detail.opened')), { when: timeAgo(s.createdAt) }));
@@ -4303,6 +4428,7 @@
       // Une source n'a pas de dépôt : son libellé est dans l'erreur même.
       if (e.item === 'source') return t('vigie.log.sourceFailed', { source: project ? project.name : '', error: e.error });
       if (e.item === 'incident') return t('vigie.log.incidentFailed', { org: project ? project.name : '', error: e.error });
+      if (e.item === 'folder') return t('vigie.log.folderFailed', { folder: project ? project.name : '', error: e.error });
       return t('vigie.log.error', { repo: where, error: e.error });
     }
     if (e.kind === 'incident') {
@@ -4312,6 +4438,10 @@
     if (e.kind === 'metric') {
       if (e.error) return t('vigie.log.metricFailed', { file: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
       return e.added ? t('vigie.log.metric', { file: e.item }) : t('vigie.log.metricFine', { file: e.item });
+    }
+    if (e.kind === 'folder') {
+      if (e.error) return t('vigie.log.folderFailed', { folder: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
+      return e.added ? t('vigie.log.folder', { folder: e.item, n: e.added }) : t('vigie.log.folderSeen', { folder: e.item });
     }
     if (e.kind === 'pulse') {
       var where = e.item || t('space.none');
@@ -4388,6 +4518,14 @@
 
   function vigieFail(err) {
     state.vigieError = (err && err.message) || t('common.networkError');
+    // Les connecteurs se règlent dans la modale du projet : un chemin refusé
+    // doit s'y lire, pas derrière elle.
+    var errEl = document.getElementById('project-modal-error');
+    if (errEl) {
+      errEl.textContent = state.vigieError;
+      errEl.classList.remove('hidden');
+      return;
+    }
     refreshVigie();
   }
 
@@ -4412,12 +4550,53 @@
       var input = box.querySelector('[data-source-field="' + name + '"]');
       return input ? input.value.trim() : '';
     };
-    var body = { kind: field('kind'), label: field('label'), url: field('url') };
+    var body = { kind: field('kind'), label: field('label'), url: field('url'), tokenEnv: field('tokenEnv') };
     if (!body.label || !body.url) return;
     state.vigieError = '';
     api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/sources', { method: 'POST', body: body })
-      .then(function (p) { upsertProject(p); renderMain(); })
+      .then(function (p) { upsertProject(p); refreshConnectors(); })
       .catch(vigieFail);
+  }
+
+  // addWatchFolder : un nom, un chemin, et les extensions si l'on ne veut pas
+  // celles par défaut. Le serveur vérifie que le dossier existe.
+  function addWatchFolder(el) {
+    var box = el.closest('.vigie-folders');
+    if (!box) return;
+    var field = function (name) {
+      var input = box.querySelector('[data-folder-field="' + name + '"]');
+      return input ? input.value.trim() : '';
+    };
+    var body = {
+      label: field('label'), path: field('path'),
+      ext: field('ext').split(/[,\s]+/).filter(function (e) { return e !== ''; })
+    };
+    if (!body.path) return;
+    state.vigieError = '';
+    api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/folders', { method: 'POST', body: body })
+      .then(function (p) { upsertProject(p); refreshConnectors(); })
+      .catch(vigieFail);
+  }
+
+  function removeWatchFolder(projectId, folderId) {
+    state.vigieError = '';
+    api('/api/projects/' + encodeURIComponent(projectId) + '/folders/' + encodeURIComponent(folderId), { method: 'DELETE' })
+      .then(function (p) { upsertProject(p); refreshConnectors(); })
+      .catch(vigieFail);
+  }
+
+  // Les connecteurs se règlent dans la modale du projet : c'est son panneau
+  // qu'il faut reconstruire, pas l'écran derrière.
+  function refreshConnectors() {
+    var project = state.projectsById[projectModalId || state.projectId];
+    var body = document.getElementById('project-modal-body');
+    var errEl = document.getElementById('project-modal-error');
+    if (errEl) errEl.classList.add('hidden');
+    if (body && project && projectModalTab === 'connectors') {
+      body.innerHTML = buildProjectModalBodyHTML(project);
+      return;
+    }
+    renderMain();
   }
 
   // saveWatchIncidents : un fournisseur vide retire le suivi, le serveur valide
@@ -4436,7 +4615,7 @@
     };
     state.vigieError = '';
     api('/api/projects/' + encodeURIComponent(projectId) + '/incidents', { method: 'PUT', body: body })
-      .then(function (p) { upsertProject(p); renderMain(); })
+      .then(function (p) { upsertProject(p); refreshConnectors(); })
       .catch(vigieFail);
   }
 
@@ -4485,6 +4664,7 @@
     if (s.kind === 'ecosystem') return t('vigie.sources.promptHeader', { source: s.author || '', title: s.title });
     if (s.kind === 'incident') return t('vigie.incidents.promptHeader', { ref: s.author || '', title: s.title });
     if (s.kind === 'metric') return t('vigie.metrics.promptHeader', { repo: s.repoName || '', title: s.title });
+    if (s.kind === 'document') return t('vigie.folders.promptHeader', { folder: s.author || '', title: s.title });
     return t('issues.promptHeader', { n: s.number, title: s.title });
   }
 
@@ -10957,6 +11137,7 @@
     { key: 'check', labelKey: 'project.tabCheck' },
     { key: 'preview', labelKey: 'project.tabPreview' },
     { key: 'instructions', labelKey: 'project.tabInstructions' },
+    { key: 'connectors', labelKey: 'project.tabConnectors' },
     { key: 'permissions', labelKey: 'project.tabPermissions' },
     { key: 'delivery', labelKey: 'project.tabDelivery' },
     { key: 'factory', labelKey: 'factory.panel' },
@@ -11123,7 +11304,7 @@
   // l'ouverture de l'onglet qui le montre.
   function loadProjectDecisions(projectId) {
     api('/api/projects/' + encodeURIComponent(projectId) + '/decisions').then(function (res) {
-      if (!projectDraft || state.projectId !== projectId) return;
+      if (!projectDraft || (projectModalId || state.projectId) !== projectId) return;
       projectDraft.decisions = res.text || '';
       projectDraft.decisionsLoaded = true;
       if (projectModalTab === 'instructions') {
@@ -11202,11 +11383,23 @@
     '</div>';
   }
 
+  // Les connecteurs : les trois sortes de choses que la Vigie lit en dehors de
+  // la forge, réglées au même endroit. Ces trois blocs n'attendent pas le
+  // bouton Enregistrer de la modale : chacun a son geste et son appel, comme
+  // les dépôts. Le projet affiché est celui de l'état, pas le brouillon.
+  function buildProjectConnectorsPanelHTML(project) {
+    var p = state.projectsById[project.id] || project;
+    return panelHeadHTML('project.tabConnectors', 'project.connectorsHint') +
+      (projectWatched(p) ? '' : '<div class="modal-note">' + escapeHtml(t('project.connectorsOff')) + '</div>') +
+      buildSourcesHTML(p) + buildFoldersHTML(p) + buildIncidentsHTML(p);
+  }
+
   function buildProjectPanelHTML(project) {
     if (projectModalTab === 'repos') return buildRepoSectionHTML();
     if (projectModalTab === 'check') return buildProjectCheckPanelHTML(project);
     if (projectModalTab === 'preview') return buildProjectPreviewPanelHTML(project);
     if (projectModalTab === 'instructions') return buildProjectInstructionsPanelHTML();
+    if (projectModalTab === 'connectors') return buildProjectConnectorsPanelHTML(project);
     if (projectModalTab === 'permissions') return buildProjectPermissionsPanelHTML(project);
     if (projectModalTab === 'delivery') return buildDeliveryPanelHTML(project);
     if (projectModalTab === 'factory') return buildProjectFactoryPanelHTML(project);
@@ -11316,7 +11509,7 @@
   }
 
   function setProjectTab(tabKey) {
-    var project = state.projectsById[state.projectId];
+    var project = state.projectsById[projectModalId || state.projectId];
     if (!project) return;
     captureProjectDraftFromDOM();
     projectModalTab = tabKey;
@@ -11342,6 +11535,9 @@
     var project = state.projectsById[projectId || state.projectId];
     if (!project) return;
     projectModalTab = initialTab || 'general';
+    // Le projet réglé n'est pas forcément celui de l'écran derrière : la Vigie
+    // ouvre ces réglages depuis sa liste de projets.
+    projectModalId = project.id;
     projectDraftDirty = false;
     projectDraft = {
       name: project.name || '',
@@ -12405,7 +12601,11 @@
       case 'vigie-incidents-save': saveWatchIncidents(el); break;
       case 'vigie-source-remove':
         api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/sources/' + encodeURIComponent(el.getAttribute('data-source-id')), { method: 'DELETE' })
-          .then(function () { renderMain(); }).catch(vigieFail);
+          .then(function (p) { upsertProject(p); refreshConnectors(); }).catch(vigieFail);
+        break;
+      case 'vigie-folder-add': addWatchFolder(el); break;
+      case 'vigie-folder-remove':
+        removeWatchFolder(el.getAttribute('data-project-id'), el.getAttribute('data-folder-id'));
         break;
       case 'vigie-notify':
         if (canNotify()) Notification.requestPermission().then(function () { refreshVigie(); });
@@ -12483,6 +12683,7 @@
       case 'set-project-space': setProjectSpace(el.getAttribute('data-project-id'), el.getAttribute('data-space') || ''); break;
       case 'submit-project-space': setProjectSpace(el.getAttribute('data-project-id'), (document.getElementById('new-space-name') || {}).value || ''); break;
       case 'open-edit-project': openEditProjectModal(el.getAttribute('data-project-tab') || 'general'); break;
+      case 'open-project-connectors': openEditProjectModal('connectors', el.getAttribute('data-project-id')); break;
       case 'set-project-tab': setProjectTab(el.getAttribute('data-project-tab')); break;
       case 'submit-project-edit': submitProjectEdit(el.getAttribute('data-project-id')); break;
       case 'open-edit-card': openEditCardModal(el.getAttribute('data-card-id')); break;

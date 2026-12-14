@@ -23,7 +23,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 20
+const stateFormatVersion = 21
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -69,6 +69,9 @@ type Store struct {
 	// identifiant de source ne doit pas se retrouver dans deux projets, ne
 	// serait-ce que pour lire un journal.
 	NextSourceN int
+	// NextFolderN numérote les dossiers de documents suivis (connectors.go),
+	// tous projets confondus, pour la même raison que NextSourceN.
+	NextFolderN int
 
 	// AgentSeedVersion records which built-in agent additions have already been
 	// offered to this workspace. It does not prevent users from editing or

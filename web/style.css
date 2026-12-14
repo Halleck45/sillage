@@ -2451,9 +2451,21 @@ a.btn-primary, a.btn-quiet { display: inline-flex; align-items: center; text-dec
 .vigie-source-form input[data-incident-field="projectSlug"] { width: 130px; flex: none; }
 .vigie-source-form input[data-incident-field="baseUrl"] { flex: 1; min-width: 150px; }
 .vigie-source-form input[data-incident-field="minEvents"] { width: 70px; flex: none; }
+/* Une source privée : le nom de la variable d'environnement, jamais sa valeur.
+   Assez large pour lire SILLAGE_QUELQUE_CHOSE_TOKEN d'un coup d'œil. */
+.vigie-source-form input[data-source-field="tokenEnv"] { width: 200px; flex: none; }
+/* Un dossier de documents : le chemin prend ce qui reste, le nom et les
+   extensions tiennent en largeur fixe. */
+.vigie-source-form input[data-folder-field="label"] { width: 150px; flex: none; }
+.vigie-source-form input[data-folder-field="path"] { flex: 1; min-width: 200px; }
+.vigie-source-form input[data-folder-field="ext"] { width: 110px; flex: none; }
 .vigie-sources > .vigie-source-sub { padding: 2px 0; }
 .vigie-sources .fold > .vigie-sources-hint { padding: 4px 0 0; }
 .vigie-sources > .fold-btn { margin: 6px 0 0 -8px; }
+/* Dans le panneau Connecteurs des réglages, les trois blocs ne sont plus sous
+   la ligne d'un projet : ils partent du bord, et respirent entre eux. */
+.ptabs-panel .vigie-sources { margin: 0 0 20px; }
+.ptabs-panel .vigie-sources:last-child { margin-bottom: 0; }
 
 /* ---------- Matière : une toile, un panneau ---------- */
 

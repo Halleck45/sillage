@@ -68,15 +68,16 @@ func (s *Server) handleWatchCheck(w http.ResponseWriter, r *http.Request) {
 // ligne de la source.
 func (s *Server) handleAddSource(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Kind  string `json:"kind"`
-		URL   string `json:"url"`
-		Label string `json:"label"`
+		Kind     string `json:"kind"`
+		URL      string `json:"url"`
+		Label    string `json:"label"`
+		TokenEnv string `json:"tokenEnv"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	project, err := s.store.AddSource(r.PathValue("id"), body.Kind, body.URL, body.Label)
+	project, err := s.store.AddSource(r.PathValue("id"), body.Kind, body.URL, body.Label, body.TokenEnv)
 	if err != nil {
 		writeError(w, statusForStoreError(err), err.Error())
 		return
@@ -113,6 +114,43 @@ func (s *Server) handleSetIncidents(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleRemoveSource(w http.ResponseWriter, r *http.Request) {
 	project, err := s.store.RemoveSource(r.PathValue("id"), r.PathValue("sourceId"))
+	if err != nil {
+		writeError(w, statusForStoreError(err), err.Error())
+		return
+	}
+	out := projectOut(project)
+	s.runner.publishProject(out)
+	writeJSON(w, http.StatusOK, out)
+}
+
+// handleAddFolder ajoute un dossier de documents suivi par le projet. Le
+// chemin est un dossier de la machine : un Drive ou un Nextcloud synchronisé
+// est un dossier comme un autre, et Sillage n'y écrit jamais.
+func (s *Server) handleAddFolder(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Path  string   `json:"path"`
+		Label string   `json:"label"`
+		Ext   []string `json:"ext"`
+	}
+	if err := decodeJSON(r, &body); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	project, err := s.store.AddFolder(r.PathValue("id"), body.Path, body.Label, body.Ext)
+	if err != nil {
+		writeError(w, statusForStoreError(err), err.Error())
+		return
+	}
+	out := projectOut(project)
+	s.runner.publishProject(out)
+	if project.Watch.Enabled {
+		s.kickWatcher()
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleRemoveFolder(w http.ResponseWriter, r *http.Request) {
+	project, err := s.store.RemoveFolder(r.PathValue("id"), r.PathValue("folderId"))
 	if err != nil {
 		writeError(w, statusForStoreError(err), err.Error())
 		return

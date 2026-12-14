@@ -252,12 +252,13 @@ PreviewRun { "id": "pv1", "projectId": "p1", "cardId": "c1", "taskId": "",
           // redémarrage du serveur ne laisse ni process ni run.
 
 Watch   { "enabled": true, "agentId": "bolt", "since": "...", "upkeepAt": "..." | null,
-          "sources": [Source], "incidents": Incidents | absent }
+          "sources": [Source], "incidents": Incidents | absent, "folders": [DocFolder] }
           // Project.watch : la Vigie du projet (voir "Vigie" ci-dessous). since est posé au
           // passage de coupé à actif, jamais déplacé ensuite (changer d'agent le garde).
           // upkeepAt : la dernière veille d'entretien, null si jamais faite ou redemandée.
           // sources : les sources de veille d'écosystème, absent tant qu'il n'y en a aucune.
           // incidents : le suivi d'erreurs de production, absent tant qu'aucun n'est réglé.
+          // folders : les dossiers de documents suivis, absent tant qu'il n'y en a aucun.
 
 Incidents { "provider": "sentry", "baseUrl": "", "org": "acme", "projectSlug": "widget",
           "minEvents": 10, "lastSeenAt": "..." | absent, "lastError": "" }
@@ -269,14 +270,33 @@ Incidents { "provider": "sentry", "baseUrl": "", "org": "acme", "projectSlug": "
           // serveur, parce que state.json est versionné et poussé par la sync de l'espace.
 
 Source  { "id": "src1", "kind": "release|feed|page", "url": "https://...", "label": "Symfony",
-          "lastHash": "a1b2…", "lastSeenAt": "..." | absent, "lastError": "" }
+          "tokenEnv": "", "lastHash": "a1b2…", "lastSeenAt": "..." | absent, "lastError": "" }
           // Une publication suivie pour ce projet (voir "Veille d'écosystème"). kind décide
           // comment la réponse est réduite en texte : release (JSON de l'API GitHub), feed
           // (Atom ou RSS), page (HTML réduit à son texte). lastHash est l'empreinte du dernier
           // contenu relevé : tant qu'elle ne change pas, aucune analyse n'est lancée.
           // lastError : l'erreur de la dernière relève, vide si elle a abouti. 12 par projet.
+          // tokenEnv : source privée (Notion, Linear, un flux interne). C'est le NOM d'une
+          // variable d'environnement du serveur, jamais sa valeur ; elle part en en-tête
+          // "Authorization: Bearer <valeur>". Le nom DOIT commencer par SILLAGE_ : sans cette
+          // règle, une source pointant sur n'importe quelle URL exfiltrerait n'importe quelle
+          // variable de la machine. Un nom hors préfixe est refusé à la saisie et ignoré à la
+          // relève. Vide : aucun en-tête d'autorisation.
 
-Signal  { "id": "s1", "projectId": "p1", "repoName": "api", "kind": "pr|issue|upkeep|ecosystem|incident|metric",
+DocFolder { "id": "fld1", "path": "/home/vous/Drive/Specs", "label": "Specs client",
+          "ext": ["md"], "seen": {"spec.md": "a1b2…"}, "lastSeenAt": "..." | absent,
+          "lastError": "" }
+          // Un dossier de documents suivi (voir "Documents"). Un dossier Google Drive, Dropbox,
+          // OneDrive, iCloud ou Nextcloud synchronisé est un dossier local comme un autre :
+          // c'est ce qui permet de les suivre sans OAuth, sans jeton et sans dépendance.
+          // path : absolu, et le dossier doit exister à la saisie. label : vide = le nom du
+          // dossier. ext : les extensions suivies, sans point, minuscules ; vide = md, markdown,
+          // txt, adoc, rst, csv. seen : l'empreinte du dernier contenu lu de chaque document,
+          // par chemin relatif ; un document dont l'empreinte ne change pas n'est jamais relu
+          // par un agent. lastError : l'erreur de la dernière relève (dossier démonté, par
+          // exemple), vide si elle a abouti. 6 par projet. Sillage n'y écrit jamais.
+
+Signal  { "id": "s1", "projectId": "p1", "repoName": "api", "kind": "pr|issue|upkeep|ecosystem|incident|metric|document",
           "number": 552, "title": "...", "url": "https://github.com/...", "author": "login",
           "body": "...", "labels": ["bug"], "createdAt": "...", "detectedAt": "...",
           "status": "queued|analyzing|ready|error|dismissed|handled|closed", "closedAs": "merged|closed",
@@ -303,6 +323,11 @@ Signal  { "id": "s1", "projectId": "p1", "repoName": "api", "kind": "pr|issue|up
           // directement "ready" avec decision "refactor" ; sourceId est "metric:<dépôt>:<chemin>",
           // title et author le chemin du fichier, body ses chiffres (commits sur la fenêtre,
           // lignes changées, taille actuelle, auteurs), review le plan d'allègement.
+          // kind "document" : un document changé d'un dossier suivi, sans numéro ni url, créé
+          // directement "ready" avec decision "watch" ; sourceId est "folder:<id du dossier>",
+          // author "<libellé du dossier> · <chemin relatif>", body le chemin relatif seul,
+          // review le plan de travail. Un constat de même titre pour le même dossier n'est
+          // jamais recréé, même classé.
           // Une PR ou une issue repérée par la Vigie, avec l'analyse de l'agent. Persisté.
           // GET /api/state expose tous les signaux sauf dismissed et handled. Les closed ne
           // figurent ni dans la Vigie ni dans la boîte de réception : le kanban les range dans
@@ -322,10 +347,12 @@ WatchStatus { "checkedAt": "...", "checking": false, "errors": {"p1": "api: gh n
           // État du veilleur, jamais persisté. log : les 80 dernières lignes, la plus récente
           // en premier. current : la relecture en cours (une seule à la fois), null sinon.
 
-AnalysisProgress { "kind": "review|upkeep|source|incident|metric", "projectId": "p1", "repoName": "api", "signalId": "s4", "startedAt": "...", "phase": "diff|reading",
+AnalysisProgress { "kind": "review|upkeep|source|incident|metric|folder", "projectId": "p1", "repoName": "api", "signalId": "s4", "startedAt": "...", "phase": "diff|reading",
                    "steps": ["Read · internal/watch.go"], "timeoutSec": 900 }
           // phase diff : lecture du diff via gh ; reading : l'agent lit. steps : les 12
           // derniers outils employés, le plus récent en dernier, chemins du dépôt relatifs.
+          // kind folder : un document d'un dossier suivi ; repoName porte alors le libellé du
+          // dossier, pas un dépôt.
 
 SpacePulse { "space": "Boulot", "text": "...", "at": "..." }
           // L'état du portefeuille d'un espace, écrit une fois par jour par l'analyste d'un projet
@@ -351,12 +378,15 @@ LanStatus { "enabled": true, "urls": ["https://192.168.1.12:8788"], "fingerprint
             "error": "", "noPassword": false }
           // Jamais persisté. noPassword : aucun mot de passe défini, le réglage ne peut pas s'activer.
 
-WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "repoName": "api",
+WatchLogEntry { "at": "...", "kind": "list|analysis|upkeep|source|folder|incident|metric|pulse|error", "projectId": "p1", "repoName": "api",
                 "item": "pr|issue", "open": 3, "added": 1, "older": 1, "drafts": 1, "own": 0, "known": 0,
                 "from": "...", "number": 0, "durationMs": 0, "error": "" }
           // list : une liste lue sur la forge (open = renvoyés par gh, added = nouveaux signaux,
           // older = créés avant from, drafts = brouillons, own = PR sorties de Sillage, known = déjà vus).
           // analysis : une analyse terminée (error vide) ou échouée. error : lecture impossible.
+          // folder : un dossier de documents relevé (item = son libellé, open = documents lus,
+          // known = inchangés, added = constats rendus) ; avec error, la lecture d'un document
+          // (item = son chemin relatif).
           // Structuré plutôt que rédigé : l'UI le met en mots dans sa langue.
 ```
 
@@ -381,8 +411,10 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 | POST | `/api/watch/check` | | 202 (relève immédiate, en tâche de fond) |
 | POST | `/api/projects/{id}/upkeep` | | 202 : redemande la veille d'entretien du projet (remet `watch.upkeepAt` à null) et lance une relève ; 400 si la Vigie est coupée |
 | POST | `/api/projects/{id}/upkeep/stop` | | 202 : arrête la veille en cours du projet ; 409 si rien ne tourne |
-| POST | `/api/projects/{id}/sources` | `{kind, url, label}` | ProjectOut : ajoute une source de veille (voir « Veille d'écosystème »). 400 `"unknown source kind"`, `"the source url must be http(s)"`, `"the source needs a label"`, `"this source is already watched"` (même URL, casse ignorée) ou `"too many sources"` (12 par projet) |
+| POST | `/api/projects/{id}/sources` | `{kind, url, label, tokenEnv}` | ProjectOut : ajoute une source de veille (voir « Veille d'écosystème »). 400 `"unknown source kind"`, `"the source url must be http(s)"`, `"the source needs a label"`, `"the token variable must start with SILLAGE_"`, `"this source is already watched"` (même URL, casse ignorée) ou `"too many sources"` (12 par projet) |
 | DELETE | `/api/projects/{id}/sources/{sourceId}` | | ProjectOut : retire la source. Les constats qu'elle a produits restent : ils ont été jugés |
+| POST | `/api/projects/{id}/folders` | `{path, label, ext}` | ProjectOut : ajoute un dossier de documents suivi (voir « Documents »). `path` absolu et existant, `label` vide = le nom du dossier, `ext` vide = les extensions par défaut. 400 `"the folder path must be absolute"`, `"this folder does not exist"`, `"this folder is already watched"` ou `"too many folders"` (6 par projet) |
+| DELETE | `/api/projects/{id}/folders/{folderId}` | | ProjectOut : retire le dossier. Les constats qu'il a produits restent, comme pour une source |
 | PUT | `/api/projects/{id}/incidents` | `Incidents` (sans jeton) | ProjectOut : règle le suivi d'erreurs de production (voir « Erreurs de production »). `provider` vide le retire. 400 `"unknown incident provider"`, `"the incident tracker needs an organization"` ou `"the incident tracker url must be http(s)"`. Changer de seuil garde `lastSeenAt` (tant que fournisseur et organisation ne changent pas) : régler ne fait pas remonter l'historique |
 | GET | `/api/projects/{id}/decisions` | | `{text}` : le journal des décisions du projet (markdown), vide s'il n'existe pas. Voir « Décisions écartées » |
 | PUT | `/api/projects/{id}/decisions` | `{text}` | `{text}` : remplace le journal, un texte vide efface le fichier. 400 `"the decisions log is too long"` (20 000 caractères) |
@@ -586,6 +618,7 @@ La Vigie surveille les PR et issues GitHub des projets qui l'ont activée (`Proj
 - **La discussion est suivie.** La relève lit aussi les commentaires (et les revues d'une PR). Un message d'un tiers plus récent que `seenCommentAt` remet le signal en file, même classé (sauf `handled` ou en cours d'analyse), avec `newComments` ; l'analyste reçoit la discussion (encadrée `<untrusted>`) et son verdict précédent, et répond d'abord aux nouveaux messages. Les messages du compte `gh` de la machine (`gh api user`) et des robots (`[bot]`) ne relancent rien, mais mettent la discussion à jour. Dans le prompt, les messages de ce compte sont marqués comme ceux du mainteneur : dès qu'il en existe un, la relecture est une relecture de suivi (dire si chacun de ses derniers retours est traité, puis seulement ce qui bloque encore, sans revenir sur ce qu'il a tranché). La revue proposée est courte : cinq points au plus, les bloquants d'abord. `PATCH /api/signals/{id}` `{status:"queued"}` relance la relecture d'un signal prêt (bouton « Relire de nouveau » de la fiche). Un élément antérieur à `since` entre dans la Vigie s'il vient d'être commenté par un tiers. Un signal antérieur à ce suivi prend la discussion telle quelle au premier passage, sans relance.
 - **Veille d'entretien.** Une fois par semaine par projet surveillé (`watch.upkeepAt`), après les analyses, l'analyste lit chaque dépôt en lecture seule et rend au plus trois constats (`{"findings":[{"title","priority","verdict","details"}]}`) : version de langage ou de framework publiée mais non déclarée ou non testée, version minimale en fin de vie, CI dépréciée, contrainte qui bloque une majeure. Sillage lui fournit les cycles de vie publiés par **endoflife.date** (GET `https://endoflife.date/api/<produit>.json`, en cache un jour) pour les technologies repérées dans les manifestes (`composer.json`, `go.mod`, `package.json`, `pyproject.toml`…), parce qu'un modèle ignore ce qui est sorti après sa date de coupure. Chaque constat devient un signal `upkeep` ; un constat de même titre pour le même dépôt n'est jamais recréé, même classé. Comme un modèle reformule, l'analyste reçoit aussi les 40 derniers constats du dépôt avec leur sort (proposé, classé, pris en chantier, livré) et les chantiers en cours du projet, avec la consigne de ne pas y revenir sans fait nouveau ; un constat dont `sameAs` désigne un constat du même dépôt est écarté. Il lit la branche de destination (`Delivery.target`, sinon la branche par défaut) relue par `git fetch origin` et extraite dans un worktree jetable (`worktrees/.upkeep-<projectId>-<repo>/`), pas la branche extraite dans le dépôt ; repli sur le dépôt si l'extraction échoue. 10 minutes au plus par dépôt.
 - **Veille d'écosystème.** Un projet surveillé peut suivre jusqu'à 12 sources (`watch.sources`, voir `Source`). Une fois par jour et par source, après la veille d'entretien, Sillage fait le GET lui-même (rien du projet n'est envoyé), réduit la réponse en texte selon le genre, et compare son empreinte à `lastHash` : inchangée, aucun agent n'est lancé. La **première** relève d'une source enregistre l'empreinte sans analyser, sinon toute l'archive d'un blog remonterait d'un coup. Au changement, l'analyste lit le texte (tronqué à 12 000 caractères, encadré `<untrusted>`) dans le premier dépôt du projet et rend au plus deux constats, au même format que la veille d'entretien, avec la consigne de ne dire que ce que la publication change **pour ce projet** et de ne rien rendre sinon. Chaque constat devient un signal `ecosystem` (`decision: "watch"`, créé `ready`) ; un constat de même titre pour la même source n'est jamais recréé, même classé, et les constats déjà rendus sont passés à l'analyste. Au plus 3 sources analysées par relève, tous projets confondus ; 10 minutes au plus par source ; un projet sans dépôt n'est pas relevé. Une erreur de relève reste sur la source (`lastError`) et n'arrête pas les autres.
+- **Documents.** Un projet surveillé peut suivre jusqu'à 6 dossiers de documents (`watch.folders`, voir `DocFolder`) : une spec de client, les comptes rendus d'une équipe, une base de connaissances exportée. Un dossier Google Drive, Dropbox, OneDrive, iCloud ou Nextcloud synchronisé sur la machine est un dossier local comme un autre, et c'est le seul connecteur : **aucune API de fournisseur n'est appelée**, donc aucun OAuth, aucun jeton, aucune dépendance, et le même adaptateur couvre les cinq. Toutes les six heures, après la veille d'écosystème, Sillage parcourt le dossier (trois niveaux de profondeur, les dossiers cachés et `node_modules` écartés, les liens symboliques non suivis, 500 fichiers au plus, les extensions de `ext`, 512 Kio par fichier) et compare l'empreinte de chaque document à `seen`. La **première** relève d'un dossier enregistre les empreintes sans analyser, sinon brancher un Drive de deux cents notes les remonterait toutes. Les empreintes sont enregistrées **avant** toute analyse : un agent qui échoue ne fait pas relire le même document à chaque relève. Au changement, l'analyste lit le document (tronqué à 12 000 caractères, encadré `<untrusted>` : un document est écrit par n'importe qui) dans le premier dépôt du projet et rend au plus deux constats, au format de la veille d'entretien, avec la consigne de ne dire que ce que le document exige **du code** et de ne rien rendre quand il décrit ce qui existe déjà. Chaque constat devient un signal `document` (`decision: "watch"`, créé `ready`), et les constats déjà rendus pour ce dossier (20 au plus) sont passés à l'analyste. Au plus 2 documents analysés par relève, tous projets confondus ; 10 minutes au plus par document ; un projet sans dépôt n'est pas relevé. Une erreur (dossier démonté, par exemple) reste sur le dossier (`lastError`) et n'arrête pas les autres. **Sillage n'écrit jamais dans un dossier suivi.**
 - **Erreurs de production.** Un projet surveillé peut brancher un suivi d'erreurs (`watch.incidents`, voir `Incidents`, Sentry pour l'instant). Une fois par heure, avant la veille d'entretien, Sillage lit les erreurs **non résolues** des dernières 24 h (`GET /api/0/organizations/<org>/issues/`, l'endpoint d'organisation que Sentry recommande, les 25 plus actives, filtrées sur `projectSlug` côté Sillage), les plus bruyantes d'abord. Le jeton vient de `SILLAGE_SENTRY_TOKEN` dans l'environnement du serveur, jamais de `state.json` ni du corps d'une requête : sans lui, la relève ne part pas et le dit (`lastError`). Chaque erreur nouvelle au-dessus de `minEvents` est lue par l'analyste dans le premier dépôt du projet (titre et chiffres encadrés `<untrusted>` : un message d'erreur contient ce qu'un utilisateur a tapé), avec `git log` et `git show` pour dire si c'est une régression, et devient un signal `incident` (`decision: "fix"`, créé `ready`) ; des utilisateurs touchés relèvent une priorité `normal` en `high`. Un groupe déjà suivi ne revient jamais, même classé ; une erreur qui quitte la liste des non résolues passe `closed` et se range dans « Livré ». Au plus 3 analyses par relève, tous projets confondus ; 10 minutes au plus par erreur ; un projet sans dépôt n'est pas relevé. **Rien n'est écrit chez le fournisseur** : Sillage ne résout, n'assigne et ne commente aucune erreur.
 - **Mesures locales.** À chaque livraison réussie d'une branche de chantier, Sillage prend un point sur le dépôt livré, en tâche de fond : le churn des 90 derniers jours lu dans `git log --numstat --no-merges` (commits, lignes changées et auteurs par fichier), et la taille actuelle des dix fichiers les plus travaillés. Les points vivent dans `<dataDir>/metrics/<projectId>.json` (60 au plus, les plus anciens tombent), jamais dans `state.json`, qui est relu et réécrit en entier à chaque sauvegarde. **Aucun outil externe n'est appelé** : les adaptateurs AST Metrics et PhpMetrics attendent que leur format de sortie machine soit vérifié, une mesure fausse valant moins que pas de mesure (même règle que le plan de relecture, dont la sortie n'est jamais parsée). Dans la relève de la Vigie, en dernier, un fichier qui franchit **les deux** seuils (8 commits sur la fenêtre **et** 400 lignes) est lu par l'analyste, qui dit s'il y a quelque chose à en faire : `decision: "ok"` ne crée aucun signal (un routeur long et très modifié est à sa place), sinon un signal `metric` (`decision: "refactor"`, créé `ready`). Au plus un constat par relève et par semaine et par projet ; un fichier déjà signalé ne revient jamais, même classé.
 - **État du portefeuille.** Une fois par jour, après tout le reste, l'analyste d'un espace qui a au moins un projet surveillé écrit trois phrases : ce qui a bougé, ce qui dérive (une tâche en revue depuis 4 jours ou plus est annoncée avec son âge), et la décision du jour. Il ne lit **aucun fichier et ne lance aucune commande** : Sillage lui donne un relevé construit depuis son propre état (chantiers livrables, tâches en revue, tâches immobiles, agents au travail, constats prioritaires, au plus cinq éléments par catégorie), encadré `<untrusted>` parce qu'il porte des titres de pull requests et d'issues écrits par des tiers. Le texte est nettoyé de ses titres, puces et blocs de code, borné à 600 caractères, et remplace la phrase calculée de l'accueil tant qu'il a moins de 36 h. Un seul espace par relève ; un seul texte vivant par espace, le précédent est écrasé. Événement SSE `pulse`.
@@ -594,6 +627,7 @@ La Vigie surveille les PR et issues GitHub des projets qui l'ont activée (`Proj
 - Chaque relève et chaque analyse laisse une ligne au journal (`watch.log`), affiché dans l'onglet de configuration : une Vigie muette doit pouvoir dire ce qu'elle a lu et pourquoi elle l'a écarté. La date de la dernière vérification est dans l'infobulle du bouton qui la relance.
 - Les signaux actifs d'un projet sont des lignes de sa liste, dans le groupe de qui a la main (les agents pendant l'analyse, vous ensuite) ; pas de bloc à part.
 - Une PR hors fork porte « Confier à un agent » sur sa fiche : la création de tâche s'ouvre pré-remplie avec la revue, et le chantier travaille sur la branche de la PR (voir « Partir d'une pull request existante »).
+- **Les connecteurs se règlent par projet, pas dans la Vigie** : l'onglet « Connecteurs » des réglages du projet porte les sources de veille, les dossiers de documents et le suivi d'erreurs, dans cet ordre. L'onglet « Configurer les projets à surveiller » de la Vigie garde ce qu'elle décide (surveiller ou non, l'analyste, l'entretien, le journal) et un lien « Connecteurs » par projet surveillé. Ces trois blocs n'attendent pas le bouton Enregistrer de la modale : chacun a son geste et son appel, comme les dépôts.
 - Une issue, un constat d'entretien ou un constat de veille se transforme de deux façons, sur la fiche : « Confier à un agent » (action principale) ouvre la création de tâche pré-remplie, et le signal passe `handled` à la création ; « En faire un chantier » crée une carte dont le contexte porte le constat (`POST /api/cards` avec `contextPrompt`), marque le signal `handled` avec ce `cardId`, puis ouvre la planification pour découper le travail. Aucun agent ne démarre sans validation.
 - Notification système (API Notification du navigateur, contexte sécurisé, sur permission explicite) quand un signal passe à `ready` avec une priorité autre que `low`, sauf si l'onglet est visible sur l'écran de la Vigie.
 

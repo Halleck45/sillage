@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -52,6 +53,11 @@ const (
 	sourceMaxPerRun = 3
 	// sourcesMax : sources suivies par projet. Au-delà, personne ne lit plus.
 	sourcesMax = 12
+	// sourceTokenPrefix : préfixe obligatoire du nom de la variable
+	// d'environnement d'une source privée (Source.TokenEnv). Sans lui, régler
+	// une source sur une URL quelconque suffirait à exfiltrer n'importe quelle
+	// variable de la machine.
+	sourceTokenPrefix = "SILLAGE_"
 )
 
 // sourceKinds : les genres acceptés, et ce que chacun sait lire.
@@ -70,6 +76,16 @@ func fetchSource(ctx context.Context, src Source) (string, error) {
 		return "", err
 	}
 	req.Header.Set("User-Agent", "sillage/"+buildVersion)
+	// Le jeton d'une source privée (Notion, Linear, un flux interne) vit dans
+	// l'environnement du serveur, jamais dans state.json : la source n'en porte
+	// que le nom de variable. Un nom qui ne commence pas par SILLAGE_ est
+	// refusé à la saisie, et refusé ici aussi : sans cette règle, une source
+	// pointant vers n'importe quelle URL ferait sortir AWS_SECRET_ACCESS_KEY.
+	if name := strings.TrimSpace(src.TokenEnv); strings.HasPrefix(name, sourceTokenPrefix) {
+		if tok := strings.TrimSpace(os.Getenv(name)); tok != "" {
+			req.Header.Set("Authorization", "Bearer "+tok)
+		}
+	}
 	switch src.Kind {
 	case "release":
 		req.Header.Set("Accept", "application/vnd.github+json")

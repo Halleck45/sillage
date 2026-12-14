@@ -69,20 +69,21 @@ func TestAddSourceValidates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, bad := range []struct{ kind, url, label, why string }{
-		{"nope", "https://example.com", "X", "genre inconnu"},
-		{"page", "ftp://example.com", "X", "schéma non http"},
-		{"page", "javascript:alert(1)", "X", "pseudo-schéma"},
-		{"page", "https://example.com", "", "sans libellé"},
+	for _, bad := range []struct{ kind, url, label, token, why string }{
+		{"nope", "https://example.com", "X", "", "genre inconnu"},
+		{"page", "ftp://example.com", "X", "", "schéma non http"},
+		{"page", "javascript:alert(1)", "X", "", "pseudo-schéma"},
+		{"page", "https://example.com", "", "", "sans libellé"},
+		{"page", "https://example.com", "X", "AWS_SECRET_ACCESS_KEY", "jeton hors préfixe SILLAGE_"},
 	} {
-		if _, err := store.AddSource(p.ID, bad.kind, bad.url, bad.label); err == nil {
+		if _, err := store.AddSource(p.ID, bad.kind, bad.url, bad.label, bad.token); err == nil {
 			t.Fatalf("une source %s doit être refusée", bad.why)
 		}
 	}
-	if _, err := store.AddSource(p.ID, "page", "https://example.com/pricing", "Concurrent"); err != nil {
+	if _, err := store.AddSource(p.ID, "page", "https://example.com/pricing", "Concurrent", ""); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.AddSource(p.ID, "feed", "https://EXAMPLE.com/pricing", "Doublon"); err == nil {
+	if _, err := store.AddSource(p.ID, "feed", "https://EXAMPLE.com/pricing", "Doublon", ""); err == nil {
 		t.Fatal("la même URL ne doit pas être suivie deux fois")
 	}
 	got, _ := store.GetProject(p.ID)
@@ -111,7 +112,7 @@ func TestSourcePollOnlyAnalyzesChanges(t *testing.T) {
 	srv.watch.source = func(ctx context.Context, src Source) (string, error) { return content, nil }
 	srv.watch.mu.Unlock()
 
-	if _, err := srv.store.AddSource(project.ID, "release", "https://api.github.test/releases", "Amont"); err != nil {
+	if _, err := srv.store.AddSource(project.ID, "release", "https://api.github.test/releases", "Amont", ""); err != nil {
 		t.Fatal(err)
 	}
 	srv.sourcesDue(context.Background())
@@ -162,7 +163,7 @@ func TestSourceErrorStaysOnTheSource(t *testing.T) {
 		return "", context.DeadlineExceeded
 	}
 	srv.watch.mu.Unlock()
-	if _, err := srv.store.AddSource(project.ID, "page", "https://example.test/pricing", "Concurrent"); err != nil {
+	if _, err := srv.store.AddSource(project.ID, "page", "https://example.test/pricing", "Concurrent", ""); err != nil {
 		t.Fatal(err)
 	}
 	srv.sourcesDue(context.Background())

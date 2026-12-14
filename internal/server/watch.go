@@ -164,6 +164,8 @@ type watcher struct {
 	source sourceFetcher
 	// incidents : la relève des erreurs de production, remplaçable en test.
 	incidents incidentLister
+	// folders : la relève d'un dossier de documents, remplaçable en test.
+	folders folderScanner
 	// fetch : git fetch de la branche relue par la veille d'entretien.
 	fetch func(repoPath, target string) error
 	// cancel arrête la relecture en cours (Current), nil sinon.
@@ -184,6 +186,7 @@ func newWatcher() *watcher {
 		eol:       fetchEOL,
 		source:    fetchSource,
 		incidents: listSentryIssues,
+		folders:   scanFolder,
 		fetch:     FetchTarget,
 	}
 }
@@ -243,6 +246,12 @@ func (w *watcher) incidentTool() incidentLister {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.incidents
+}
+
+func (w *watcher) folderTool() folderScanner {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.folders
 }
 
 // stopUpkeep arrête la veille d'entretien en cours du projet.
@@ -386,6 +395,9 @@ func (s *Server) watchOnce(ctx context.Context) {
 	s.incidentsDue(ctx)
 	s.upkeepDue(ctx)
 	s.sourcesDue(ctx)
+	// Les documents après l'écosystème : une spec qui a changé ce matin peut
+	// attendre la relève de six heures, mais elle passe avant les mesures.
+	s.foldersDue(ctx)
 	// Les mesures locales en dernier : un fichier qui concentre le travail le
 	// fera encore à la relève suivante.
 	s.metricsDue(ctx)

@@ -5,6 +5,9 @@ package server
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -176,12 +179,16 @@ func (s *Store) SourceSignals(projectID string) []Signal {
 // AddSource ajoute une source de veille au projet. Le genre et l'URL sont
 // validés ici : une source est saisie à la main, et une URL qui n'est pas en
 // http(s) n'a rien à faire dans une relève automatique.
-func (s *Store) AddSource(projectID, kind, url, label string) (Project, error) {
+func (s *Store) AddSource(projectID, kind, url, label, tokenEnv string) (Project, error) {
 	kind = strings.TrimSpace(kind)
 	url = strings.TrimSpace(url)
 	label = strings.TrimSpace(label)
+	tokenEnv = strings.TrimSpace(tokenEnv)
 	if !sourceKinds[kind] {
 		return Project{}, fmt.Errorf("unknown source kind")
+	}
+	if tokenEnv != "" && !strings.HasPrefix(tokenEnv, sourceTokenPrefix) {
+		return Project{}, fmt.Errorf("the token variable must start with " + sourceTokenPrefix)
 	}
 	if !strings.HasPrefix(url, "http://") && !strings.HasPrefix(url, "https://") {
 		return Project{}, fmt.Errorf("the source url must be http(s)")
@@ -205,7 +212,8 @@ func (s *Store) AddSource(projectID, kind, url, label string) (Project, error) {
 	}
 	s.NextSourceN++
 	p.Watch.Sources = append(p.Watch.Sources, Source{
-		ID: fmt.Sprintf("src%d", s.NextSourceN), Kind: kind, URL: url, Label: truncate(label, 80),
+		ID: fmt.Sprintf("src%d", s.NextSourceN), Kind: kind, URL: url,
+		Label: truncate(label, 80), TokenEnv: truncate(tokenEnv, 80),
 	})
 	s.Projects[projectID] = p
 	if err := s.save(); err != nil {
@@ -397,6 +405,137 @@ func (s *Store) UpdateIncidents(projectID string, fn func(*Incidents)) error {
 	p.Watch.Incidents = &cfg
 	s.Projects[projectID] = p
 	return s.save()
+}
+
+// AddFolder ajoute un dossier de documents au projet. Le chemin est validé
+// ici : il est saisi à la main, et un dossier illisible ne rendrait qu'une
+// ligne d'erreur à chaque relève.
+func (s *Store) AddFolder(projectID, path, label string, ext []string) (Project, error) {
+	path = strings.TrimSpace(path)
+	label = strings.TrimSpace(label)
+	if path == "" || !filepath.IsAbs(path) {
+		return Project{}, fmt.Errorf("the folder path must be absolute")
+	}
+	path = filepath.Clean(path)
+	if info, err := os.Stat(path); err != nil || !info.IsDir() {
+		return Project{}, fmt.Errorf("this folder does not exist")
+	}
+	if label == "" {
+		label = filepath.Base(path)
+	}
+	clean := make([]string, 0, len(ext))
+	for _, e := range ext {
+		e = strings.ToLower(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(e), ".")))
+		if e != "" && !slices.Contains(clean, e) {
+			clean = append(clean, e)
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok {
+		return Project{}, fmt.Errorf("project not found")
+	}
+	if len(p.Watch.Folders) >= foldersMax {
+		return Project{}, fmt.Errorf("too many folders")
+	}
+	for _, existing := range p.Watch.Folders {
+		if existing.Path == path {
+			return Project{}, fmt.Errorf("this folder is already watched")
+		}
+	}
+	s.NextFolderN++
+	p.Watch.Folders = append(p.Watch.Folders, DocFolder{
+		ID: fmt.Sprintf("fld%d", s.NextFolderN), Path: path, Label: truncate(label, 80), Ext: clean,
+	})
+	s.Projects[projectID] = p
+	if err := s.save(); err != nil {
+		return Project{}, err
+	}
+	return p, nil
+}
+
+// RemoveFolder retire un dossier suivi. Les constats qu'il a produits restent,
+// comme pour une source : ils ont été jugés.
+func (s *Store) RemoveFolder(projectID, folderID string) (Project, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok {
+		return Project{}, fmt.Errorf("project not found")
+	}
+	kept := make([]DocFolder, 0, len(p.Watch.Folders))
+	for _, f := range p.Watch.Folders {
+		if f.ID != folderID {
+			kept = append(kept, f)
+		}
+	}
+	if len(kept) == len(p.Watch.Folders) {
+		return Project{}, fmt.Errorf("folder not found")
+	}
+	p.Watch.Folders = kept
+	s.Projects[projectID] = p
+	if err := s.save(); err != nil {
+		return Project{}, err
+	}
+	return p, nil
+}
+
+// UpdateFolder modifie l'état de relève d'un dossier (empreintes, date,
+// erreur). Un dossier retiré entre deux relèves n'est pas une erreur.
+func (s *Store) UpdateFolder(projectID, folderID string, fn func(*DocFolder)) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok {
+		return fmt.Errorf("project not found")
+	}
+	for i := range p.Watch.Folders {
+		if p.Watch.Folders[i].ID != folderID {
+			continue
+		}
+		fn(&p.Watch.Folders[i])
+		s.Projects[projectID] = p
+		return s.save()
+	}
+	return fmt.Errorf("folder not found")
+}
+
+// AddDocSignalIfNew enregistre un constat de document, sauf si le même dossier
+// en a déjà un au même titre, quel que soit son statut.
+func (s *Store) AddDocSignalIfNew(sig Signal) (Signal, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, existing := range s.Signals {
+		if existing.Kind == "document" && existing.ProjectID == sig.ProjectID && existing.SourceID == sig.SourceID &&
+			strings.EqualFold(strings.TrimSpace(existing.Title), strings.TrimSpace(sig.Title)) {
+			return existing, false, nil
+		}
+	}
+	s.NextSignalN++
+	sig.ID = fmt.Sprintf("s%d", s.NextSignalN)
+	sig.DetectedAt = time.Now().UTC()
+	s.Signals[sig.ID] = sig
+	if err := s.save(); err != nil {
+		return Signal{}, false, err
+	}
+	return sig, true, nil
+}
+
+// DocSignals : les constats rendus par un dossier de documents, du plus récent
+// au plus ancien.
+func (s *Store) DocSignals(projectID, folderID string) []Signal {
+	want := "folder:" + folderID
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []Signal
+	for _, sig := range s.Signals {
+		if sig.Kind == "document" && sig.ProjectID == projectID && sig.SourceID == want {
+			out = append(out, sig)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return idNum(out[i].ID) > idNum(out[j].ID) })
+	return out
 }
 
 // UpkeepSignals : les constats d'entretien d'un dépôt, quel que soit leur

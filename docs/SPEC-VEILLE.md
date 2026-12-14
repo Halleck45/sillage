@@ -3,8 +3,9 @@
 Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fait foi sur les détails.
 Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
 écartées (§9). Les lots 1 (§3.1, la veille d'écosystème), 2 (§3.5, la conformité), 3 (§3.2, les
-erreurs de production), 4 (§3.3, la mémoire des décisions), 5 (§3.4, les mesures locales) et 6
-(§3.6, l'état du portefeuille) sont implémentés, chacun avec les écarts notés dans sa section.
+erreurs de production), 4 (§3.3, la mémoire des décisions), 5 (§3.4, les mesures locales), 6
+(§3.6, l'état du portefeuille) et 7 (§3.7, les documents) sont implémentés, chacun avec les écarts
+notés dans sa section.
 
 ## 1. Le problème
 
@@ -46,6 +47,7 @@ sa décision par défaut dans `signalPrimaryAction` :
 | `ecosystem` | une publication amont ou concurrente | en faire un chantier, ou classer |
 | `incident` | une erreur groupée en production | confier à un agent |
 | `metric` | un seuil franchi par une mesure locale | confier à un agent |
+| `document` | un document changé d'un dossier suivi | en faire un chantier, ou classer |
 
 La conformité, qui figurait ici au premier jet, n'est pas devenue un genre de signal : voir §3.5.
 
@@ -214,6 +216,49 @@ phrases. Lui laisser explorer les dépôts pour « lire le réel » coûterait u
 et par espace, pour une information que Sillage a déjà. L'âge de ce qui ne bouge pas, lui, est
 calculé et passé explicitement : c'est exactement ce qu'aucun compteur de l'accueil ne sait dire.
 
+### 3.7 Les documents (`document`)
+
+Lot 7. La veille regardait le code, la forge, l'écosystème et la production, pas ce qui **décide**
+du travail : une spec de client, un compte rendu d'atelier, une note d'architecture, un export de
+base de connaissances. C'est pourtant là qu'un changement coûte le plus cher quand il passe
+inaperçu, parce qu'il ne casse aucun test.
+
+Un type `DocFolder` par dossier suivi, sous `Project.Watch.Folders`, et un genre de signal
+`document` dont la décision par défaut est la même qu'`ecosystem` : en faire un chantier, ou
+classer.
+
+**Pourquoi un dossier local et aucune API de fournisseur.** Google Drive, Dropbox, OneDrive, iCloud
+et Nextcloud montent tous un dossier sur la machine. Un seul adaptateur les couvre donc tous les
+cinq, sans OAuth (dans un binaire local, un flux de consentement veut dire un serveur de
+redirection, un client secret à stocker et un jeton à rafraîchir), sans dépendance Go externe
+(invariant 4), et sans qu'aucun document ne sorte de la machine : le fichier est lu sur le disque,
+pas téléchargé. Le client de synchronisation du fournisseur fait le transport, et c'est son métier.
+Sillage n'écrit jamais dans un dossier suivi.
+
+La relève suit exactement le modèle du §3.1 : Sillage parcourt, compare une empreinte **par
+fichier**, et ne fait lire par un agent que ce qui a changé. La première relève enregistre sans
+analyser. Un document est écrit par n'importe qui, donc il entre tronqué et encadré `<untrusted>`,
+et l'analyste tourne en `runReadOnly`.
+
+Ce que l'analyste doit rendre est plus étroit qu'ailleurs : non pas un résumé du document, mais ce
+que le document **exige du code** et que le code ne fait pas déjà. Un document qui décrit l'existant
+ne vaut aucun constat.
+
+Écarts assumés à l'implémentation : seul du texte est lu (`md`, `markdown`, `txt`, `adoc`, `rst`,
+`csv` par défaut, réglables par dossier). Lire un `.docx`, un `.pdf` ou un Google Doc natif
+demanderait soit une dépendance, soit un binaire externe, soit l'API écartée ci-dessus. Les bornes
+du parcours (trois niveaux, 500 fichiers, 512 Kio par fichier, dossiers cachés et `node_modules`
+écartés, liens symboliques non suivis) existent pour qu'un dossier mal choisi coûte une relève
+inutile et pas un parcours de disque : un lien vers `/` suivi sans garde-fou ferait lire la machine
+entière.
+
+Deuxième écart, hors dossiers : une source HTTP du §3.1 peut désormais nommer une variable
+d'environnement (`Source.TokenEnv`) dont la valeur part en `Authorization: Bearer`. C'est ce qui
+ouvre Notion, Linear, une API interne ou un flux privé sans connecteur dédié. Le nom **doit**
+commencer par `SILLAGE_`, à la saisie comme à la relève : sans cette règle, régler une source sur
+une URL quelconque suffirait à faire sortir `AWS_SECRET_ACCESS_KEY` de la machine. La valeur n'est
+jamais persistée, même règle qu'au §2.
+
 ## 4. MCP : ce qu'on en fait, ce qu'on n'en fait pas
 
 Un serveur MCP est un bon format pour donner un outil à un agent pendant une analyse. C'est un
@@ -247,10 +292,15 @@ serveur qui le propose.
 
 ## 5. Ce que l'humain voit
 
-Rien de neuf dans la Vigie : les signaux des quatre genres se rangent dans les groupes par projet
-existants (`buildSignalGroupsHTML`), avec leur icône et leur phrase. Le réglage des sources vit
-dans l'onglet « Configurer les projets à surveiller », une ligne par source, avec sa dernière
-relève et son erreur éventuelle.
+Rien de neuf dans la Vigie : les signaux des nouveaux genres se rangent dans les groupes par projet
+existants (`buildSignalGroupsHTML`), avec leur icône et leur phrase.
+
+Le réglage, lui, a quitté la Vigie au lot 7 : les sources, les dossiers de documents et le suivi
+d'erreurs vivent dans l'onglet « Connecteurs » des réglages du projet, une ligne par connecteur avec
+sa dernière relève et son erreur éventuelle. Trois formulaires sous la ligne d'un projet, dans un
+écran dont le métier est de décider, c'était un écran de réglage déguisé ; l'onglet de la Vigie
+garde ce qu'elle décide (surveiller ou non, l'analyste, l'entretien, le journal) et un lien par
+projet surveillé.
 
 Un `incident` et un `metric` passent devant une PR dans la file : une erreur en production est le
 seul genre qui justifie d'interrompre.
@@ -291,6 +341,9 @@ titre du projet, et ne s'affiche qu'une fois qu'elle contient quelque chose.
 4. La mémoire des décisions : l'agrégateur, le fichier, l'injection dans le contexte.
 5. `metric` : les séries, les adaptateurs par outil, les seuils.
 6. L'état du portefeuille, qui se nourrit de tout ce qui précède et vient donc en dernier.
+7. `document` : les dossiers de documents, le jeton des sources privées, et l'écran de réglage par
+   projet qui rassemble les connecteurs. Vient après parce qu'il réutilise le modèle du lot 1 sans
+   rien y changer, et parce que l'écran n'avait de sens qu'une fois les trois connecteurs écrits.
 
 ## 9. Pistes écartées, et pourquoi
 
@@ -312,3 +365,15 @@ décision, sinon elle est à éteindre.
 
 **Publier les constats de veille sur la forge.** Même refus que pour les revues de la Vigie :
 rien n'est jamais écrit sur une forge en dehors de la livraison.
+
+**Les API Google Drive, Dropbox, OneDrive et Notion comme connecteurs de documents.** Quatre
+intégrations OAuth à écrire, à stocker et à rafraîchir, dans un binaire sans serveur de
+redirection, pour atteindre des fichiers que le client de synchronisation du fournisseur pose déjà
+sur le disque. Le dossier local les couvre tous d'un seul adaptateur (§3.7). Une API ne redevient
+intéressante que pour ce qu'un dossier ne donne pas : les commentaires d'un document, ou un espace
+qui n'a aucun client de synchronisation. Ce jour-là, ce sera un connecteur de plus, pas un
+remplacement.
+
+**Convertir les documents bureautiques (`.docx`, `.pdf`) pour les lire.** Soit une dépendance Go,
+soit un binaire externe appelé sur un fichier venu d'un tiers. Les deux coûtent plus que ce que ça
+rapporte tant que les documents qui décident du travail sont, en pratique, du Markdown et du texte.
