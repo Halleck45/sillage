@@ -28,7 +28,11 @@ import (
 // pas la branche jetable de la tâche ; ni fusion, ni rebase, ni réécriture.
 // Tout ce qui touche au push reste hors de cette liste (invariant 1) et est en
 // plus explicitement refusé par claudeDeniedTools.
-const claudeAllowedTools = "Read,Edit,Write,Glob,Grep,WebFetch," +
+// Le socle ne sort pas de la machine : WebFetch, WebSearch, curl et wget sont
+// dans le profil web, parce qu'une requête sortante emporte ce que l'agent veut
+// bien y mettre. Une permission qu'on ajoute n'a de sens que si elle manque par
+// défaut.
+const claudeAllowedTools = "Read,Edit,Write,Glob,Grep," +
 	"Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)," +
 	"Bash(git add:*),Bash(git commit:*)," +
 	"Bash(ls:*),Bash(cat:*),Bash(mkdir:*)"

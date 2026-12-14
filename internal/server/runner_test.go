@@ -852,3 +852,41 @@ func TestBrowserProfileDownloadsIntoSillageCache(t *testing.T) {
 		}
 	}
 }
+
+// Une permission qu'on ajoute n'a de sens que si elle manque par défaut : le
+// socle ne sort pas de la machine, c'est le profil web qui ouvre Internet.
+func TestSocleHasNoNetworkAccess(t *testing.T) {
+	for _, forbidden := range []string{"WebFetch", "WebSearch", "curl", "wget"} {
+		if strings.Contains(claudeAllowedTools, forbidden) {
+			t.Fatalf("le socle contient %q : l'accès à Internet est le profil web", forbidden)
+		}
+	}
+	got := claudeTools(nil, []string{"web"})
+	for _, required := range []string{"WebFetch", "WebSearch", "Bash(curl:*)", "Bash(wget:*)"} {
+		if !strings.Contains(got, required) {
+			t.Fatalf("le profil web doit autoriser %q : %q", required, got)
+		}
+	}
+}
+
+// Profil web : la lecture passe, les formes d'envoi qu'un préfixe attrape
+// restent refusées, et le refus figé est conservé.
+func TestWebProfileDeniesWhatAPrefixCatches(t *testing.T) {
+	denied := claudeDenied([]string{"web"})
+	for _, required := range []string{"Bash(git push:*)", "Bash(gh:*)",
+		"Bash(curl -X POST:*)", "Bash(curl -d:*)", "Bash(curl --data:*)",
+		"Bash(curl -F:*)", "Bash(curl -T:*)", "Bash(curl --config:*)",
+		"Bash(wget --post-data:*)", "Bash(wget --method:*)"} {
+		if !strings.Contains(denied, required) {
+			t.Fatalf("le refus avec profil web doit couvrir %q", required)
+		}
+	}
+	// Le profil ne pose aucun cache : rien à préparer sur disque.
+	runtime, err := preparePermissionRuntime(t.TempDir(), Task{ID: "t43"}, Project{ID: "p1", PermissionProfiles: []string{"web"}})
+	if err != nil {
+		t.Fatalf("prepare web runtime: %v", err)
+	}
+	if len(runtime.WritableDirs) != 0 {
+		t.Fatalf("le profil web n'a pas de cache, got %v", runtime.WritableDirs)
+	}
+}

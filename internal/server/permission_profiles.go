@@ -259,6 +259,34 @@ var permissionProfiles = []permissionProfile{
 			}
 		},
 	},
+	{
+		// Explorer Internet : la recherche et la lecture de pages par les outils
+		// de claude, plus curl et wget pour ce que WebFetch ne sait pas lire (une
+		// API, un fichier à télécharger). C'est ce profil qui tient WebFetch :
+		// hors de lui, le socle d'une tâche ne sort pas de la machine.
+		// Un accès sortant est aussi un canal de fuite : tout ce que l'agent a lu
+		// dans le dépôt peut partir dans une URL, et aucun refus ne distingue la
+		// lecture de l'envoi. D'où un choix humain, par projet.
+		// Le refus ne couvre donc que ce qu'un préfixe attrape vraiment : les
+		// formes courantes d'envoi d'un corps de requête, et les deux options qui
+		// lisent les arguments de curl dans un fichier, hors de portée du refus.
+		// Les options venant après le binaire dans n'importe quel ordre, un envoi
+		// déterminé lui échappe, comme un `| sh`.
+		ID: "web",
+		AllowedTools: []string{
+			"WebFetch", "WebSearch",
+			"Bash(curl:*)", "Bash(wget:*)",
+		},
+		Denied: []string{
+			"Bash(curl -X POST:*)", "Bash(curl -X PUT:*)", "Bash(curl -X PATCH:*)",
+			"Bash(curl -X DELETE:*)", "Bash(curl --request:*)",
+			"Bash(curl -d:*)", "Bash(curl --data:*)",
+			"Bash(curl -F:*)", "Bash(curl --form:*)",
+			"Bash(curl -T:*)", "Bash(curl --upload-file:*)",
+			"Bash(curl -K:*)", "Bash(curl --config:*)",
+			"Bash(wget --post-data:*)", "Bash(wget --post-file:*)", "Bash(wget --method:*)",
+		},
+	},
 }
 
 func permissionProfileByID(id string) (permissionProfile, bool) {

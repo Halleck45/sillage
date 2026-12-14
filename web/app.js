@@ -146,7 +146,7 @@
       'project.sharedCache': 'Partager le cache de paquets entre les tâches',
       'project.sharedCacheHint': 'Une tâche peut alors modifier les paquets que les autres utilisent.',
       'project.checkCmd': 'Commande de vérification',
-      'project.permissionProfilesHint': 'Ce que les agents Claude peuvent lancer dans ce projet. Les téléchargements d\'un langage vont dans un cache Sillage, hors du dépôt.',
+      'project.permissionProfilesHint': 'Ce que les agents Claude peuvent lancer, et atteindre, dans ce projet. Les téléchargements d\'un langage vont dans un cache Sillage, hors du dépôt.',
       'project.profile.ruby': 'Ruby',
       'project.profile.rubyDesc': 'bundle, gem, rake et ruby · les gems ne sont jamais installées dans /usr/local',
       'project.profile.node': 'Node.js',
@@ -167,6 +167,8 @@
       'project.profile.dockerDesc': 'docker, docker compose, docker-compose et act · aucun push ni login vers un registre · le démon Docker donne un accès root à la machine',
       'project.profile.browser': 'Navigateur',
       'project.profile.browserDesc': 'Playwright, Cypress, chromedriver et Chrome · navigateurs téléchargés dans un cache isolé · lancé sans profil dédié, un navigateur ouvre le vôtre, avec vos sessions',
+      'project.profile.web': 'Internet',
+      'project.profile.webDesc': 'recherche web, lecture de pages, curl et wget · sans ce profil, une tâche ne sort pas de la machine · une requête sortante emporte ce que l\'agent y met, le dépôt compris',
       'project.allowedTools': 'Règles Claude supplémentaires',
       'project.allowedToolsPlaceholder': 'Bash(go test:*)\nBash(gofmt:*)',
       'project.allowedToolsHint': 'Une règle par ligne, dans la syntaxe de Claude CLI, en plus des profils cochés. Rien qui puisse pousser n\'est accepté.',
@@ -1154,7 +1156,7 @@
       'project.sharedCache': 'Share the package cache between tasks',
       'project.sharedCacheHint': 'A task can then alter packages the others use.',
       'project.checkCmd': 'Check command',
-      'project.permissionProfilesHint': 'What Claude agents may run in this project. A language\'s downloads go to a Sillage cache, outside the repository.',
+      'project.permissionProfilesHint': 'What Claude agents may run, and reach, in this project. A language\'s downloads go to a Sillage cache, outside the repository.',
       'project.profile.ruby': 'Ruby',
       'project.profile.rubyDesc': 'bundle, gem, rake, and ruby · gems are never installed in /usr/local',
       'project.profile.node': 'Node.js',
@@ -1175,6 +1177,8 @@
       'project.profile.dockerDesc': 'docker, docker compose, docker-compose, and act · no registry push or login · the Docker daemon grants root access to this machine',
       'project.profile.browser': 'Browser',
       'project.profile.browserDesc': 'Playwright, Cypress, chromedriver, and Chrome · browsers downloaded into an isolated cache · launched without a dedicated profile, a browser opens yours, with your sessions',
+      'project.profile.web': 'Internet',
+      'project.profile.webDesc': 'web search, page reading, curl, and wget · without this profile a task never leaves the machine · an outbound request carries whatever the agent puts in it, your repository included',
       'project.allowedTools': 'Additional Claude rules',
       'project.allowedToolsPlaceholder': 'Bash(go test:*)\nBash(gofmt:*)',
       'project.allowedToolsHint': 'One rule per line, in Claude CLI syntax, on top of the checked profiles. Nothing able to push is accepted.',
@@ -10670,7 +10674,8 @@
     { id: 'go', labelKey: 'project.profile.go', descKey: 'project.profile.goDesc' },
     { id: 'rust', labelKey: 'project.profile.rust', descKey: 'project.profile.rustDesc' },
     { id: 'docker', labelKey: 'project.profile.docker', descKey: 'project.profile.dockerDesc' },
-    { id: 'browser', labelKey: 'project.profile.browser', descKey: 'project.profile.browserDesc' }
+    { id: 'browser', labelKey: 'project.profile.browser', descKey: 'project.profile.browserDesc' },
+    { id: 'web', labelKey: 'project.profile.web', descKey: 'project.profile.webDesc' }
   ];
 
   function buildReuseSectionHTML() {
