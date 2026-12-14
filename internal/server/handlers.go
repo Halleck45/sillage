@@ -225,7 +225,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/cards/{id}/plan", s.handleCardPlan)
 	mux.HandleFunc("POST /api/cards/{id}/pr-draft", s.handleCardPRDraft)
 	mux.HandleFunc("POST /api/tasks", s.handleCreateTask)
-	mux.HandleFunc("PATCH /api/tasks/{id}", s.handleReassignTask)
+	mux.HandleFunc("PATCH /api/tasks/{id}", s.handleUpdateTask)
 	mux.HandleFunc("DELETE /api/tasks/{id}", s.handleDeleteTask)
 	mux.HandleFunc("GET /api/tasks/{id}", s.handleGetTask)
 	mux.HandleFunc("POST /api/tasks/{id}/messages", s.handlePostMessage)
@@ -1476,36 +1476,64 @@ func (s *Server) startDependentTasks(cardID, acceptedTaskID string) {
 	}
 }
 
-// handleReassignTask change l'agent assigné à une tâche : refusé si la tâche
-// est en cours d'exécution ou si l'agent est inconnu. Ajoute un message
-// marqueur au fil (détecté et localisé par le frontend) et republie
-// task + message + agents.
-func (s *Server) handleReassignTask(w http.ResponseWriter, r *http.Request) {
+// handleUpdateTask modifie une tâche : son titre et son agent, les deux
+// facultatifs. Le renommage ne touche ni la branche ni le worktree, et entraîne
+// le chantier quand celui-ci n'a été créé que pour cette tâche (voir
+// Store.RenameTask). La réassignation est refusée si la tâche est en cours
+// d'exécution ou si l'agent est inconnu ; elle ajoute un message marqueur au
+// fil (détecté et localisé par le frontend) et republie message + agents.
+func (s *Server) handleUpdateTask(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	var body struct {
-		AgentID string `json:"agentId"`
+		AgentID *string `json:"agentId"`
+		Title   *string `json:"title"`
 	}
-	if err := decodeJSON(r, &body); err != nil || body.AgentID == "" {
-		writeError(w, http.StatusBadRequest, "agentId is required")
+	if err := decodeJSON(r, &body); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	task, err := s.store.ReassignTask(id, body.AgentID)
-	if err != nil {
-		status := http.StatusBadRequest
-		if err.Error() == "task not found" {
-			status = http.StatusNotFound
+	if body.AgentID == nil && body.Title == nil {
+		writeError(w, http.StatusBadRequest, "agentId or title is required")
+		return
+	}
+	var task Task
+	if body.Title != nil {
+		renamed, card, err := s.store.RenameTask(id, *body.Title)
+		if err != nil {
+			writeError(w, statusForStoreError(err), err.Error())
+			return
 		}
-		writeError(w, status, err.Error())
-		return
+		task = renamed
+		// Chantier implicite renommé avec sa tâche : les listes affichent son
+		// titre, elles ont besoin de l'événement.
+		if card != nil {
+			s.runner.publishCards(card.ProjectID)
+		}
 	}
-	msg, task, err := s.store.AddMessage(task.ID, "agent", "", "[reassigned:"+body.AgentID+"]")
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
-		return
+	if body.AgentID != nil {
+		if *body.AgentID == "" {
+			writeError(w, http.StatusBadRequest, "agentId is required")
+			return
+		}
+		reassigned, err := s.store.ReassignTask(id, *body.AgentID)
+		if err != nil {
+			status := http.StatusBadRequest
+			if err.Error() == "task not found" {
+				status = http.StatusNotFound
+			}
+			writeError(w, status, err.Error())
+			return
+		}
+		msg, withMessage, err := s.store.AddMessage(reassigned.ID, "agent", "", "[reassigned:"+*body.AgentID+"]")
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		s.runner.publishMessage(msg)
+		s.runner.publishAgents()
+		task = withMessage
 	}
 	s.runner.publishTask(task)
-	s.runner.publishMessage(msg)
-	s.runner.publishAgents()
 	writeJSON(w, http.StatusOK, task)
 }
 

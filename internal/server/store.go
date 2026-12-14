@@ -2298,6 +2298,67 @@ func (s *Store) ReassignTask(id, agentID string) (Task, error) {
 	})
 }
 
+// RenameTask change l'intitulé d'une tâche, à n'importe quel moment de sa vie.
+// Ni la branche ni le worktree ne bougent : tous deux sont dérivés du titre à
+// la création et les renommer casserait le travail en cours (et l'historique
+// déjà écrit) pour un simple confort de lecture. UpdatedAt ne bouge pas non
+// plus, renommer n'est pas un travail de la tâche : la liste ne doit pas
+// sauter sous le curseur de celui qui vient de corriger un titre.
+//
+// Le second retour est le chantier quand il a suivi (voir plus bas), à
+// republier par l'appelant ; il est nil sinon.
+func (s *Store) RenameTask(id, title string) (Task, *Card, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return Task{}, nil, fmt.Errorf("title is required")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, ok := s.Tasks[id]
+	if !ok {
+		return Task{}, nil, fmt.Errorf("task not found")
+	}
+	// Chantier implicite : POST /api/tasks le crée au nom de la tâche quand
+	// personne n'a demandé de chantier, et rien ne le marque en base. Il se
+	// reconnaît à sa tâche unique et à son titre, exactement celui de cette
+	// tâche (même lecture que le fil d'Ariane du frontend). Le renommer avec
+	// elle est nécessaire : la boîte de réception et la liste d'un projet
+	// affichent le titre du chantier, pas celui de la tâche, pour une carte qui
+	// n'en porte qu'une, et garderaient donc l'ancien nom.
+	twin := false
+	if c, ok := s.Cards[t.CardID]; ok && c.Title == t.Title && s.cardHasSoleTask(t.CardID) {
+		c.Title = title
+		s.Cards[c.ID] = c
+		twin = true
+	}
+	t.Title = title
+	s.Tasks[id] = t
+	s.recomputeCard(t.CardID)
+	if err := s.save(); err != nil {
+		return Task{}, nil, err
+	}
+	var card *Card
+	if twin {
+		c := s.Cards[t.CardID]
+		card = &c
+	}
+	return s.Tasks[id], card, nil
+}
+
+// cardHasSoleTask dit si un chantier ne porte qu'une tâche. Verrou tenu.
+func (s *Store) cardHasSoleTask(cardID string) bool {
+	n := 0
+	for _, t := range s.Tasks {
+		if t.CardID != cardID {
+			continue
+		}
+		if n++; n > 1 {
+			return false
+		}
+	}
+	return n == 1
+}
+
 // AddThreadMessage ajoute un message du binôme (AgentID, Verdict ou To).
 func (s *Store) AddThreadMessage(taskID string, msg Message) (Message, Task, error) {
 	s.mu.Lock()

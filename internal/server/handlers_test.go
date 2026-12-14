@@ -266,6 +266,83 @@ func TestFixAgentWarningHandler(t *testing.T) {
 	}
 }
 
+// TestUpdateTaskHandlerRenames : PATCH /api/tasks/{id} accepte un titre seul,
+// sans agentId (le renommage ne réassigne rien), refuse un titre vide et
+// refuse un corps qui ne demande rien.
+func TestUpdateTaskHandlerRenames(t *testing.T) {
+	srv := newTestServer(t)
+	project, err := srv.store.AddProject("p", "", "", []Repo{{Name: "r", Path: "/tmp/x"}}, nil, nil)
+	if err != nil {
+		t.Fatalf("AddProject: %v", err)
+	}
+	card, err := srv.store.AddCard(project.ID, "Carte", "", "")
+	if err != nil {
+		t.Fatalf("AddCard: %v", err)
+	}
+	taskID := mkTaskWithStatus(t, srv.store, card.ID, project.ID, "running")
+	before, _ := srv.store.GetTask(taskID)
+
+	call := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPatch, "/", strings.NewReader(body))
+		req.SetPathValue("id", taskID)
+		w := httptest.NewRecorder()
+		srv.handleUpdateTask(w, req)
+		return w
+	}
+
+	if w := call(`{}`); w.Code != http.StatusBadRequest {
+		t.Fatalf("un corps vide devrait être refusé, reçu %d", w.Code)
+	}
+	if w := call(`{"title":"  "}`); w.Code != http.StatusBadRequest {
+		t.Fatalf("un titre vide devrait être refusé, reçu %d", w.Code)
+	}
+
+	// Une tâche qui tourne se renomme quand même : seul l'intitulé bouge, pas
+	// l'agent ni le worktree.
+	w := call(`{"title":"Titre corrigé"}`)
+	if w.Code != http.StatusOK {
+		t.Fatalf("attendu 200, reçu %d (body=%s)", w.Code, w.Body.String())
+	}
+	var got Task
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatalf("réponse illisible: %v", err)
+	}
+	if got.Title != "Titre corrigé" {
+		t.Fatalf("titre renvoyé %q", got.Title)
+	}
+	stored, _ := srv.store.GetTask(taskID)
+	if stored.Title != "Titre corrigé" {
+		t.Fatalf("titre persisté %q", stored.Title)
+	}
+	if stored.AgentID != before.AgentID || stored.Branch != before.Branch {
+		t.Fatalf("renommer a touché l'agent ou la branche : %+v", stored)
+	}
+	if len(srv.store.GetMessages(taskID)) != 0 {
+		t.Fatalf("renommer ne doit rien écrire dans le fil")
+	}
+
+	// Chantier créé au nom de sa tâche unique : il suit, et la route publie
+	// l'événement `cards` qui va avec.
+	implicit, err := srv.store.AddCard(project.ID, "Revoir le tri", "", "")
+	if err != nil {
+		t.Fatalf("AddCard: %v", err)
+	}
+	soloID, ref := srv.store.ReserveTaskID()
+	if _, err := srv.store.CreateTask(soloID, ref, implicit.ID, project.ID, "Revoir le tri", "echo", "sillage/"+soloID, "main", "/tmp/wt-"+soloID, "r"); err != nil {
+		t.Fatalf("CreateTask: %v", err)
+	}
+	req := httptest.NewRequest(http.MethodPatch, "/", strings.NewReader(`{"title":"Revoir le tri de la boîte"}`))
+	req.SetPathValue("id", soloID)
+	rec := httptest.NewRecorder()
+	srv.handleUpdateTask(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("attendu 200, reçu %d (body=%s)", rec.Code, rec.Body.String())
+	}
+	if card, _ := srv.store.GetCard(implicit.ID); card.Title != "Revoir le tri de la boîte" {
+		t.Fatalf("le chantier implicite devrait suivre, reçu %q", card.Title)
+	}
+}
+
 func TestDeleteTaskHandlerConfirmedSucceeds(t *testing.T) {
 	srv := newTestServer(t)
 	project, err := srv.store.AddProject("p", "", "", []Repo{{Name: "r", Path: "/tmp/x"}}, nil, nil)
