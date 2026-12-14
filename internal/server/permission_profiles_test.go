@@ -20,6 +20,30 @@ func TestNormalizePermissionProfilesValidatesAndOrdersSelections(t *testing.T) {
 	}
 }
 
+func TestDetectPermissionProfilesReadsRootManifests(t *testing.T) {
+	dir := t.TempDir()
+	// Un dépôt Go qui embarque un frontend npm, avec un Dockerfile : la pile se
+	// lit dans les manifestes, et docker reste un choix humain.
+	for _, name := range []string{"go.mod", "package.json", "widget.gemspec", "Dockerfile"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("{}"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "Cargo.toml"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	got := detectPermissionProfiles(dir)
+	if strings.Join(got, ",") != "ruby,node,go" {
+		t.Fatalf("profils attendus ruby,node,go (ordre de l'UI), reçu %v", got)
+	}
+	if len(detectPermissionProfiles(t.TempDir())) != 0 {
+		t.Fatal("un dépôt sans manifeste ne propose aucun profil")
+	}
+	if len(detectPermissionProfiles("")) != 0 {
+		t.Fatal("un chemin vide ne propose aucun profil")
+	}
+}
+
 func TestPHPPermissionProfileUsesWritableComposerCache(t *testing.T) {
 	dataDir := t.TempDir()
 	project := Project{ID: "p1", PermissionProfiles: []string{"php"}}

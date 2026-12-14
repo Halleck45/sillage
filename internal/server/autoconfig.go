@@ -223,6 +223,14 @@ func (s *Server) runAutoconfig(ctx context.Context, cancel context.CancelFunc, a
 		if run, ok := s.autoconf.update(project.ID, func(r *AutoconfigRun) { r.RepoName = repo.Name }); ok {
 			s.publishAutoconfig(run)
 		}
+		// La pile du dépôt se lit dans ses manifestes : Sillage la détecte
+		// lui-même (detectPermissionProfiles) et ne garde l'agent que pour ce
+		// qu'un fichier ne dit pas. Un dépôt node propose donc le profil node
+		// même quand l'agent n'y a trouvé aucune commande à proposer, ou n'a
+		// pas su lire ce dépôt-là.
+		for _, id := range detectPermissionProfiles(repo.Path) {
+			profiles[id] = true
+		}
 		onStep := func(line string) {
 			if run, ok := s.autoconf.update(project.ID, func(r *AutoconfigRun) {
 				if len(project.Repos) > 1 {
@@ -333,7 +341,10 @@ func autoconfigInstructions(project Project, repo Repo, lang string) string {
 	b.WriteString(" tool understands). Empty when there is nothing to run (library, CLI without a server).\n")
 	b.WriteString("- previewUrl: the address to open once previewCmd runs, written with $SILLAGE_PORT, for example")
 	b.WriteString(" http://127.0.0.1:$SILLAGE_PORT/. Empty when previewCmd is empty.\n")
-	b.WriteString("- profiles: the toolchains these commands need, among ruby, node, php, python, go, rust, docker (only when a command calls docker, docker compose or act), browser (only when a command drives a browser, such as playwright or cypress).\n")
+	b.WriteString("- profiles: the toolchains this repository uses, among ruby, node, php, python, go, rust, docker, browser.")
+	b.WriteString(" Judge from the manifests and lockfiles, not only from the commands above: a repository with a package.json")
+	b.WriteString(" needs node even when it has no check command. docker only when a command calls docker, docker compose or act,")
+	b.WriteString(" browser only when a command drives a browser, such as playwright or cypress.\n")
 	b.WriteString("- notes: one or two sentences for the maintainer: what you could not determine, what the commands assume")
 	b.WriteString(" (a service to start, an environment variable to set).")
 	if lang == "en" {

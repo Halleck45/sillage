@@ -301,7 +301,8 @@ AutoconfigProposal { "checkCmd": "go test ./...", "permissionProfiles": ["go"],
                                  "check": "", "previewCmd": "", "previewUrl": "", "notes": "", "error": "" }] }
           // install, build, test : informatifs. checkCmd : le check du premier dépôt qui en a un.
           // Commandes ramenées à une ligne, previewUrl http(s) seulement, profils inconnus écartés,
-          // check no-op (true, exit 0) écarté.
+          // check no-op (true, exit 0) écarté. permissionProfiles : les profils de l'agent plus les
+          // piles lues dans les manifestes des dépôts, dans l'ordre stable de l'UI (voir plus bas).
 
 LanStatus { "enabled": true, "urls": ["https://192.168.1.12:8788"], "fingerprint": "55:14:…",
             "error": "", "noPassword": false }
@@ -512,7 +513,9 @@ Sillage ne reprend pas ces sessions et n'en fait pas des tâches d'office : elle
 
 ### Configuration automatique
 
-Un agent en lecture seule (mêmes garanties que la planification : `planAllowedTools` pour claude, sandbox `read-only` pour codex) lit chaque dépôt du projet, l'un après l'autre (10 minutes au plus par dépôt), et propose la commande de vérification, la commande et l'URL de recette (avec `$SILLAGE_PORT`) et les profils de permissions. **Rien n'est enregistré par cette route** : l'UI montre la proposition, « Reprendre ces valeurs » remplit le brouillon des réglages, et c'est l'enregistrement ordinaire (`PATCH /api/projects/{id}`) qui écrit. La commande de vérification s'exécute après chaque tâche, et les fichiers lus par l'agent peuvent avoir été écrits par n'importe qui : une commande que personne n'a relue ne s'exécute jamais.
+Un agent en lecture seule (mêmes garanties que la planification : `planAllowedTools` pour claude, sandbox `read-only` pour codex) lit chaque dépôt du projet, l'un après l'autre (10 minutes au plus par dépôt), et propose la commande de vérification, la commande et l'URL de recette (avec `$SILLAGE_PORT`) et les profils de permissions. **Rien n'est enregistré par cette route** : l'UI montre la proposition, « Reprendre ces valeurs » remplit le brouillon des réglages (les trois panneaux qu'elle remplit portent la section : Vérification, Recette, Permissions), et c'est l'enregistrement ordinaire (`PATCH /api/projects/{id}`) qui écrit.
+
+`permissionProfiles` est l'union de ce que propose l'agent et des piles que Sillage lit lui-même à la racine de chaque dépôt (`detectPermissionProfiles` : `package.json` et les lockfiles npm/pnpm/yarn/bun → `node`, `go.mod`/`go.work` → `go`, `composer.json` → `php`, `pyproject.toml`/`requirements.txt`/`setup.py`/`setup.cfg`/`Pipfile`/`tox.ini` → `python`, `Gemfile`/`Rakefile`/`*.gemspec` → `ruby`, `Cargo.toml` → `rust`) : un dépôt node propose le profil node même quand l'agent n'y a trouvé aucune commande. Cinq profils ne se déduisent jamais d'un fichier : `docker` (le démon Docker vaut un accès root sur la machine, l'agent ne le propose que si une commande appelle docker, docker compose ou act), `browser` (un navigateur a le réseau et, lancé sans `--user-data-dir`, le profil de l'utilisateur ; l'agent ne le propose que si une commande pilote playwright ou cypress), `web` (un accès sortant est aussi un canal de fuite : l'agent ne le propose jamais, il ne figure pas dans la liste qui lui est donnée), `git` et `gh`, qui ne décrivent pas une pile mais ce qu'on accepte de confier à un agent. La commande de vérification s'exécute après chaque tâche, et les fichiers lus par l'agent peuvent avoir été écrits par n'importe qui : une commande que personne n'a relue ne s'exécute jamais.
 
 ### Vigie
 

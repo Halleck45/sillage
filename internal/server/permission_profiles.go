@@ -289,6 +289,56 @@ var permissionProfiles = []permissionProfile{
 	},
 }
 
+// profileManifests nomme, pour chaque profil de pile, les fichiers de racine
+// qui prouvent que le dépôt emploie cette technologie. docker n'y figure pas :
+// un Dockerfile ne dit pas que les agents ont besoin du démon Docker, et ce
+// profil vaut un accès root à la machine (voir sa déclaration plus haut).
+// browser non plus, pour la même raison : un playwright dans les dépendances ne
+// dit pas qu'on accepte un navigateur avec le réseau et le profil de
+// l'utilisateur. web non plus : aucun fichier du dépôt ne dit qu'on accepte un
+// accès sortant, donc un canal par lequel ce que l'agent a lu peut partir. git
+// et gh non plus : ils ne décrivent pas une pile mais ce qu'on accepte de
+// confier à un agent.
+var profileManifests = map[string][]string{
+	"node":   {"package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb"},
+	"go":     {"go.mod", "go.work"},
+	"php":    {"composer.json", "composer.lock"},
+	"python": {"pyproject.toml", "requirements.txt", "setup.py", "setup.cfg", "Pipfile", "tox.ini"},
+	"ruby":   {"Gemfile", "Gemfile.lock", "Rakefile", "*.gemspec"},
+	"rust":   {"Cargo.toml"},
+}
+
+// detectPermissionProfiles lit les manifestes à la racine d'un dépôt et rend
+// les profils que sa pile demande, dans l'ordre stable de l'UI. C'est une
+// proposition pour la configuration automatique, jamais une autorisation :
+// seuls les réglages du projet activent un profil. Sillage le lit lui-même
+// pour qu'un dépôt node reste un dépôt node même quand l'agent n'a pas
+// répondu, ou qu'il n'a trouvé aucune commande à proposer.
+func detectPermissionProfiles(dir string) []string {
+	if strings.TrimSpace(dir) == "" {
+		return nil
+	}
+	exists := func(pattern string) bool {
+		if !strings.ContainsRune(pattern, '*') {
+			st, err := os.Stat(filepath.Join(dir, pattern))
+			return err == nil && !st.IsDir()
+		}
+		matches, err := filepath.Glob(filepath.Join(dir, pattern))
+		return err == nil && len(matches) > 0
+	}
+	var ids []string
+	for id, patterns := range profileManifests {
+		for _, pattern := range patterns {
+			if exists(pattern) {
+				ids = append(ids, id)
+				break
+			}
+		}
+	}
+	out, _ := NormalizePermissionProfiles(ids)
+	return out
+}
+
 func permissionProfileByID(id string) (permissionProfile, bool) {
 	for _, profile := range permissionProfiles {
 		if profile.ID == id {
