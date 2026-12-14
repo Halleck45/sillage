@@ -162,8 +162,9 @@ type watcher struct {
 	eol eolFetcher
 	// source : la relève d'une source de veille, remplaçable en test.
 	source sourceFetcher
-	// incidents : la relève des erreurs de production, remplaçable en test.
-	incidents incidentLister
+	// incidents : un relèveur de production par genre de moniteur, tous
+	// remplaçables en test.
+	incidents map[string]incidentLister
 	// folders : la relève d'un dossier de documents, remplaçable en test.
 	folders folderScanner
 	// fetch : git fetch de la branche relue par la veille d'entretien.
@@ -177,17 +178,21 @@ type watcher struct {
 
 func newWatcher() *watcher {
 	return &watcher{
-		status:    WatchStatus{Errors: map[string]string{}},
-		kick:      make(chan struct{}, 1),
-		list:      ghListItems,
-		diff:      ghPRDiff,
-		state:     ghItemState,
-		whoami:    ghViewer,
-		eol:       fetchEOL,
-		source:    fetchSource,
-		incidents: listSentryIssues,
-		folders:   scanFolder,
-		fetch:     FetchTarget,
+		status: WatchStatus{Errors: map[string]string{}},
+		kick:   make(chan struct{}, 1),
+		list:   ghListItems,
+		diff:   ghPRDiff,
+		state:  ghItemState,
+		whoami: ghViewer,
+		eol:    fetchEOL,
+		source: fetchSource,
+		incidents: map[string]incidentLister{
+			"sentry":      listSentryIssues,
+			"cloudwatch":  listCloudWatchAlarms,
+			"uptimerobot": listUptimeMonitors,
+		},
+		folders: scanFolder,
+		fetch:   FetchTarget,
 	}
 }
 
@@ -242,10 +247,11 @@ func (w *watcher) sourceTool() sourceFetcher {
 	return w.source
 }
 
-func (w *watcher) incidentTool() incidentLister {
+// incidentTool rend le relèveur d'un genre de moniteur, nil s'il n'y en a pas.
+func (w *watcher) incidentTool(kind string) incidentLister {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	return w.incidents
+	return w.incidents[kind]
 }
 
 func (w *watcher) folderTool() folderScanner {

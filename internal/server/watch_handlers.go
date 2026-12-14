@@ -90,25 +90,38 @@ func (s *Server) handleAddSource(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// handleSetIncidents règle le suivi des erreurs de production du projet. Un
-// `provider` vide le retire. Le jeton n'est jamais dans le corps : il vit dans
-// l'environnement du serveur.
-func (s *Server) handleSetIncidents(w http.ResponseWriter, r *http.Request) {
-	var body Incidents
+// handleAddMonitor branche une source de signaux de production sur le projet
+// (Sentry, CloudWatch, UptimeRobot). Le jeton n'est jamais dans le corps : il
+// vit dans l'environnement du serveur, et CloudWatch n'en a pas.
+func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
+	var body Monitor
 	if err := decodeJSON(r, &body); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	project, err := s.store.SetIncidents(r.PathValue("id"), body)
+	// L'identité et l'état de relève sont posés par le store, jamais reçus.
+	body.ID, body.LastSeenAt, body.LastError = "", nil, ""
+	project, err := s.store.AddMonitor(r.PathValue("id"), body)
 	if err != nil {
 		writeError(w, statusForStoreError(err), err.Error())
 		return
 	}
 	out := projectOut(project)
 	s.runner.publishProject(out)
-	if project.Watch.Enabled && project.Watch.Incidents != nil {
+	if project.Watch.Enabled {
 		s.kickWatcher()
 	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleRemoveMonitor(w http.ResponseWriter, r *http.Request) {
+	project, err := s.store.RemoveMonitor(r.PathValue("id"), r.PathValue("monitorId"))
+	if err != nil {
+		writeError(w, statusForStoreError(err), err.Error())
+		return
+	}
+	out := projectOut(project)
+	s.runner.publishProject(out)
 	writeJSON(w, http.StatusOK, out)
 }
 

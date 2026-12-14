@@ -23,7 +23,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 21
+const stateFormatVersion = 22
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -72,6 +72,9 @@ type Store struct {
 	// NextFolderN numérote les dossiers de documents suivis (connectors.go),
 	// tous projets confondus, pour la même raison que NextSourceN.
 	NextFolderN int
+	// NextMonitorN numérote les moniteurs de production (incidents.go), même
+	// raison encore.
+	NextMonitorN int
 
 	// AgentSeedVersion records which built-in agent additions have already been
 	// offered to this workspace. It does not prevent users from editing or
@@ -149,6 +152,7 @@ func loadStoreFile(dataDir string) (*Store, error) {
 	migrateCardRefs(s)
 	migrateCardUpdatedAt(s)
 	migrateComparePrURLs(s)
+	migrateLegacyIncidents(data, s)
 	migrateAgentSeeds(s)
 	resetTransientTaskFlags(s)
 	resetTransientSignals(s)
@@ -383,6 +387,50 @@ func migrateLegacyWorkspace(data []byte, s *Store) {
 	}
 	if _, ok := raw["Workspace"]; !ok {
 		s.Workspace = Workspace{SetupDone: true}
+	}
+}
+
+// migrateLegacyIncidents convertit l'ancien `watch.incidents` (un seul suivi
+// d'erreurs par projet, formats 20 et 21) en une entrée de `watch.monitors`.
+// Relu dans le JSON brut parce que le champ n'existe plus dans le modèle Go :
+// sans ça, un projet déjà branché sur Sentry perdrait son réglage en silence au
+// premier démarrage du nouveau binaire.
+func migrateLegacyIncidents(data []byte, s *Store) {
+	var raw struct {
+		Projects map[string]struct {
+			Watch struct {
+				Incidents *struct {
+					Provider    string     `json:"provider"`
+					BaseURL     string     `json:"baseUrl"`
+					Org         string     `json:"org"`
+					ProjectSlug string     `json:"projectSlug"`
+					MinEvents   int        `json:"minEvents"`
+					LastSeenAt  *time.Time `json:"lastSeenAt"`
+					LastError   string     `json:"lastError"`
+				} `json:"incidents"`
+			} `json:"watch"`
+		} `json:"Projects"`
+	}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return
+	}
+	for id, old := range raw.Projects {
+		cfg := old.Watch.Incidents
+		if cfg == nil || strings.TrimSpace(cfg.Provider) == "" {
+			continue
+		}
+		p, ok := s.Projects[id]
+		if !ok || len(p.Watch.Monitors) > 0 {
+			continue
+		}
+		s.NextMonitorN++
+		p.Watch.Monitors = []Monitor{{
+			ID: fmt.Sprintf("mon%d", s.NextMonitorN), Kind: cfg.Provider,
+			Label: monitorLabel(cfg.Provider, cfg.Org, cfg.ProjectSlug), BaseURL: cfg.BaseURL,
+			Org: cfg.Org, Scope: cfg.ProjectSlug, MinEvents: cfg.MinEvents,
+			LastSeenAt: cfg.LastSeenAt, LastError: cfg.LastError,
+		}}
+		s.Projects[id] = p
 	}
 }
 
@@ -829,7 +877,7 @@ func projectOut(p Project) ProjectOut {
 		}
 	}
 	return ProjectOut{Project: p, DeliveryWarning: deliveryWarning(p, forges), GithubRepos: github,
-		GithubSlugs: slugs, IncidentToken: incidentToken() != ""}
+		GithubSlugs: slugs, MonitorReady: monitorReadiness()}
 }
 
 // detectForges lit le remote origin de chaque dépôt, dans l'ordre de repos.

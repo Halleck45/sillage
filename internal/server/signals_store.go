@@ -323,13 +323,15 @@ func (s *Store) FindMetricSignal(projectID, repoName, path string) (Signal, bool
 	return Signal{}, false
 }
 
-// FindIncidentSignal retrouve le signal d'un groupe d'erreurs (identifiant du
-// fournisseur, sans son préfixe).
-func (s *Store) FindIncidentSignal(projectID, groupID string) (Signal, bool) {
+// FindIncidentSignal retrouve le signal d'un élément de production : le genre
+// du moniteur, puis la référence stable chez le fournisseur (identifiant de
+// groupe Sentry, ARN d'alarme, identifiant de moniteur UptimeRobot).
+func (s *Store) FindIncidentSignal(projectID, kind, ref string) (Signal, bool) {
+	want := kind + ":" + ref
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, sig := range s.Signals {
-		if sig.Kind == "incident" && sig.ProjectID == projectID && strings.TrimPrefix(sig.SourceID, "sentry:") == groupID {
+		if sig.Kind == "incident" && sig.ProjectID == projectID && sig.SourceID == want {
 			return sig, true
 		}
 	}
@@ -350,26 +352,45 @@ func (s *Store) IncidentSignals(projectID string) []Signal {
 	return out
 }
 
-// SetIncidents règle (ou retire, avec un provider vide) le suivi des erreurs de
-// production d'un projet. L'état de relève déjà posé est conservé quand le
-// fournisseur et l'organisation ne changent pas : régler un seuil ne doit pas
-// faire remonter tout l'historique.
-func (s *Store) SetIncidents(projectID string, cfg Incidents) (Project, error) {
-	cfg.Provider = strings.ToLower(strings.TrimSpace(cfg.Provider))
-	cfg.Org = strings.TrimSpace(cfg.Org)
-	cfg.ProjectSlug = strings.TrimSpace(cfg.ProjectSlug)
-	cfg.BaseURL = strings.TrimSpace(cfg.BaseURL)
-	if cfg.Provider != "" && cfg.Provider != "sentry" {
-		return Project{}, fmt.Errorf("unknown incident provider")
+// AddMonitor branche une source de signaux de production sur le projet. Tout
+// est validé ici, par genre : un moniteur est saisi à la main, et un réglage
+// incomplet ne rendrait qu'une ligne d'erreur à chaque relève.
+func (s *Store) AddMonitor(projectID string, m Monitor) (Project, error) {
+	m.Kind = strings.ToLower(strings.TrimSpace(m.Kind))
+	m.Org = strings.TrimSpace(m.Org)
+	m.Scope = strings.TrimSpace(m.Scope)
+	m.BaseURL = strings.TrimSpace(m.BaseURL)
+	m.Region = strings.TrimSpace(m.Region)
+	m.Profile = strings.TrimSpace(m.Profile)
+	m.Label = strings.TrimSpace(m.Label)
+	if !monitorKinds[m.Kind] {
+		return Project{}, fmt.Errorf("unknown monitor kind")
 	}
-	if cfg.Provider != "" && cfg.Org == "" {
-		return Project{}, fmt.Errorf("the incident tracker needs an organization")
+	if m.Kind == "sentry" && m.Org == "" {
+		return Project{}, fmt.Errorf("the error tracker needs an organization")
 	}
-	if cfg.BaseURL != "" && !strings.HasPrefix(cfg.BaseURL, "https://") && !strings.HasPrefix(cfg.BaseURL, "http://") {
-		return Project{}, fmt.Errorf("the incident tracker url must be http(s)")
+	if m.BaseURL != "" && !strings.HasPrefix(m.BaseURL, "https://") && !strings.HasPrefix(m.BaseURL, "http://") {
+		return Project{}, fmt.Errorf("the monitor url must be http(s)")
 	}
-	if cfg.MinEvents < 0 {
-		cfg.MinEvents = 0
+	// Region et Profile partent en arguments du CLI aws : un nom exotique n'y a
+	// rien à faire, et c'est la seule validation qui protège cet appel.
+	if !safeAWSToken(m.Region) || !safeAWSToken(m.Profile) {
+		return Project{}, fmt.Errorf("the aws region and profile must be plain names")
+	}
+	if m.Kind != "sentry" {
+		m.MinEvents = 0 // une alarme et une panne n'ont pas de compteur
+	}
+	if m.MinEvents < 0 {
+		m.MinEvents = 0
+	}
+	if m.Kind != "cloudwatch" {
+		m.Region, m.Profile = "", ""
+	}
+	if m.Kind != "sentry" {
+		m.Org, m.BaseURL = "", ""
+	}
+	if m.Label == "" {
+		m.Label = monitorLabel(m.Kind, m.Org, m.Scope)
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -377,14 +398,19 @@ func (s *Store) SetIncidents(projectID string, cfg Incidents) (Project, error) {
 	if !ok {
 		return Project{}, fmt.Errorf("project not found")
 	}
-	if cfg.Provider == "" {
-		p.Watch.Incidents = nil
-	} else {
-		if old := p.Watch.Incidents; old != nil && old.Provider == cfg.Provider && strings.EqualFold(old.Org, cfg.Org) {
-			cfg.LastSeenAt, cfg.LastError = old.LastSeenAt, old.LastError
-		}
-		p.Watch.Incidents = &cfg
+	if len(p.Watch.Monitors) >= monitorsMax {
+		return Project{}, fmt.Errorf("too many monitors")
 	}
+	for _, existing := range p.Watch.Monitors {
+		if existing.Kind == m.Kind && strings.EqualFold(existing.Org, m.Org) &&
+			strings.EqualFold(existing.Scope, m.Scope) && strings.EqualFold(existing.Region, m.Region) {
+			return Project{}, fmt.Errorf("this monitor is already watched")
+		}
+	}
+	s.NextMonitorN++
+	m.ID = fmt.Sprintf("mon%d", s.NextMonitorN)
+	m.Label = truncate(m.Label, 80)
+	p.Watch.Monitors = append(p.Watch.Monitors, m)
 	s.Projects[projectID] = p
 	if err := s.save(); err != nil {
 		return Project{}, err
@@ -392,19 +418,88 @@ func (s *Store) SetIncidents(projectID string, cfg Incidents) (Project, error) {
 	return p, nil
 }
 
-// UpdateIncidents modifie l'état de relève du projet (date, erreur).
-func (s *Store) UpdateIncidents(projectID string, fn func(*Incidents)) error {
+// monitorLabel : le libellé par défaut d'un moniteur, celui qui dit d'où vient
+// le signal sans qu'on ait à ouvrir les réglages.
+func monitorLabel(kind, org, scope string) string {
+	switch kind {
+	case "sentry":
+		if scope != "" {
+			return "Sentry " + org + "/" + scope
+		}
+		return "Sentry " + org
+	case "cloudwatch":
+		if scope != "" {
+			return "CloudWatch " + scope
+		}
+		return "CloudWatch"
+	case "uptimerobot":
+		return "UptimeRobot"
+	}
+	return kind
+}
+
+// safeAWSToken : ce qui peut partir en argument du CLI aws. Les arguments ne
+// passent pas par un shell (exec.Command sans sh), donc il n'y a pas
+// d'injection de commande possible ; cette règle évite seulement qu'une saisie
+// absurde devienne un drapeau (`--profile`) ou un chemin.
+func safeAWSToken(v string) bool {
+	// Un tiret en tête ferait un drapeau une fois dans la liste d'arguments.
+	if strings.HasPrefix(v, "-") {
+		return false
+	}
+	for _, r := range v {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '-', r == '_':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// RemoveMonitor débranche un moniteur. Les signaux qu'il a produits restent :
+// ils ont été jugés, comme pour une source.
+func (s *Store) RemoveMonitor(projectID, monitorID string) (Project, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	p, ok := s.Projects[projectID]
-	if !ok || p.Watch.Incidents == nil {
+	if !ok {
+		return Project{}, fmt.Errorf("project not found")
+	}
+	kept := make([]Monitor, 0, len(p.Watch.Monitors))
+	for _, m := range p.Watch.Monitors {
+		if m.ID != monitorID {
+			kept = append(kept, m)
+		}
+	}
+	if len(kept) == len(p.Watch.Monitors) {
+		return Project{}, fmt.Errorf("monitor not found")
+	}
+	p.Watch.Monitors = kept
+	s.Projects[projectID] = p
+	if err := s.save(); err != nil {
+		return Project{}, err
+	}
+	return p, nil
+}
+
+// UpdateMonitor modifie l'état de relève d'un moniteur (date, erreur).
+func (s *Store) UpdateMonitor(projectID, monitorID string, fn func(*Monitor)) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok {
 		return fmt.Errorf("project not found")
 	}
-	cfg := *p.Watch.Incidents
-	fn(&cfg)
-	p.Watch.Incidents = &cfg
-	s.Projects[projectID] = p
-	return s.save()
+	for i := range p.Watch.Monitors {
+		if p.Watch.Monitors[i].ID != monitorID {
+			continue
+		}
+		fn(&p.Watch.Monitors[i])
+		s.Projects[projectID] = p
+		return s.save()
+	}
+	return fmt.Errorf("monitor not found")
 }
 
 // AddFolder ajoute un dossier de documents au projet. Le chemin est validé

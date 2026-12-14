@@ -142,9 +142,10 @@ type Watch struct {
 	// défaut : la Vigie ne lit rien d'autre que la forge tant qu'on ne lui a
 	// pas dit quoi suivre.
 	Sources []Source `json:"sources,omitempty"`
-	// Incidents : le suivi des erreurs de production (voir incidents.go), nil
-	// tant qu'aucun fournisseur n'est réglé.
-	Incidents *Incidents `json:"incidents,omitempty"`
+	// Monitors : les sources de signaux de production (voir incidents.go),
+	// vide par défaut. Plusieurs genres cohabitent sur un même projet : un
+	// Sentry, un CloudWatch et un UptimeRobot ne disent pas la même chose.
+	Monitors []Monitor `json:"monitors,omitempty"`
 	// Folders : les dossiers de documents suivis (voir connectors.go). Un
 	// dossier Google Drive, Dropbox, OneDrive ou Nextcloud synchronisé sur la
 	// machine est un dossier comme un autre : c'est ce qui permet de les suivre
@@ -178,21 +179,40 @@ type DocFolder struct {
 	LastError string `json:"lastError,omitempty"`
 }
 
-// Incidents règle la relève des erreurs de production d'un projet. Le jeton
-// n'est pas ici : il vit dans l'environnement (SILLAGE_SENTRY_TOKEN), parce que
-// state.json est versionné et poussé par SyncPush.
-type Incidents struct {
-	// Provider : "sentry" pour l'instant. Vide : rien n'est relevé.
-	Provider string `json:"provider"`
-	// BaseURL : l'hôte du fournisseur, vide pour sentry.io (un Sentry
-	// auto-hébergé le renseigne).
+// Monitor règle la relève d'une source de signaux de production. Un projet en
+// a autant qu'il veut et de genres différents : un Sentry pour les erreurs, un
+// CloudWatch pour les alarmes d'infrastructure, un UptimeRobot pour les pannes
+// vues du dehors. C'était un singleton (`Watch.Incidents`) jusqu'au format 22,
+// ce qui empêchait justement d'en brancher deux.
+//
+// **Aucun secret ici.** Les jetons vivent dans l'environnement du serveur
+// (SILLAGE_SENTRY_TOKEN, SILLAGE_UPTIMEROBOT_KEY), parce que state.json est
+// versionné et poussé par SyncPush. CloudWatch n'a pas de jeton du tout : la
+// relève passe par le CLI `aws` déjà installé et ses identifiants de machine,
+// comme la Vigie passe par `gh`.
+type Monitor struct {
+	ID string `json:"id"`
+	// Kind : "sentry" | "cloudwatch" | "uptimerobot".
+	Kind string `json:"kind"`
+	// Label : ce qui s'affiche dans la file et le journal. Vide à la saisie :
+	// Sillage pose un libellé déduit du genre et de la portée.
+	Label string `json:"label"`
+	// BaseURL : l'hôte du fournisseur, pour un Sentry auto-hébergé seulement.
 	BaseURL string `json:"baseUrl,omitempty"`
-	// Org, ProjectSlug : l'organisation, et le projet si l'on ne veut pas
-	// toute l'organisation.
-	Org         string `json:"org"`
-	ProjectSlug string `json:"projectSlug,omitempty"`
+	// Org : l'organisation Sentry. Inutilisé par les deux autres genres.
+	Org string `json:"org,omitempty"`
+	// Scope restreint la relève, et veut dire autre chose par genre :
+	// sentry → le slug du projet (vide = toute l'organisation) ;
+	// cloudwatch → le préfixe des noms d'alarmes (vide = toutes) ;
+	// uptimerobot → inutilisé (la clé porte déjà le périmètre du compte).
+	Scope string `json:"scope,omitempty"`
+	// Region, Profile : l'appel au CLI aws (vides = sa configuration par
+	// défaut). CloudWatch seulement.
+	Region  string `json:"region,omitempty"`
+	Profile string `json:"profile,omitempty"`
 	// MinEvents : seuil d'occurrences sur 24 h sous lequel une erreur n'est pas
-	// remontée. 0 : tout remonte.
+	// remontée. 0 : tout remonte. Sentry seulement : une alarme et une panne
+	// n'ont pas de compteur d'occurrences.
 	MinEvents  int        `json:"minEvents,omitempty"`
 	LastSeenAt *time.Time `json:"lastSeenAt,omitempty"`
 	LastError  string     `json:"lastError,omitempty"`
@@ -435,10 +455,12 @@ type ProjectOut struct {
 	// reconnaît l'URL d'une pull request collée dans une consigne.
 	GithubSlugs map[string]string `json:"githubSlugs"`
 
-	// IncidentToken dit si le serveur a le jeton du suivi d'erreurs dans son
-	// environnement (SILLAGE_SENTRY_TOKEN). Jamais le jeton lui-même : l'UI a
+	// MonitorReady dit, par genre de moniteur, si la machine a de quoi faire la
+	// relève : le jeton dans l'environnement pour sentry et uptimerobot, le CLI
+	// `aws` dans le PATH pour cloudwatch. Jamais le jeton lui-même : l'UI a
 	// seulement besoin de prévenir que la relève restera muette sans lui.
-	IncidentToken bool `json:"incidentToken"`
+	// Calculé à chaque requête, jamais persisté (comme AgentOut.Warning).
+	MonitorReady map[string]bool `json:"monitorReady"`
 }
 
 // GithubIssue est une issue ouverte d'un dépôt de projet, telle que listée par

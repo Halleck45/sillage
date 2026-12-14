@@ -2445,12 +2445,15 @@ a.btn-primary, a.btn-quiet { display: inline-flex; align-items: center; text-dec
 .vigie-source-form input { height: 30px; margin: 0; font-size: 12.5px; }
 .vigie-source-form input[data-source-field="label"] { width: 150px; flex: none; }
 .vigie-source-form input[data-source-field="url"] { flex: 1; min-width: 180px; }
-/* Le suivi d'erreurs réutilise le même formulaire : cinq champs courts, dont
-   l'adresse qui prend ce qui reste, et un seuil qui tient en trois chiffres. */
-.vigie-source-form input[data-incident-field="org"],
-.vigie-source-form input[data-incident-field="projectSlug"] { width: 130px; flex: none; }
-.vigie-source-form input[data-incident-field="baseUrl"] { flex: 1; min-width: 150px; }
-.vigie-source-form input[data-incident-field="minEvents"] { width: 70px; flex: none; }
+/* Un moniteur de production réutilise le même formulaire. Les champs changent
+   avec le genre : identifiants courts en largeur fixe, l'adresse prend ce qui
+   reste, un seuil tient en trois chiffres. */
+.vigie-source-form input[data-monitor-field="org"],
+.vigie-source-form input[data-monitor-field="scope"],
+.vigie-source-form input[data-monitor-field="region"],
+.vigie-source-form input[data-monitor-field="profile"] { width: 130px; flex: none; }
+.vigie-source-form input[data-monitor-field="baseUrl"] { flex: 1; min-width: 150px; }
+.vigie-source-form input[data-monitor-field="minEvents"] { width: 70px; flex: none; }
 /* Une source privée : le nom de la variable d'environnement, jamais sa valeur.
    Assez large pour lire SILLAGE_QUELQUE_CHOSE_TOKEN d'un coup d'œil. */
 .vigie-source-form input[data-source-field="tokenEnv"] { width: 200px; flex: none; }

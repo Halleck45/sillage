@@ -4,8 +4,8 @@ Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fai
 Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
 écartées (§9). Les lots 1 (§3.1, la veille d'écosystème), 2 (§3.5, la conformité), 3 (§3.2, les
 erreurs de production), 4 (§3.3, la mémoire des décisions), 5 (§3.4, les mesures locales), 6
-(§3.6, l'état du portefeuille) et 7 (§3.7, les documents) sont implémentés, chacun avec les écarts
-notés dans sa section.
+(§3.6, l'état du portefeuille), 7 (§3.7, les documents) et 8 (§3.2, les trois moniteurs de
+production) sont implémentés, chacun avec les écarts notés dans sa section.
 
 ## 1. Le problème
 
@@ -110,26 +110,48 @@ l'URL.
 
 ### 3.2 La production (`incident`)
 
-Un connecteur par fournisseur, HTTP, en lecture seule, le premier étant Sentry. La relève garde les
-erreurs groupées au-dessus d'un seuil d'occurrences, et l'analyste lit la trace dans le dépôt
-local, fait le `git blame` du commit qui l'a introduite, et rend une tâche déjà rédigée : le
-fichier, l'hypothèse, et si c'est une régression, le chantier d'où elle vient.
+Un moniteur par source de signaux, en lecture seule, et plusieurs par projet : une erreur Sentry,
+une alarme CloudWatch et une panne UptimeRobot ne disent pas la même chose, et un même projet a
+besoin des trois. D'où une liste (`Watch.Monitors`) plutôt qu'un réglage unique. La relève garde ce
+qui est encore ouvert au-dessus d'un seuil, et l'analyste lit la trace dans le dépôt local, fait le
+`git blame` du commit en cause, et rend une tâche déjà rédigée : le fichier, l'hypothèse, et si
+c'est une régression, le chantier d'où elle vient.
 
-L'identité du signal est l'identifiant du groupe chez le fournisseur, pas le message : une erreur
-qui remonte deux fois ne fait pas deux signaux. Une erreur résolue chez le fournisseur sort de la
-Vigie comme une PR mergée le fait déjà (`closeGoneSignals`).
+Le pipeline est commun aux trois genres : relève, normalisation en `prodItem`, déduplication par
+référence stable, analyse bornée, signal `incident`. Ajouter un quatrième fournisseur, c'est écrire
+un relèveur et l'inscrire dans `watch.incidents`, rien d'autre.
 
-Trois écarts assumés au premier jet, décidés à l'implémentation (lot 3) :
+L'identité du signal est la référence chez le fournisseur (groupe Sentry, ARN d'alarme,
+identifiant de moniteur), pas le message : une erreur qui remonte deux fois ne fait pas deux
+signaux. Ce qui sort de la liste relevée sort de la Vigie comme une PR mergée le fait déjà
+(`closeGoneSignals`).
+
+Les écarts assumés au premier jet, décidés à l'implémentation (lots 3 et 8) :
 
 - **L'endpoint d'organisation, pas celui de projet.** `GET /api/0/projects/{org}/{projet}/issues/`
   est déprécié ; Sentry renvoie vers `GET /api/0/organizations/{org}/issues/`. Le filtre par projet
-  se fait donc côté Sillage, sur le `slug` rendu avec chaque erreur, et `projectSlug` reste
+  se fait donc côté Sillage, sur le `slug` rendu avec chaque erreur, et `Monitor.Scope` reste
   facultatif : sans lui, toute l'organisation remonte.
-- **Le jeton vient de `SILLAGE_SENTRY_TOKEN`**, pas d'un fichier (voir §2). L'UI dit seulement
-  s'il est là (`ProjectOut.incidentToken`).
-- **La sortie de liste suffit à fermer.** Une PR disparue demande une confirmation d'état
-  (`gh pr view`), parce qu'elle peut sortir d'une page. Ici la liste est déjà filtrée sur « non
-  résolu » : en sortir **est** le changement d'état, et aucune requête de plus n'est nécessaire.
+- **Les jetons viennent de l'environnement** (`SILLAGE_SENTRY_TOKEN`, `SILLAGE_UPTIMEROBOT_KEY`),
+  pas d'un fichier (voir §2). L'UI dit seulement si la relève peut partir
+  (`ProjectOut.MonitorReady`, par genre).
+- **CloudWatch passe par la commande `aws`, pas par un SDK.** Signer en SigV4 et résoudre des
+  identifiants (SSO, profil, rôle assumé, métadonnées d'instance) demanderait le SDK AWS, soit une
+  dépendance Go de plus pour un produit qui n'en a qu'une (invariant 4). La commande `aws` est déjà
+  installée et déjà configurée sur la machine d'un développeur, exactement comme `gh`. Un seul
+  verbe est appelé, `describe-alarms`, avec une liste d'arguments écrite en dur et sans shell :
+  l'appel est en lecture par construction, pas par confiance.
+- **UptimeRobot en v2, pas en v3.** Le schéma OpenAPI de la v3 déclare `status: {}`, sans type ni
+  énumération : rien n'y dit comment « en panne » est encodé. La v2 documente `2` up, `8` seems
+  down, `9` down. Même règle que pour les mesures locales : une lecture fausse vaut moins que pas
+  de lecture. La clé part dans le corps du POST, jamais dans l'URL, où les journaux de proxy la
+  garderaient.
+- **La sortie de liste suffit à fermer, dans la limite d'un genre.** Une PR disparue demande une
+  confirmation d'état (`gh pr view`), parce qu'elle peut sortir d'une page. Ici la liste est déjà
+  filtrée sur « encore ouvert » : en sortir **est** le changement d'état. Mais une relève Sentry ne
+  dit rien des alarmes CloudWatch, donc la fermeture ne touche que les signaux du genre relevé, et
+  s'éteint complètement quand un projet a deux moniteurs du même genre : la liste de l'un ne dit
+  rien de ce que l'autre suit.
 
 ### 3.3 La mémoire des décisions écartées
 
@@ -295,9 +317,9 @@ serveur qui le propose.
 Rien de neuf dans la Vigie : les signaux des nouveaux genres se rangent dans les groupes par projet
 existants (`buildSignalGroupsHTML`), avec leur icône et leur phrase.
 
-Le réglage, lui, a quitté la Vigie au lot 7 : les sources, les dossiers de documents et le suivi
-d'erreurs vivent dans l'onglet « Connecteurs » des réglages du projet, une ligne par connecteur avec
-sa dernière relève et son erreur éventuelle. Trois formulaires sous la ligne d'un projet, dans un
+Le réglage, lui, a quitté la Vigie au lot 7 : les sources, les dossiers de documents et les
+moniteurs de production vivent dans l'onglet « Connecteurs » des réglages du projet, une ligne par
+connecteur avec sa dernière relève et son erreur éventuelle. Trois formulaires sous la ligne d'un projet, dans un
 écran dont le métier est de décider, c'était un écran de réglage déguisé ; l'onglet de la Vigie
 garde ce qu'elle décide (surveiller ou non, l'analyste, l'entretien, le journal) et un lien par
 projet surveillé.
@@ -344,6 +366,9 @@ titre du projet, et ne s'affiche qu'une fois qu'elle contient quelque chose.
 7. `document` : les dossiers de documents, le jeton des sources privées, et l'écran de réglage par
    projet qui rassemble les connecteurs. Vient après parce qu'il réutilise le modèle du lot 1 sans
    rien y changer, et parce que l'écran n'avait de sens qu'une fois les trois connecteurs écrits.
+8. Les moniteurs de production au pluriel : `Watch.Monitors` à la place du réglage unique, plus
+   CloudWatch et UptimeRobot. Vient en dernier parce qu'il demandait de savoir ce qu'un connecteur
+   de production a vraiment en commun avec un autre, et ça ne se sait qu'en en ayant écrit un.
 
 ## 9. Pistes écartées, et pourquoi
 
@@ -365,6 +390,19 @@ décision, sinon elle est à éteindre.
 
 **Publier les constats de veille sur la forge.** Même refus que pour les revues de la Vigie :
 rien n'est jamais écrit sur une forge en dehors de la livraison.
+
+**Le SDK AWS pour lire les alarmes CloudWatch.** Signer une requête en SigV4 se code en une
+centaine de lignes, mais résoudre les identifiants ne se code pas : SSO, profil nommé, rôle
+assumé, métadonnées d'instance, chaîne de repli, renouvellement. C'est précisément le travail que
+la commande `aws` fait déjà sur la machine, avec la configuration que l'utilisateur a déjà écrite,
+et que l'invariant 4 interdit de racheter au prix d'une dépendance. Même décision que pour `gh` :
+l'outil installé est l'intégration.
+
+**L'API UptimeRobot v3.** Elle est la version courante et son schéma OpenAPI est publié, mais ce
+schéma déclare `status: {}`, sans type ni énumération. Rien n'y dit comment « en panne » est
+encodé, donc rien ne permet d'écrire le filtre sans deviner. La v2 le documente (`2` up, `8` seems
+down, `9` down) et répond toujours. Une lecture fausse vaut moins que pas de lecture : la v2 reste
+en place jusqu'à ce que la v3 dise ce qu'elle renvoie.
 
 **Les API Google Drive, Dropbox, OneDrive et Notion comme connecteurs de documents.** Quatre
 intégrations OAuth à écrire, à stocker et à rafraîchir, dans un binaire sans serveur de

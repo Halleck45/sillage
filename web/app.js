@@ -750,23 +750,42 @@
       'vigie.log.folderSeen': '{folder} relevé, rien de neuf',
       'vigie.log.folderFailed': 'Lecture de {folder} impossible : {error}',
       'vigie.incidents.title': 'Erreurs en production',
-      'vigie.incidents.hint': 'Les erreurs non résolues de votre suivi d\'erreurs, confrontées au code local. Sillage lit, il ne résout rien chez le fournisseur.',
-      'vigie.incidents.provider': 'Fournisseur',
-      'vigie.incidents.provider.none': 'Aucun',
-      'vigie.incidents.provider.sentry': 'Sentry',
-      'vigie.incidents.org': 'Organisation',
-      'vigie.incidents.orgPlaceholder': 'acme',
-      'vigie.incidents.projectSlug': 'Projet (facultatif)',
-      'vigie.incidents.projectPlaceholder': 'widget',
-      'vigie.incidents.baseUrl': 'Adresse (Sentry auto-hébergé)',
+      'vigie.incidents.hint': 'Ce qui va mal en vrai : erreurs non résolues, alarmes, pannes, confrontées au code local. Sillage lit, il ne résout rien chez le fournisseur.',
       'vigie.incidents.minEvents': 'Seuil',
       'vigie.incidents.minEventsHint': 'événements sur 24 h en dessous desquels on ne vous dérange pas',
-      'vigie.incidents.connect': 'Brancher un suivi d\'erreurs',
-      'vigie.incidents.save': 'Enregistrer',
       'vigie.incidents.never': 'jamais relevée',
       'vigie.incidents.checked': 'relevée {when}',
-      'vigie.incidents.noToken': 'Jeton absent : lancez le serveur avec SILLAGE_SENTRY_TOKEN pour que la relève parte.',
       'vigie.incidents.running': '{agent} lit une erreur de production',
+      'vigie.monitors.kind': 'Genre',
+      'vigie.monitors.kind.sentry': 'Sentry',
+      'vigie.monitors.kind.cloudwatch': 'CloudWatch',
+      'vigie.monitors.kind.uptimerobot': 'UptimeRobot',
+      'vigie.monitors.add': 'Brancher',
+      'vigie.monitors.remove': 'Retirer',
+      'vigie.monitors.hint.sentry': 'Les erreurs non résolues de votre organisation Sentry. Lancez le serveur avec SILLAGE_SENTRY_TOKEN.',
+      'vigie.monitors.hint.cloudwatch': 'Les alarmes AWS en état ALARM, lues par la commande aws déjà installée et configurée sur cette machine.',
+      'vigie.monitors.hint.uptimerobot': 'Vos moniteurs en panne. Lancez le serveur avec SILLAGE_UPTIMEROBOT_KEY.',
+      'vigie.monitors.notReady.sentry': 'jeton absent (SILLAGE_SENTRY_TOKEN)',
+      'vigie.monitors.notReady.cloudwatch': 'commande aws absente du PATH',
+      'vigie.monitors.notReady.uptimerobot': 'clé absente (SILLAGE_UPTIMEROBOT_KEY)',
+      'vigie.monitors.org': 'Organisation',
+      'vigie.monitors.orgPlaceholder': 'acme',
+      'vigie.monitors.orgHint': 'le nom court de votre organisation Sentry',
+      'vigie.monitors.sentryScope': 'Projet (facultatif)',
+      'vigie.monitors.sentryScopePlaceholder': 'widget',
+      'vigie.monitors.sentryScopeHint': 'un seul projet Sentry plutôt que toute l\'organisation',
+      'vigie.monitors.cloudwatchScope': 'Préfixe d\'alarme (facultatif)',
+      'vigie.monitors.cloudwatchScopePlaceholder': 'prod-',
+      'vigie.monitors.cloudwatchScopeHint': 'ne relève que les alarmes dont le nom commence ainsi',
+      'vigie.monitors.baseUrl': 'Adresse (Sentry auto-hébergé)',
+      'vigie.monitors.baseUrlPlaceholder': 'https://sentry.example.com',
+      'vigie.monitors.baseUrlHint': 'à laisser vide pour sentry.io',
+      'vigie.monitors.region': 'Région',
+      'vigie.monitors.regionPlaceholder': 'eu-west-3',
+      'vigie.monitors.regionHint': 'à laisser vide pour la région de votre configuration aws',
+      'vigie.monitors.profile': 'Profil (facultatif)',
+      'vigie.monitors.profilePlaceholder': 'default',
+      'vigie.monitors.profileHint': 'un profil de ~/.aws/config',
       'vigie.incidents.promptHeader': 'Erreur en production ({ref}) : {title}.',
       'vigie.log.incident': '{org} relevée, nouvelles erreurs : {n}',
       'vigie.log.incidentSeen': '{org} relevée, rien de neuf',
@@ -1865,23 +1884,42 @@
       'vigie.log.folderSeen': '{folder} checked, nothing new',
       'vigie.log.folderFailed': 'Could not read {folder}: {error}',
       'vigie.incidents.title': 'Production errors',
-      'vigie.incidents.hint': 'The unresolved errors from your error tracker, read against the local code. Sillage reads, it never resolves anything on the provider\'s side.',
-      'vigie.incidents.provider': 'Provider',
-      'vigie.incidents.provider.none': 'None',
-      'vigie.incidents.provider.sentry': 'Sentry',
-      'vigie.incidents.org': 'Organization',
-      'vigie.incidents.orgPlaceholder': 'acme',
-      'vigie.incidents.projectSlug': 'Project (optional)',
-      'vigie.incidents.projectPlaceholder': 'widget',
-      'vigie.incidents.baseUrl': 'Address (self-hosted Sentry)',
+      'vigie.incidents.hint': 'What is actually going wrong: unresolved errors, alarms, outages, read against the local code. Sillage reads, it never resolves anything on the provider\'s side.',
       'vigie.incidents.minEvents': 'Threshold',
       'vigie.incidents.minEventsHint': 'events over 24h below which you are left alone',
-      'vigie.incidents.connect': 'Connect an error tracker',
-      'vigie.incidents.save': 'Save',
       'vigie.incidents.never': 'never checked',
       'vigie.incidents.checked': 'checked {when}',
-      'vigie.incidents.noToken': 'No token: start the server with SILLAGE_SENTRY_TOKEN for the check to run.',
       'vigie.incidents.running': '{agent} is reading a production error',
+      'vigie.monitors.kind': 'Kind',
+      'vigie.monitors.kind.sentry': 'Sentry',
+      'vigie.monitors.kind.cloudwatch': 'CloudWatch',
+      'vigie.monitors.kind.uptimerobot': 'UptimeRobot',
+      'vigie.monitors.add': 'Connect',
+      'vigie.monitors.remove': 'Remove',
+      'vigie.monitors.hint.sentry': 'The unresolved errors of your Sentry organization. Start the server with SILLAGE_SENTRY_TOKEN.',
+      'vigie.monitors.hint.cloudwatch': 'AWS alarms in the ALARM state, read through the aws command already installed and configured on this machine.',
+      'vigie.monitors.hint.uptimerobot': 'Your monitors that are down. Start the server with SILLAGE_UPTIMEROBOT_KEY.',
+      'vigie.monitors.notReady.sentry': 'no token (SILLAGE_SENTRY_TOKEN)',
+      'vigie.monitors.notReady.cloudwatch': 'aws command not found in PATH',
+      'vigie.monitors.notReady.uptimerobot': 'no key (SILLAGE_UPTIMEROBOT_KEY)',
+      'vigie.monitors.org': 'Organization',
+      'vigie.monitors.orgPlaceholder': 'acme',
+      'vigie.monitors.orgHint': 'the short name of your Sentry organization',
+      'vigie.monitors.sentryScope': 'Project (optional)',
+      'vigie.monitors.sentryScopePlaceholder': 'widget',
+      'vigie.monitors.sentryScopeHint': 'a single Sentry project rather than the whole organization',
+      'vigie.monitors.cloudwatchScope': 'Alarm prefix (optional)',
+      'vigie.monitors.cloudwatchScopePlaceholder': 'prod-',
+      'vigie.monitors.cloudwatchScopeHint': 'only alarms whose name starts this way',
+      'vigie.monitors.baseUrl': 'Address (self-hosted Sentry)',
+      'vigie.monitors.baseUrlPlaceholder': 'https://sentry.example.com',
+      'vigie.monitors.baseUrlHint': 'leave empty for sentry.io',
+      'vigie.monitors.region': 'Region',
+      'vigie.monitors.regionPlaceholder': 'eu-west-3',
+      'vigie.monitors.regionHint': 'leave empty for the region of your aws configuration',
+      'vigie.monitors.profile': 'Profile (optional)',
+      'vigie.monitors.profilePlaceholder': 'default',
+      'vigie.monitors.profileHint': 'a profile from ~/.aws/config',
       'vigie.incidents.promptHeader': 'Production error ({ref}): {title}.',
       'vigie.log.incident': '{org} checked, new errors: {n}',
       'vigie.log.incidentSeen': '{org} checked, nothing new',
@@ -2412,6 +2450,9 @@
   // Le projet dont la modale est ouverte : la Vigie règle un projet qui n'est
   // pas celui de l'écran derrière.
   var projectModalId = '';
+  // Le genre choisi dans le formulaire d'ajout d'un moniteur : il décide des
+  // champs affichés, donc le panneau se redessine quand il change.
+  var monitorDraftKind = 'sentry';
   var projectDraft = null; // {name, description, target, contextPrompt, checkCmd, mode} ou null
   var projectDraftDirty = false;
   var searchIndex = 0; // résultat de recherche actif (navigation aux flèches)
@@ -3991,43 +4032,105 @@
     return clean.length > 38 ? '…' + clean.slice(clean.length - 37) : clean;
   }
 
-  // Le suivi d'erreurs d'un projet surveillé, sous ses sources. Replié tant
-  // qu'aucun fournisseur n'est réglé : brancher Sentry se fait une fois, et
-  // cinq champs sous chaque projet ne valent pas la place qu'ils prennent. Le
-  // jeton n'est jamais ici : il vit dans l'environnement du serveur, et
-  // `incidentToken` dit seulement s'il y est.
+  // MONITOR_FIELDS : les champs que chaque genre de moniteur demande, dans
+  // l'ordre d'affichage. Le formulaire d'ajout se redessine au changement du
+  // genre (voir onGlobalChange) : montrer « Organisation » à côté de
+  // « Région AWS » ferait un formulaire dont les trois quarts ne servent pas.
+  var MONITOR_FIELDS = {
+    sentry: ['org', 'scope', 'baseUrl', 'minEvents'],
+    cloudwatch: ['region', 'profile', 'scope'],
+    uptimerobot: []
+  };
+
+  // Les moniteurs de production d'un projet : ce qui dit que quelque chose va
+  // mal en vrai. Trois genres cohabitent, d'où une liste plutôt qu'un
+  // formulaire unique. Aucun jeton ici : ils vivent dans l'environnement du
+  // serveur, et `monitorReady` dit seulement si la relève pourra partir.
   function buildIncidentsHTML(p) {
-    var cfg = (p.watch && p.watch.incidents) || {};
-    var on = !!(p.watch && p.watch.incidents);
-    var providers = ['', 'sentry'].map(function (k) {
-      return '<option value="' + k + '"' + (k === (cfg.provider || '') ? ' selected' : '') + '>' +
-        escapeHtml(t('vigie.incidents.provider.' + (k || 'none'))) + '</option>';
+    var monitors = (p.watch && p.watch.monitors) || [];
+    var cur = state.watch && state.watch.current;
+    var ready = p.monitorReady || {};
+    var rows = monitors.map(function (m) {
+      var reading = cur && cur.kind === 'incident' && cur.projectId === p.id;
+      var sub = m.lastError
+        ? '<span class="vigie-source-error" title="' + escapeHtml(m.lastError) + '">' + escapeHtml(m.lastError) + '</span>'
+        : '<span>' + escapeHtml(m.lastSeenAt ? t('vigie.incidents.checked', { when: timeAgo(m.lastSeenAt) }) : t('vigie.incidents.never')) + '</span>';
+      // Ce qui manque sur la machine se dit sur la ligne du moniteur
+      // concerné, pas en bas du bloc : avec trois genres, « jeton absent »
+      // sans dire lequel ne sert à rien.
+      if (ready[m.kind] === false) {
+        sub += '<span class="sd-dot">·</span><span class="vigie-source-error">' +
+          escapeHtml(t('vigie.monitors.notReady.' + m.kind)) + '</span>';
+      }
+      return '<div class="vigie-source' + (reading ? ' shimmer' : '') + '">' +
+        '<span class="vigie-source-text"><span class="vigie-source-label">' + escapeHtml(m.label) + '</span>' +
+          '<span class="vigie-source-sub">' + escapeHtml(t('vigie.monitors.kind.' + m.kind)) + '<span class="sd-dot">·</span>' + sub + '</span></span>' +
+        '<span class="vigie-source-url mono">' + escapeHtml(monitorScopeText(m)) + '</span>' +
+        '<button class="btn-quiet" data-action="confirm-click" data-confirm-action="vigie-monitor-remove" data-project-id="' + p.id + '" data-monitor-id="' + escapeHtml(m.id) + '">' +
+          escapeHtml(t('vigie.monitors.remove')) + '</button>' +
+      '</div>';
     }).join('');
-    var inner = '<div class="vigie-sources-hint">' + escapeHtml(t('vigie.incidents.hint')) + '</div>' +
-      '<div class="vigie-source-form" data-incidents-form="' + p.id + '">' +
-        '<select data-incident-field="provider" aria-label="' + escapeHtml(t('vigie.incidents.provider')) + '">' + providers + '</select>' +
-        '<input data-incident-field="org" type="text" maxlength="80" value="' + escapeHtml(cfg.org || '') + '" placeholder="' + escapeHtml(t('vigie.incidents.orgPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.incidents.org')) + '">' +
-        '<input data-incident-field="projectSlug" type="text" maxlength="80" value="' + escapeHtml(cfg.projectSlug || '') + '" placeholder="' + escapeHtml(t('vigie.incidents.projectPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.incidents.projectSlug')) + '">' +
-        '<input data-incident-field="baseUrl" type="url" value="' + escapeHtml(cfg.baseUrl || '') + '" placeholder="https://sentry.io" aria-label="' + escapeHtml(t('vigie.incidents.baseUrl')) + '">' +
-        '<input data-incident-field="minEvents" type="number" min="0" step="1" value="' + escapeHtml(String(cfg.minEvents || 0)) + '" aria-label="' + escapeHtml(t('vigie.incidents.minEvents')) + '" title="' + escapeHtml(t('vigie.incidents.minEventsHint')) + '">' +
-        '<button class="btn-outline" data-action="vigie-incidents-save" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.incidents.save')) + '</button>' +
-      '</div>' +
-      (on && !p.incidentToken ? '<div class="vigie-source-error">' + escapeHtml(t('vigie.incidents.noToken')) + '</div>' : '');
-    // Le pourquoi du bloc est dans le dépli, pas sous le titre : replié, deux
-    // lignes suffisent, et le projet qui n'a pas de suivi d'erreurs n'a pas à
-    // porter un paragraphe sous son nom.
-    return '<div class="vigie-sources">' +
-      '<div class="vigie-sources-head"><span class="vigie-sources-title">' + escapeHtml(t('vigie.incidents.title')) + '</span></div>' +
-      (on ? '<div class="vigie-source-sub" data-incidents-live="' + p.id + '">' + incidentsLiveInnerHTML(p) + '</div>' : '') +
-      foldHTML('incidents-' + p.id, t('vigie.incidents.connect'), inner, on) +
+    return '<div class="vigie-sources" data-project-id="' + p.id + '">' +
+      '<div class="vigie-sources-head"><span class="vigie-sources-title">' + escapeHtml(t('vigie.incidents.title')) + '</span>' +
+        '<span class="vigie-sources-hint">' + escapeHtml(t('vigie.incidents.hint')) + '</span></div>' +
+      (monitors.length ? '<div class="vigie-source-sub" data-incidents-live="' + p.id + '">' + incidentsLiveInnerHTML(p) + '</div>' : '') +
+      rows +
+      buildMonitorFormHTML(p) +
     '</div>';
   }
 
-  // L'état de la relève des erreurs, réécrit en place pendant qu'un agent lit
+  // Le formulaire d'ajout, redessiné à chaque changement de genre : seuls les
+  // champs du genre choisi existent dans le DOM. Le conteneur reste en place et
+  // seul son contenu est réécrit (onGlobalChange), pour ne pas reconstruire les
+  // autres formulaires du panneau pendant qu'on y tape.
+  function buildMonitorFormHTML(p) {
+    return '<div data-monitor-form-box="' + p.id + '">' + monitorFormInnerHTML(p) + '</div>';
+  }
+
+  function monitorFormInnerHTML(p) {
+    var kind = monitorDraftKind || 'sentry';
+    var kinds = ['sentry', 'cloudwatch', 'uptimerobot'].map(function (k) {
+      return '<option value="' + k + '"' + (k === kind ? ' selected' : '') + '>' +
+        escapeHtml(t('vigie.monitors.kind.' + k)) + '</option>';
+    }).join('');
+    var fields = (MONITOR_FIELDS[kind] || []).map(function (f) {
+      if (f === 'minEvents') {
+        return '<input data-monitor-field="minEvents" type="number" min="0" step="1" placeholder="0"' +
+          ' aria-label="' + escapeHtml(t('vigie.incidents.minEvents')) + '" title="' + escapeHtml(t('vigie.incidents.minEventsHint')) + '">';
+      }
+      var type = f === 'baseUrl' ? 'url' : 'text';
+      // `scope` ne veut pas dire la même chose d'un genre à l'autre (un projet
+      // Sentry, un préfixe d'alarme CloudWatch) : son libellé suit le genre.
+      var key = f === 'scope' ? kind + 'Scope' : f;
+      return '<input data-monitor-field="' + f + '" type="' + type + '" maxlength="120"' +
+        ' placeholder="' + escapeHtml(t('vigie.monitors.' + key + 'Placeholder')) + '"' +
+        ' aria-label="' + escapeHtml(t('vigie.monitors.' + key)) + '"' +
+        ' title="' + escapeHtml(t('vigie.monitors.' + key + 'Hint')) + '">';
+    }).join('');
+    return '<div class="vigie-source-form" data-monitor-form="' + p.id + '">' +
+      '<select data-monitor-field="kind" aria-label="' + escapeHtml(t('vigie.monitors.kind')) + '">' + kinds + '</select>' +
+      fields +
+      '<button class="btn-outline" data-action="vigie-monitor-add" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.monitors.add')) + '</button>' +
+    '</div>' +
+      '<div class="vigie-sources-hint">' + escapeHtml(t('vigie.monitors.hint.' + kind)) + '</div>';
+  }
+
+  // monitorScopeText : ce qui, à droite de la ligne, dit sur quoi porte le
+  // moniteur. Rien pour UptimeRobot : la clé porte déjà le périmètre du compte.
+  function monitorScopeText(m) {
+    if (m.kind === 'cloudwatch') {
+      return [m.region, m.scope].filter(Boolean).join(' · ');
+    }
+    if (m.kind === 'sentry') {
+      return shortUrl(m.baseUrl || 'https://sentry.io');
+    }
+    return '';
+  }
+
+  // L'état de la relève de production, réécrit en place pendant qu'un agent lit
   // (même règle qu'upkeepLiveInnerHTML : le formulaire au-dessous ne doit pas
   // se reconstruire sous les doigts).
   function incidentsLiveInnerHTML(p) {
-    var cfg = (p.watch && p.watch.incidents) || {};
     var cur = state.watch && state.watch.current;
     if (cur && cur.kind === 'incident' && cur.projectId === p.id) {
       var analyst = state.agentsById[p.watch.agentId];
@@ -4036,8 +4139,15 @@
         escapeHtml(t('vigie.incidents.running', { agent: analyst ? analyst.name : '' })) + ' · ' + elapsedHTML(cur.startedAt) + '</span>' +
         '<span class="signal-line-now mono">' + escapeHtml(steps.length ? steps[steps.length - 1] : t('vigie.live.start')) + '</span>';
     }
-    if (cfg.lastError) return '<span class="vigie-source-error" title="' + escapeHtml(cfg.lastError) + '">' + escapeHtml(cfg.lastError) + '</span>';
-    return '<span>' + escapeHtml(cfg.lastSeenAt ? t('vigie.incidents.checked', { when: timeAgo(cfg.lastSeenAt) }) : t('vigie.incidents.never')) + '</span>';
+    // Hors relève, la ligne du haut dit la plus ancienne des dernières
+    // relèves : c'est elle qui dit si la Vigie regarde encore.
+    var monitors = (p.watch && p.watch.monitors) || [];
+    var oldest = null;
+    for (var i = 0; i < monitors.length; i++) {
+      if (!monitors[i].lastSeenAt) { oldest = null; break; }
+      if (!oldest || monitors[i].lastSeenAt < oldest) oldest = monitors[i].lastSeenAt;
+    }
+    return '<span>' + escapeHtml(oldest ? t('vigie.incidents.checked', { when: timeAgo(oldest) }) : t('vigie.incidents.never')) + '</span>';
   }
 
   // shortUrl : l'hôte et le début du chemin, assez pour reconnaître une source
@@ -4599,22 +4709,30 @@
     renderMain();
   }
 
-  // saveWatchIncidents : un fournisseur vide retire le suivi, le serveur valide
-  // le reste (organisation obligatoire, adresse en http(s)).
-  function saveWatchIncidents(el) {
+  // addWatchMonitor : le genre décide des champs, le serveur valide le reste
+  // (organisation obligatoire pour Sentry, région et profil alphanumériques).
+  function addWatchMonitor(el) {
     var projectId = el.getAttribute('data-project-id');
-    var box = document.querySelector('[data-incidents-form="' + projectId + '"]');
+    var box = document.querySelector('[data-monitor-form="' + projectId + '"]');
     if (!box) return;
     var field = function (name) {
-      var input = box.querySelector('[data-incident-field="' + name + '"]');
+      var input = box.querySelector('[data-monitor-field="' + name + '"]');
       return input ? input.value.trim() : '';
     };
     var body = {
-      provider: field('provider'), org: field('org'), projectSlug: field('projectSlug'),
-      baseUrl: field('baseUrl'), minEvents: parseInt(field('minEvents'), 10) || 0
+      kind: field('kind'), org: field('org'), scope: field('scope'), baseUrl: field('baseUrl'),
+      region: field('region'), profile: field('profile'), minEvents: parseInt(field('minEvents'), 10) || 0
     };
+    if (!body.kind) return;
     state.vigieError = '';
-    api('/api/projects/' + encodeURIComponent(projectId) + '/incidents', { method: 'PUT', body: body })
+    api('/api/projects/' + encodeURIComponent(projectId) + '/monitors', { method: 'POST', body: body })
+      .then(function (p) { upsertProject(p); refreshConnectors(); })
+      .catch(vigieFail);
+  }
+
+  function removeWatchMonitor(projectId, monitorId) {
+    state.vigieError = '';
+    api('/api/projects/' + encodeURIComponent(projectId) + '/monitors/' + encodeURIComponent(monitorId), { method: 'DELETE' })
       .then(function (p) { upsertProject(p); refreshConnectors(); })
       .catch(vigieFail);
   }
@@ -12598,7 +12716,10 @@
       case 'vigie-upkeep-stop': api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/upkeep/stop', { method: 'POST' }).catch(vigieFail); break;
       case 'vigie-watch': setProjectWatch(el.getAttribute('data-project-id'), el.getAttribute('data-enabled') === '1'); break;
       case 'vigie-source-add': addWatchSource(el); break;
-      case 'vigie-incidents-save': saveWatchIncidents(el); break;
+      case 'vigie-monitor-add': addWatchMonitor(el); break;
+      case 'vigie-monitor-remove':
+        removeWatchMonitor(el.getAttribute('data-project-id'), el.getAttribute('data-monitor-id'));
+        break;
       case 'vigie-source-remove':
         api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/sources/' + encodeURIComponent(el.getAttribute('data-source-id')), { method: 'DELETE' })
           .then(function (p) { upsertProject(p); refreshConnectors(); }).catch(vigieFail);
@@ -12905,6 +13026,19 @@
       api('/api/settings', { method: 'PATCH', body: { defaultAgentId: e.target.value } }).then(function (settings) {
         state.settings = settings || state.settings;
       }).catch(function () {});
+      return;
+    }
+    // Le genre d'un moniteur décide de ses champs : le formulaire se réécrit,
+    // sans toucher au reste du panneau.
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-monitor-field') === 'kind') {
+      monitorDraftKind = e.target.value;
+      var formBox = e.target.closest('[data-monitor-form-box]');
+      var owner = formBox && state.projectsById[formBox.getAttribute('data-monitor-form-box')];
+      if (formBox && owner) {
+        formBox.innerHTML = monitorFormInnerHTML(owner);
+        var next = formBox.querySelector('[data-monitor-field="kind"]');
+        if (next) next.focus();
+      }
       return;
     }
     if (e.target && e.target.classList && e.target.classList.contains('vigie-agent-select')) {
