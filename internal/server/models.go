@@ -142,6 +142,29 @@ type Watch struct {
 	// défaut : la Vigie ne lit rien d'autre que la forge tant qu'on ne lui a
 	// pas dit quoi suivre.
 	Sources []Source `json:"sources,omitempty"`
+	// Incidents : le suivi des erreurs de production (voir incidents.go), nil
+	// tant qu'aucun fournisseur n'est réglé.
+	Incidents *Incidents `json:"incidents,omitempty"`
+}
+
+// Incidents règle la relève des erreurs de production d'un projet. Le jeton
+// n'est pas ici : il vit dans l'environnement (SILLAGE_SENTRY_TOKEN), parce que
+// state.json est versionné et poussé par SyncPush.
+type Incidents struct {
+	// Provider : "sentry" pour l'instant. Vide : rien n'est relevé.
+	Provider string `json:"provider"`
+	// BaseURL : l'hôte du fournisseur, vide pour sentry.io (un Sentry
+	// auto-hébergé le renseigne).
+	BaseURL string `json:"baseUrl,omitempty"`
+	// Org, ProjectSlug : l'organisation, et le projet si l'on ne veut pas
+	// toute l'organisation.
+	Org         string `json:"org"`
+	ProjectSlug string `json:"projectSlug,omitempty"`
+	// MinEvents : seuil d'occurrences sur 24 h sous lequel une erreur n'est pas
+	// remontée. 0 : tout remonte.
+	MinEvents  int        `json:"minEvents,omitempty"`
+	LastSeenAt *time.Time `json:"lastSeenAt,omitempty"`
+	LastError  string     `json:"lastError,omitempty"`
 }
 
 // Source est une publication suivie par la veille d'écosystème : les releases
@@ -216,8 +239,9 @@ type Signal struct {
 	ProjectID string `json:"projectId"`
 	RepoName  string `json:"repoName"`
 	// Kind : "pr" | "issue" (forge), "upkeep" (veille d'entretien, upkeep.go),
-	// "ecosystem" (veille d'écosystème, sources.go). Les genres hors forge
-	// n'ont pas de Number ni d'URL d'élément.
+	// "ecosystem" (veille d'écosystème, sources.go), "incident" (erreur de
+	// production, incidents.go). Les genres hors forge n'ont pas de Number ;
+	// un incident a une URL, celle de l'erreur chez le fournisseur.
 	Kind      string   `json:"kind"`
 	Number    int      `json:"number"`
 	Title     string   `json:"title"`
@@ -231,8 +255,9 @@ type Signal struct {
 	Fork bool `json:"fork,omitempty"`
 
 	// SourceID : la source de veille d'où vient le constat (Kind "ecosystem"),
-	// vide pour les autres genres. Sert au dédoublonnage et à dire d'où ça
-	// sort dans la fiche.
+	// ou le groupe d'erreurs chez le fournisseur, préfixé de son nom
+	// ("sentry:1234", Kind "incident") ; vide pour les autres genres. Sert au
+	// dédoublonnage et à dire d'où ça sort dans la fiche.
 	SourceID string `json:"sourceId,omitempty"`
 
 	DetectedAt time.Time `json:"detectedAt"`
@@ -296,7 +321,8 @@ type WatchStatus struct {
 type AnalysisProgress struct {
 	// Kind : "review" (un signal) | "upkeep" (veille d'entretien d'un dépôt,
 	// SignalID vide) | "source" (veille d'écosystème, SignalID et RepoName
-	// vides).
+	// vides) | "incident" (une erreur de production, SignalID vide : le signal
+	// n'existe qu'une fois l'analyse finie).
 	Kind      string    `json:"kind"`
 	ProjectID string    `json:"projectId"`
 	RepoName  string    `json:"repoName"`
@@ -319,7 +345,12 @@ type AnalysisProgress struct {
 //   - "source" : une source de veille relevée, Item = son libellé, Added =
 //     constats rendus. Sans Added ni Error : une première relève, qui
 //     enregistre l'empreinte sans analyser.
-//   - "error" : la lecture de la forge ou d'une source a échoué.
+//   - "incident" : une relève du suivi d'erreurs, Item = l'organisation, Open =
+//     erreurs non résolues, Added = analysées, Closed = rangées parce qu'elles
+//     ont quitté la liste. Avec Error : l'analyse d'une erreur (Item = sa
+//     référence) ou la relève a échoué.
+//   - "error" : la lecture de la forge, d'une source ou du suivi d'erreurs a
+//     échoué.
 type WatchLogEntry struct {
 	At         time.Time `json:"at"`
 	Kind       string    `json:"kind"`
@@ -357,6 +388,11 @@ type ProjectOut struct {
 	// GithubSlugs donne l'owner/repo de chacun de ces dépôts, par nom : l'UI y
 	// reconnaît l'URL d'une pull request collée dans une consigne.
 	GithubSlugs map[string]string `json:"githubSlugs"`
+
+	// IncidentToken dit si le serveur a le jeton du suivi d'erreurs dans son
+	// environnement (SILLAGE_SENTRY_TOKEN). Jamais le jeton lui-même : l'UI a
+	// seulement besoin de prévenir que la relève restera muette sans lui.
+	IncidentToken bool `json:"incidentToken"`
 }
 
 // GithubIssue est une issue ouverte d'un dépôt de projet, telle que listée par

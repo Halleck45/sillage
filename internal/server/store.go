@@ -825,7 +825,8 @@ func projectOut(p Project) ProjectOut {
 			slugs[repo.Name] = forges[i].Path
 		}
 	}
-	return ProjectOut{Project: p, DeliveryWarning: deliveryWarning(p, forges), GithubRepos: github, GithubSlugs: slugs}
+	return ProjectOut{Project: p, DeliveryWarning: deliveryWarning(p, forges), GithubRepos: github,
+		GithubSlugs: slugs, IncidentToken: incidentToken() != ""}
 }
 
 // detectForges lit le remote origin de chaque dépôt, dans l'ordre de repos.

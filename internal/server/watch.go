@@ -162,6 +162,8 @@ type watcher struct {
 	eol eolFetcher
 	// source : la relève d'une source de veille, remplaçable en test.
 	source sourceFetcher
+	// incidents : la relève des erreurs de production, remplaçable en test.
+	incidents incidentLister
 	// fetch : git fetch de la branche relue par la veille d'entretien.
 	fetch func(repoPath, target string) error
 	// cancel arrête la relecture en cours (Current), nil sinon.
@@ -173,15 +175,16 @@ type watcher struct {
 
 func newWatcher() *watcher {
 	return &watcher{
-		status: WatchStatus{Errors: map[string]string{}},
-		kick:   make(chan struct{}, 1),
-		list:   ghListItems,
-		diff:   ghPRDiff,
-		state:  ghItemState,
-		whoami: ghViewer,
-		eol:    fetchEOL,
-		source: fetchSource,
-		fetch:  FetchTarget,
+		status:    WatchStatus{Errors: map[string]string{}},
+		kick:      make(chan struct{}, 1),
+		list:      ghListItems,
+		diff:      ghPRDiff,
+		state:     ghItemState,
+		whoami:    ghViewer,
+		eol:       fetchEOL,
+		source:    fetchSource,
+		incidents: listSentryIssues,
+		fetch:     FetchTarget,
 	}
 }
 
@@ -234,6 +237,12 @@ func (w *watcher) sourceTool() sourceFetcher {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.source
+}
+
+func (w *watcher) incidentTool() incidentLister {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.incidents
 }
 
 // stopUpkeep arrête la veille d'entretien en cours du projet.
@@ -371,9 +380,10 @@ func (s *Server) watchOnce(ctx context.Context) {
 	s.publishWatch()
 
 	s.analyzeQueued(ctx)
-	// La veille d'entretien passe après les PR et issues : quelqu'un attend
-	// une réponse là, personne ici. La veille d'écosystème passe en dernier,
-	// pour la même raison, et parce qu'elle ne rend souvent rien.
+	// Les erreurs de production passent juste après les analyses : c'est le
+	// seul genre qui justifie d'interrompre quelqu'un. La veille d'entretien
+	// suit, puis la veille d'écosystème, qui ne rend souvent rien.
+	s.incidentsDue(ctx)
 	s.upkeepDue(ctx)
 	s.sourcesDue(ctx)
 }

@@ -260,6 +260,111 @@ func (s *Store) UpdateSource(projectID, sourceID string, fn func(*Source)) error
 	return fmt.Errorf("source not found")
 }
 
+// AddIncidentSignalIfNew enregistre une erreur de production, sauf si son
+// groupe est déjà suivi (SourceID), quel que soit son statut : une erreur
+// classée ne revient pas à chaque relève.
+func (s *Store) AddIncidentSignalIfNew(sig Signal) (Signal, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, existing := range s.Signals {
+		if existing.Kind == "incident" && existing.ProjectID == sig.ProjectID && existing.SourceID == sig.SourceID {
+			return existing, false, nil
+		}
+	}
+	s.NextSignalN++
+	sig.ID = fmt.Sprintf("s%d", s.NextSignalN)
+	sig.DetectedAt = time.Now().UTC()
+	s.Signals[sig.ID] = sig
+	if err := s.save(); err != nil {
+		return Signal{}, false, err
+	}
+	return sig, true, nil
+}
+
+// FindIncidentSignal retrouve le signal d'un groupe d'erreurs (identifiant du
+// fournisseur, sans son préfixe).
+func (s *Store) FindIncidentSignal(projectID, groupID string) (Signal, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, sig := range s.Signals {
+		if sig.Kind == "incident" && sig.ProjectID == projectID && strings.TrimPrefix(sig.SourceID, "sentry:") == groupID {
+			return sig, true
+		}
+	}
+	return Signal{}, false
+}
+
+// IncidentSignals : les erreurs de production suivies d'un projet.
+func (s *Store) IncidentSignals(projectID string) []Signal {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []Signal
+	for _, sig := range s.Signals {
+		if sig.Kind == "incident" && sig.ProjectID == projectID {
+			out = append(out, sig)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return idNum(out[i].ID) > idNum(out[j].ID) })
+	return out
+}
+
+// SetIncidents règle (ou retire, avec un provider vide) le suivi des erreurs de
+// production d'un projet. L'état de relève déjà posé est conservé quand le
+// fournisseur et l'organisation ne changent pas : régler un seuil ne doit pas
+// faire remonter tout l'historique.
+func (s *Store) SetIncidents(projectID string, cfg Incidents) (Project, error) {
+	cfg.Provider = strings.ToLower(strings.TrimSpace(cfg.Provider))
+	cfg.Org = strings.TrimSpace(cfg.Org)
+	cfg.ProjectSlug = strings.TrimSpace(cfg.ProjectSlug)
+	cfg.BaseURL = strings.TrimSpace(cfg.BaseURL)
+	if cfg.Provider != "" && cfg.Provider != "sentry" {
+		return Project{}, fmt.Errorf("unknown incident provider")
+	}
+	if cfg.Provider != "" && cfg.Org == "" {
+		return Project{}, fmt.Errorf("the incident tracker needs an organization")
+	}
+	if cfg.BaseURL != "" && !strings.HasPrefix(cfg.BaseURL, "https://") && !strings.HasPrefix(cfg.BaseURL, "http://") {
+		return Project{}, fmt.Errorf("the incident tracker url must be http(s)")
+	}
+	if cfg.MinEvents < 0 {
+		cfg.MinEvents = 0
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok {
+		return Project{}, fmt.Errorf("project not found")
+	}
+	if cfg.Provider == "" {
+		p.Watch.Incidents = nil
+	} else {
+		if old := p.Watch.Incidents; old != nil && old.Provider == cfg.Provider && strings.EqualFold(old.Org, cfg.Org) {
+			cfg.LastSeenAt, cfg.LastError = old.LastSeenAt, old.LastError
+		}
+		p.Watch.Incidents = &cfg
+	}
+	s.Projects[projectID] = p
+	if err := s.save(); err != nil {
+		return Project{}, err
+	}
+	return p, nil
+}
+
+// UpdateIncidents modifie l'état de relève du projet (date, erreur).
+func (s *Store) UpdateIncidents(projectID string, fn func(*Incidents)) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok || p.Watch.Incidents == nil {
+		return fmt.Errorf("project not found")
+	}
+	cfg := *p.Watch.Incidents
+	fn(&cfg)
+	p.Watch.Incidents = &cfg
+	s.Projects[projectID] = p
+	return s.save()
+}
+
 // UpkeepSignals : les constats d'entretien d'un dépôt, quel que soit leur
 // statut, du plus récent au plus ancien.
 func (s *Store) UpkeepSignals(projectID, repoName string) []Signal {

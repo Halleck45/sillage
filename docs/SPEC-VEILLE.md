@@ -2,8 +2,8 @@
 
 Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fait foi sur les détails.
 Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
-écartées (§9). Les lots 1 (§3.1, la veille d'écosystème) et 2 (§3.5, la conformité) sont
-implémentés ; le reste ne l'est pas.
+écartées (§9). Les lots 1 (§3.1, la veille d'écosystème), 2 (§3.5, la conformité) et 3 (§3.2, les
+erreurs de production) sont implémentés ; le reste ne l'est pas.
 
 ## 1. Le problème
 
@@ -62,8 +62,14 @@ que personne ne peut clore. Ils vivent donc ailleurs, et §3 dit où.
 
 `state.json` et `config.json` sont versionnés par l'espace de travail et poussés par `SyncPush`
 (`workspaceTrackedFiles`). Aucun jeton d'API ne peut donc y entrer. Les connecteurs qui
-s'authentifient lisent `<dataDir>/secrets.json`, ajouté à `workspaceGitignore`, ou une variable
-d'environnement, et l'UI n'affiche jamais que la présence du secret, jamais sa valeur.
+s'authentifient lisent donc une **variable d'environnement** du serveur, et l'UI n'affiche jamais
+que la présence du secret, jamais sa valeur.
+
+Le premier jet de cette spec proposait un `<dataDir>/secrets.json` « ajouté à
+`workspaceGitignore` ». C'est faux : `workspaceGitignore` est une liste noire des dossiers de
+travail (`worktrees/`, `attachments/`, `package-cache/`, `agent-homes/`, `*.tmp`), et un fichier
+non listé n'y est pas ignoré. Un secret posé dans le dossier de données serait donc à un `git add`
+d'un dépôt distant. L'environnement, lui, ne se commite pas par accident.
 
 ## 3. Les six sources
 
@@ -101,15 +107,26 @@ l'URL.
 
 ### 3.2 La production (`incident`)
 
-Un connecteur par fournisseur, HTTP, en lecture seule, le premier étant Sentry (`GET
-/api/0/projects/{org}/{projet}/issues/`, jeton dans `secrets.json`). La relève garde les erreurs
-groupées au-dessus d'un seuil d'occurrences, et l'analyste lit la trace dans le dépôt local, fait
-le `git blame` du commit qui l'a introduite, et rend une tâche déjà rédigée : le fichier,
-l'hypothèse, et si c'est une régression, le chantier d'où elle vient.
+Un connecteur par fournisseur, HTTP, en lecture seule, le premier étant Sentry. La relève garde les
+erreurs groupées au-dessus d'un seuil d'occurrences, et l'analyste lit la trace dans le dépôt
+local, fait le `git blame` du commit qui l'a introduite, et rend une tâche déjà rédigée : le
+fichier, l'hypothèse, et si c'est une régression, le chantier d'où elle vient.
 
 L'identité du signal est l'identifiant du groupe chez le fournisseur, pas le message : une erreur
 qui remonte deux fois ne fait pas deux signaux. Une erreur résolue chez le fournisseur sort de la
 Vigie comme une PR mergée le fait déjà (`closeGoneSignals`).
+
+Trois écarts assumés au premier jet, décidés à l'implémentation (lot 3) :
+
+- **L'endpoint d'organisation, pas celui de projet.** `GET /api/0/projects/{org}/{projet}/issues/`
+  est déprécié ; Sentry renvoie vers `GET /api/0/organizations/{org}/issues/`. Le filtre par projet
+  se fait donc côté Sillage, sur le `slug` rendu avec chaque erreur, et `projectSlug` reste
+  facultatif : sans lui, toute l'organisation remonte.
+- **Le jeton vient de `SILLAGE_SENTRY_TOKEN`**, pas d'un fichier (voir §2). L'UI dit seulement
+  s'il est là (`ProjectOut.incidentToken`).
+- **La sortie de liste suffit à fermer.** Une PR disparue demande une confirmation d'état
+  (`gh pr view`), parce qu'elle peut sortir d'une page. Ici la liste est déjà filtrée sur « non
+  résolu » : en sortir **est** le changement d'état, et aucune requête de plus n'est nécessaire.
 
 ### 3.3 La mémoire des décisions écartées
 
@@ -240,8 +257,10 @@ titre du projet, et ne s'affiche qu'une fois qu'elle contient quelque chose.
 1. Le type `Source` et le genre `ecosystem` : la relève générique, l'empreinte, les plafonds, les
    réglages. C'est le lot qui crée le modèle dont les autres héritent.
 2. `compliance` : aucune plomberie neuve, l'analyste existant sur le diff d'un chantier.
-3. La mémoire des décisions : l'agrégateur, le fichier, l'injection dans le contexte.
-4. `incident` : le connecteur Sentry, le seuil, la fermeture automatique.
+3. `incident` : le connecteur Sentry, le seuil, la fermeture automatique. Passé devant la mémoire
+   des décisions : c'est la source dont le signal est le plus urgent, et la seule qui demande un
+   secret, donc celle qui valide le modèle du §2 sur les jetons.
+4. La mémoire des décisions : l'agrégateur, le fichier, l'injection dans le contexte.
 5. `metric` : les séries, les adaptateurs par outil, les seuils.
 6. L'état du portefeuille, qui se nourrit de tout ce qui précède et vient donc en dernier.
 

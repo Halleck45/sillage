@@ -89,6 +89,28 @@ func (s *Server) handleAddSource(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
+// handleSetIncidents règle le suivi des erreurs de production du projet. Un
+// `provider` vide le retire. Le jeton n'est jamais dans le corps : il vit dans
+// l'environnement du serveur.
+func (s *Server) handleSetIncidents(w http.ResponseWriter, r *http.Request) {
+	var body Incidents
+	if err := decodeJSON(r, &body); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	project, err := s.store.SetIncidents(r.PathValue("id"), body)
+	if err != nil {
+		writeError(w, statusForStoreError(err), err.Error())
+		return
+	}
+	out := projectOut(project)
+	s.runner.publishProject(out)
+	if project.Watch.Enabled && project.Watch.Incidents != nil {
+		s.kickWatcher()
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
 func (s *Server) handleRemoveSource(w http.ResponseWriter, r *http.Request) {
 	project, err := s.store.RemoveSource(r.PathValue("id"), r.PathValue("sourceId"))
 	if err != nil {

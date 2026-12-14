@@ -2461,6 +2461,15 @@ a.btn-primary, a.btn-quiet { display: inline-flex; align-items: center; text-dec
 .vigie-source-form input { height: 30px; margin: 0; font-size: 12.5px; }
 .vigie-source-form input[data-source-field="label"] { width: 150px; flex: none; }
 .vigie-source-form input[data-source-field="url"] { flex: 1; min-width: 180px; }
+/* Le suivi d'erreurs réutilise le même formulaire : cinq champs courts, dont
+   l'adresse qui prend ce qui reste, et un seuil qui tient en trois chiffres. */
+.vigie-source-form input[data-incident-field="org"],
+.vigie-source-form input[data-incident-field="projectSlug"] { width: 130px; flex: none; }
+.vigie-source-form input[data-incident-field="baseUrl"] { flex: 1; min-width: 150px; }
+.vigie-source-form input[data-incident-field="minEvents"] { width: 70px; flex: none; }
+.vigie-sources > .vigie-source-sub { padding: 2px 0; }
+.vigie-sources .fold > .vigie-sources-hint { padding: 4px 0 0; }
+.vigie-sources > .fold-btn { margin: 6px 0 0 -8px; }
 
 /* ---------- Matière : une toile, un panneau ---------- */
 

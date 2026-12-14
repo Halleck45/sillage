@@ -683,13 +683,16 @@
       'vigie.kind.issue': 'Issue',
       'vigie.kind.upkeep': 'Suggestion',
       'vigie.kind.ecosystem': 'Veille',
+      'vigie.kind.incident': 'Production',
       'vigie.detail.kind.upkeep': 'Suggestion',
       'vigie.detail.kind.ecosystem': 'Veille',
+      'vigie.detail.kind.incident': 'Erreur en production',
       'vigie.decision.upgrade': 'À considérer',
       'vigie.decision.watch': 'À considérer',
       'vigie.detail.plan': 'Ce qu\'il faudrait faire',
       'vigie.detail.foundBy': 'Repéré par la veille d\'entretien {when}',
       'vigie.detail.foundBySource': 'Repéré dans {source} {when}',
+      'vigie.detail.firstSeen': 'vue pour la première fois {when}',
       'vigie.detail.onSource': 'Ouvrir la source',
       'vigie.sources.title': 'Sources suivies',
       'vigie.sources.hint': 'Les publications que la Vigie relit pour ce projet : releases d\'une dépendance, flux d\'un blog, page d\'un concurrent. Un constat n\'arrive qu\'au changement.',
@@ -708,6 +711,28 @@
       'vigie.log.source': '{source} relevée, nouveaux constats : {n}',
       'vigie.log.sourceSeen': '{source} relevée, rien de neuf',
       'vigie.log.sourceFailed': 'Relève de {source} impossible : {error}',
+      'vigie.incidents.title': 'Erreurs en production',
+      'vigie.incidents.hint': 'Les erreurs non résolues de votre suivi d\'erreurs, confrontées au code local. Sillage lit, il ne résout rien chez le fournisseur.',
+      'vigie.incidents.provider': 'Fournisseur',
+      'vigie.incidents.provider.none': 'Aucun',
+      'vigie.incidents.provider.sentry': 'Sentry',
+      'vigie.incidents.org': 'Organisation',
+      'vigie.incidents.orgPlaceholder': 'acme',
+      'vigie.incidents.projectSlug': 'Projet (facultatif)',
+      'vigie.incidents.projectPlaceholder': 'widget',
+      'vigie.incidents.baseUrl': 'Adresse (Sentry auto-hébergé)',
+      'vigie.incidents.minEvents': 'Seuil',
+      'vigie.incidents.minEventsHint': 'événements sur 24 h en dessous desquels on ne vous dérange pas',
+      'vigie.incidents.connect': 'Brancher un suivi d\'erreurs',
+      'vigie.incidents.save': 'Enregistrer',
+      'vigie.incidents.never': 'jamais relevée',
+      'vigie.incidents.checked': 'relevée {when}',
+      'vigie.incidents.noToken': 'Jeton absent : lancez le serveur avec SILLAGE_SENTRY_TOKEN pour que la relève parte.',
+      'vigie.incidents.running': '{agent} lit une erreur de production',
+      'vigie.incidents.promptHeader': 'Erreur en production ({ref}) : {title}.',
+      'vigie.log.incident': '{org} relevée, nouvelles erreurs : {n}',
+      'vigie.log.incidentSeen': '{org} relevée, rien de neuf',
+      'vigie.log.incidentFailed': 'Relève de {org} impossible : {error}',
       'vigie.detail.discussion': 'La discussion sur GitHub',
       'vigie.newComments.one': '{n} nouveau commentaire',
       'vigie.newComments.other': '{n} nouveaux commentaires',
@@ -839,8 +864,8 @@
       'pulse.you.other': '{n} pour vous',
       'pulse.agents.one': '{n} agent au travail',
       'pulse.agents.other': '{n} agents au travail',
-      'vigie.detail.kindPr': 'Pull request',
-      'vigie.detail.kindIssue': 'Issue',
+      'vigie.detail.kind.pr': 'Pull request',
+      'vigie.detail.kind.issue': 'Issue',
       'vigie.detail.opened': 'ouverte {when}',
       'vigie.detail.copy': 'Copier',
       'vigie.detail.onGithub': 'Ouvrir sur GitHub',
@@ -1723,13 +1748,16 @@
       'vigie.kind.issue': 'Issue',
       'vigie.kind.upkeep': 'Suggestion',
       'vigie.kind.ecosystem': 'Watch',
+      'vigie.kind.incident': 'Production',
       'vigie.detail.kind.upkeep': 'Suggestion',
       'vigie.detail.kind.ecosystem': 'Watch',
+      'vigie.detail.kind.incident': 'Production error',
       'vigie.decision.upgrade': 'Worth considering',
       'vigie.decision.watch': 'Worth considering',
       'vigie.detail.plan': 'What to do',
       'vigie.detail.foundBy': 'Found by the upkeep check {when}',
       'vigie.detail.foundBySource': 'Found in {source} {when}',
+      'vigie.detail.firstSeen': 'first seen {when}',
       'vigie.detail.onSource': 'Open the source',
       'vigie.sources.title': 'Watched sources',
       'vigie.sources.hint': 'What the watch reads for this project: a dependency\'s releases, a blog feed, a competitor\'s page. A finding only arrives when something changes.',
@@ -1748,6 +1776,28 @@
       'vigie.log.source': '{source} checked, new findings: {n}',
       'vigie.log.sourceSeen': '{source} checked, nothing new',
       'vigie.log.sourceFailed': 'Could not check {source}: {error}',
+      'vigie.incidents.title': 'Production errors',
+      'vigie.incidents.hint': 'The unresolved errors from your error tracker, read against the local code. Sillage reads, it never resolves anything on the provider\'s side.',
+      'vigie.incidents.provider': 'Provider',
+      'vigie.incidents.provider.none': 'None',
+      'vigie.incidents.provider.sentry': 'Sentry',
+      'vigie.incidents.org': 'Organization',
+      'vigie.incidents.orgPlaceholder': 'acme',
+      'vigie.incidents.projectSlug': 'Project (optional)',
+      'vigie.incidents.projectPlaceholder': 'widget',
+      'vigie.incidents.baseUrl': 'Address (self-hosted Sentry)',
+      'vigie.incidents.minEvents': 'Threshold',
+      'vigie.incidents.minEventsHint': 'events over 24h below which you are left alone',
+      'vigie.incidents.connect': 'Connect an error tracker',
+      'vigie.incidents.save': 'Save',
+      'vigie.incidents.never': 'never checked',
+      'vigie.incidents.checked': 'checked {when}',
+      'vigie.incidents.noToken': 'No token: start the server with SILLAGE_SENTRY_TOKEN for the check to run.',
+      'vigie.incidents.running': '{agent} is reading a production error',
+      'vigie.incidents.promptHeader': 'Production error ({ref}): {title}.',
+      'vigie.log.incident': '{org} checked, new errors: {n}',
+      'vigie.log.incidentSeen': '{org} checked, nothing new',
+      'vigie.log.incidentFailed': 'Could not check {org}: {error}',
       'vigie.detail.discussion': 'Discussion on GitHub',
       'vigie.newComments.one': '{n} new comment',
       'vigie.newComments.other': '{n} new comments',
@@ -1879,8 +1929,8 @@
       'pulse.you.other': '{n} for you',
       'pulse.agents.one': '{n} agent at work',
       'pulse.agents.other': '{n} agents at work',
-      'vigie.detail.kindPr': 'Pull request',
-      'vigie.detail.kindIssue': 'Issue',
+      'vigie.detail.kind.pr': 'Pull request',
+      'vigie.detail.kind.issue': 'Issue',
       'vigie.detail.opened': 'opened {when}',
       'vigie.detail.copy': 'Copy',
       'vigie.detail.onGithub': 'Open on GitHub',
@@ -3735,7 +3785,7 @@
           (on ? '<span class="queue-sub vigie-upkeep" data-upkeep-live="' + p.id + '">' + upkeepLiveInnerHTML(p) + '</span>' : '') + '</span>' +
         agentHTML +
         '<button class="switch" role="switch" aria-checked="' + on + '" aria-label="' + label + '" title="' + escapeHtml(t(on ? 'vigie.unwatch' : 'vigie.watch')) + '" data-action="vigie-watch" data-project-id="' + p.id + '" data-enabled="' + (on ? '0' : '1') + '"></button>' +
-      '</div>' + (on ? buildSourcesHTML(p) : '');
+      '</div>' + (on ? buildSourcesHTML(p) + buildIncidentsHTML(p) : '');
     }).join('') + '</div>';
   }
 
@@ -3774,6 +3824,55 @@
     '</div>';
   }
 
+  // Le suivi d'erreurs d'un projet surveillé, sous ses sources. Replié tant
+  // qu'aucun fournisseur n'est réglé : brancher Sentry se fait une fois, et
+  // cinq champs sous chaque projet ne valent pas la place qu'ils prennent. Le
+  // jeton n'est jamais ici : il vit dans l'environnement du serveur, et
+  // `incidentToken` dit seulement s'il y est.
+  function buildIncidentsHTML(p) {
+    var cfg = (p.watch && p.watch.incidents) || {};
+    var on = !!(p.watch && p.watch.incidents);
+    var providers = ['', 'sentry'].map(function (k) {
+      return '<option value="' + k + '"' + (k === (cfg.provider || '') ? ' selected' : '') + '>' +
+        escapeHtml(t('vigie.incidents.provider.' + (k || 'none'))) + '</option>';
+    }).join('');
+    var inner = '<div class="vigie-sources-hint">' + escapeHtml(t('vigie.incidents.hint')) + '</div>' +
+      '<div class="vigie-source-form" data-incidents-form="' + p.id + '">' +
+        '<select data-incident-field="provider" aria-label="' + escapeHtml(t('vigie.incidents.provider')) + '">' + providers + '</select>' +
+        '<input data-incident-field="org" type="text" maxlength="80" value="' + escapeHtml(cfg.org || '') + '" placeholder="' + escapeHtml(t('vigie.incidents.orgPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.incidents.org')) + '">' +
+        '<input data-incident-field="projectSlug" type="text" maxlength="80" value="' + escapeHtml(cfg.projectSlug || '') + '" placeholder="' + escapeHtml(t('vigie.incidents.projectPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.incidents.projectSlug')) + '">' +
+        '<input data-incident-field="baseUrl" type="url" value="' + escapeHtml(cfg.baseUrl || '') + '" placeholder="https://sentry.io" aria-label="' + escapeHtml(t('vigie.incidents.baseUrl')) + '">' +
+        '<input data-incident-field="minEvents" type="number" min="0" step="1" value="' + escapeHtml(String(cfg.minEvents || 0)) + '" aria-label="' + escapeHtml(t('vigie.incidents.minEvents')) + '" title="' + escapeHtml(t('vigie.incidents.minEventsHint')) + '">' +
+        '<button class="btn-outline" data-action="vigie-incidents-save" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.incidents.save')) + '</button>' +
+      '</div>' +
+      (on && !p.incidentToken ? '<div class="vigie-source-error">' + escapeHtml(t('vigie.incidents.noToken')) + '</div>' : '');
+    // Le pourquoi du bloc est dans le dépli, pas sous le titre : replié, deux
+    // lignes suffisent, et le projet qui n'a pas de suivi d'erreurs n'a pas à
+    // porter un paragraphe sous son nom.
+    return '<div class="vigie-sources">' +
+      '<div class="vigie-sources-head"><span class="vigie-sources-title">' + escapeHtml(t('vigie.incidents.title')) + '</span></div>' +
+      (on ? '<div class="vigie-source-sub" data-incidents-live="' + p.id + '">' + incidentsLiveInnerHTML(p) + '</div>' : '') +
+      foldHTML('incidents-' + p.id, t('vigie.incidents.connect'), inner, on) +
+    '</div>';
+  }
+
+  // L'état de la relève des erreurs, réécrit en place pendant qu'un agent lit
+  // (même règle qu'upkeepLiveInnerHTML : le formulaire au-dessous ne doit pas
+  // se reconstruire sous les doigts).
+  function incidentsLiveInnerHTML(p) {
+    var cfg = (p.watch && p.watch.incidents) || {};
+    var cur = state.watch && state.watch.current;
+    if (cur && cur.kind === 'incident' && cur.projectId === p.id) {
+      var analyst = state.agentsById[p.watch.agentId];
+      var steps = cur.steps || [];
+      return '<span class="task-spinner"></span><span class="shimmer">' +
+        escapeHtml(t('vigie.incidents.running', { agent: analyst ? analyst.name : '' })) + ' · ' + elapsedHTML(cur.startedAt) + '</span>' +
+        '<span class="signal-line-now mono">' + escapeHtml(steps.length ? steps[steps.length - 1] : t('vigie.live.start')) + '</span>';
+    }
+    if (cfg.lastError) return '<span class="vigie-source-error" title="' + escapeHtml(cfg.lastError) + '">' + escapeHtml(cfg.lastError) + '</span>';
+    return '<span>' + escapeHtml(cfg.lastSeenAt ? t('vigie.incidents.checked', { when: timeAgo(cfg.lastSeenAt) }) : t('vigie.incidents.never')) + '</span>';
+  }
+
   // shortUrl : l'hôte et le début du chemin, assez pour reconnaître une source
   // sans que la ligne parte en largeur.
   function shortUrl(url) {
@@ -3790,6 +3889,9 @@
       : kind === 'ecosystem'
       // Une antenne : ce qui arrive du dehors, par opposition au dépôt.
       ? '<path d="M8 13.5V8"/><circle cx="8" cy="6" r="1.6"/><path d="M4.6 9.4a4.8 4.8 0 0 1 0-6.8"/><path d="M11.4 2.6a4.8 4.8 0 0 1 0 6.8"/>'
+      : kind === 'incident'
+      // Un pouls : la production qui parle, et son accident.
+      ? '<path d="M1.5 8h3l2-4.5L9 12l1.8-4h3.7"/>'
       : kind === 'pr'
       ? '<circle cx="4.5" cy="3.5" r="1.7"/><circle cx="4.5" cy="12.5" r="1.7"/><circle cx="11.5" cy="12.5" r="1.7"/>' +
         '<path d="M4.5 5.2v5.6M11.5 10.8V7.2a2.2 2.2 0 0 0-2.2-2.2H7"/><path d="M8.6 3.3L6.9 5l1.7 1.7"/>'
@@ -3808,10 +3910,11 @@
   }
 
   // La référence courte d'un signal : dépôt#numéro, le dépôt seul pour un
-  // constat d'entretien, qui n'a pas de numéro sur la forge, et le nom de la
-  // source pour un constat de veille, qui ne vient d'aucun dépôt.
+  // constat d'entretien, qui n'a pas de numéro sur la forge, le nom de la
+  // source pour un constat de veille, qui ne vient d'aucun dépôt, et la
+  // référence du fournisseur pour une erreur de production (WIDGET-42).
   function signalRefText(s) {
-    if (s.kind === 'ecosystem') return s.author || '';
+    if (s.kind === 'ecosystem' || s.kind === 'incident') return s.author || '';
     return s.kind === 'upkeep' ? s.repoName : s.repoName + '#' + s.number;
   }
 
@@ -3931,6 +4034,10 @@
       var p = state.projectsById[el.getAttribute('data-upkeep-live')];
       if (p) el.innerHTML = upkeepLiveInnerHTML(p);
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-incidents-live]'), function (el) {
+      var p = state.projectsById[el.getAttribute('data-incidents-live')];
+      if (p) el.innerHTML = incidentsLiveInnerHTML(p);
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-signal-live]'), function (el) {
       var sg = findSignal(el.getAttribute('data-signal-live'));
       if (sg && (sg.status === 'queued' || sg.status === 'analyzing')) el.innerHTML = signalLiveInnerHTML(sg);
@@ -4023,14 +4130,18 @@
     var analyst = project && project.watch && state.agentsById[project.watch.agentId];
     var labels = (s.labels || []).map(function (l) { return '<span class="signal-label">' + escapeHtml(l) + '</span>'; }).join('');
     var byline = [];
-    // Pour un constat de veille, l'auteur est le nom de la source : il est déjà
-    // dans la phrase qui suit, inutile de le répéter en tête.
-    if (s.author && s.kind !== 'ecosystem') byline.push(t('vigie.by', { login: s.author }));
+    // Pour un constat de veille, l'auteur est le nom de la source, et pour une
+    // erreur de production sa référence chez le fournisseur : ni l'un ni
+    // l'autre n'est quelqu'un, et tous deux sont déjà sous la main.
+    if (s.author && s.kind !== 'ecosystem' && s.kind !== 'incident') byline.push(t('vigie.by', { login: s.author }));
     if (s.createdAt) {
       byline.push(s.kind === 'ecosystem'
         ? t('vigie.detail.foundBySource', { source: s.author || '', when: timeAgo(s.createdAt) })
-        : t(s.kind === 'upkeep' ? 'vigie.detail.foundBy' : 'vigie.detail.opened', { when: timeAgo(s.createdAt) }));
+        : t(s.kind === 'upkeep' ? 'vigie.detail.foundBy' : (s.kind === 'incident' ? 'vigie.detail.firstSeen' : 'vigie.detail.opened'), { when: timeAgo(s.createdAt) }));
     }
+    // Les chiffres d'une erreur de production tiennent sur la même ligne que sa
+    // date : c'est ce qui dit s'il faut s'en occuper maintenant.
+    var facts = s.kind === 'incident' && s.body ? inlineCodeHTML(s.body) : '';
 
     var reviewHTML = '';
     // Fermée sur la forge : la relecture reste lisible, pour mémoire.
@@ -4101,7 +4212,8 @@
         '<div class="sd-eyebrow">' + signalKindIconHTML(s.kind) + '<span>' + escapeHtml(t('vigie.detail.kind.' + s.kind)) + '</span>' +
           (project ? '<span class="sd-dot">·</span><span>' + escapeHtml(project.name) + '</span>' : '') + '</div>' +
         '<h1 class="sd-title">' + escapeHtml(s.title) + '</h1>' +
-        '<div class="sd-byline">' + escapeHtml(byline.join(' · ')) + labels + '</div>' +
+        '<div class="sd-byline">' + (facts ? facts + (byline.length ? '<span class="sd-dot">·</span>' : '') : '') +
+          escapeHtml(byline.join(' · ')) + labels + '</div>' +
       '</header>' +
       aside +
       '<div class="sd-main">' + reviewHTML + bodyHTML + discussionHTML + '</div>' +
@@ -4136,7 +4248,12 @@
     if (e.kind === 'error') {
       // Une source n'a pas de dépôt : son libellé est dans l'erreur même.
       if (e.item === 'source') return t('vigie.log.sourceFailed', { source: project ? project.name : '', error: e.error });
+      if (e.item === 'incident') return t('vigie.log.incidentFailed', { org: project ? project.name : '', error: e.error });
       return t('vigie.log.error', { repo: where, error: e.error });
+    }
+    if (e.kind === 'incident') {
+      if (e.error) return t('vigie.log.incidentFailed', { org: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
+      return e.added ? t('vigie.log.incident', { org: e.item, n: e.added }) : t('vigie.log.incidentSeen', { org: e.item });
     }
     if (e.kind === 'source') {
       if (e.error) return t('vigie.log.sourceFailed', { source: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
@@ -4241,6 +4358,26 @@
       .catch(vigieFail);
   }
 
+  // saveWatchIncidents : un fournisseur vide retire le suivi, le serveur valide
+  // le reste (organisation obligatoire, adresse en http(s)).
+  function saveWatchIncidents(el) {
+    var projectId = el.getAttribute('data-project-id');
+    var box = document.querySelector('[data-incidents-form="' + projectId + '"]');
+    if (!box) return;
+    var field = function (name) {
+      var input = box.querySelector('[data-incident-field="' + name + '"]');
+      return input ? input.value.trim() : '';
+    };
+    var body = {
+      provider: field('provider'), org: field('org'), projectSlug: field('projectSlug'),
+      baseUrl: field('baseUrl'), minEvents: parseInt(field('minEvents'), 10) || 0
+    };
+    state.vigieError = '';
+    api('/api/projects/' + encodeURIComponent(projectId) + '/incidents', { method: 'PUT', body: body })
+      .then(function (p) { upsertProject(p); renderMain(); })
+      .catch(vigieFail);
+  }
+
   function vigieCheck() {
     state.vigieError = '';
     state.watch = Object.assign({}, state.watch || {}, { checking: true });
@@ -4284,6 +4421,7 @@
   function signalPromptHeader(s) {
     if (s.kind === 'upkeep') return t('vigie.upkeep.promptHeader', { repo: s.repoName, title: s.title });
     if (s.kind === 'ecosystem') return t('vigie.sources.promptHeader', { source: s.author || '', title: s.title });
+    if (s.kind === 'incident') return t('vigie.incidents.promptHeader', { ref: s.author || '', title: s.title });
     return t('issues.promptHeader', { n: s.number, title: s.title });
   }
 
@@ -12080,6 +12218,7 @@
       case 'vigie-upkeep-stop': api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/upkeep/stop', { method: 'POST' }).catch(vigieFail); break;
       case 'vigie-watch': setProjectWatch(el.getAttribute('data-project-id'), el.getAttribute('data-enabled') === '1'); break;
       case 'vigie-source-add': addWatchSource(el); break;
+      case 'vigie-incidents-save': saveWatchIncidents(el); break;
       case 'vigie-source-remove':
         api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/sources/' + encodeURIComponent(el.getAttribute('data-source-id')), { method: 'DELETE' })
           .then(function () { renderMain(); }).catch(vigieFail);
