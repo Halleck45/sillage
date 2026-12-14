@@ -126,7 +126,11 @@ func (r *Runner) startCheck(taskID string) bool {
 	// (voir readPlanCheck) : un projet sans commande de vérification en a tout
 	// de même une si cribelo est installé.
 	readPlan := hasReadPlan()
-	if command == "" && !readPlan {
+	// La conformité est une troisième porte, mesurée dans le même passage (voir
+	// complianceCheck) : un projet qui n'a que des règles réglées en a tout de
+	// même une.
+	compliance := len(NormalizeCompliance(project.Compliance)) > 0
+	if command == "" && !readPlan && !compliance {
 		if len(task.Checks) > 0 || task.Checking {
 			if updated, err := r.store.PatchTask(taskID, func(t *Task) {
 				t.Checks = []Check{}
@@ -158,6 +162,26 @@ func (r *Runner) startCheck(taskID string) bool {
 	return true
 }
 
+// complianceAgent : qui joue la porte de conformité. L'analyste du projet s'il
+// y en a un (c'est déjà l'agent à qui l'on confie les lectures), sinon le
+// premier agent capable de lecture seule. Jamais l'agent de la tâche : on ne
+// fait pas relire son propre travail (même raison que le binôme).
+func (r *Runner) complianceAgent(task Task, project Project) (Agent, bool) {
+	if a, ok := r.store.GetAgent(project.Watch.AgentID); ok && canPlan(a.Cli) && a.ID != task.AgentID {
+		return a, true
+	}
+	agents := r.store.ListAgents()
+	sort.Slice(agents, func(i, j int) bool { return idNum(agents[i].ID) < idNum(agents[j].ID) })
+	for _, cli := range []string{"claude", "codex", "fake"} {
+		for _, a := range agents {
+			if a.Cli == cli && a.Warning == "" && a.ID != task.AgentID {
+				return a.Agent, true
+			}
+		}
+	}
+	return Agent{}, false
+}
+
 func (r *Runner) runCheckJob(ctx context.Context, handle *checkHandle, task Task, project Project, command string, readPlan bool) {
 	defer r.checkWG.Done()
 	defer handle.cancel()
@@ -182,6 +206,13 @@ func (r *Runner) runCheckJob(ctx context.Context, handle *checkHandle, task Task
 	if readPlan && ctx.Err() == nil {
 		if c, ok := readPlanCheck(ctx, task, project.Factory.ReadBudget, sha); ok {
 			gates = append(gates, c)
+		}
+	}
+	if len(NormalizeCompliance(project.Compliance)) > 0 && ctx.Err() == nil {
+		if agent, ok := r.complianceAgent(task, project); ok {
+			if c, ok := complianceCheck(ctx, agent, task, project, r.store.GetSettings().Lang, sha); ok {
+				gates = append(gates, c)
+			}
 		}
 	}
 	// La plus grave en premier : c'est l'ordre dans lequel l'UI les affiche, et

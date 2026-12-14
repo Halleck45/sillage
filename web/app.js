@@ -129,6 +129,14 @@
       'project.tabCheck': 'Vérification',
       'project.tabPreview': 'Recette',
       'project.checkHint': 'La commande lancée dans le worktree d\'une tâche dès que son agent a fini. Son résultat s\'affiche sur la tâche.',
+      'compliance.title': 'Règles de conformité',
+      'compliance.hint': 'Relues sur le travail de chaque tâche, par un autre agent que le sien. Un manquement n\'arrête rien : il s\'affiche avec les autres vérifications, et empêche l\'acceptation automatique.',
+      'compliance.a11y': 'Accessibilité',
+      'compliance.a11yHint': 'Champ sans label, bouton sans nom accessible, élément inatteignable au clavier, sens porté par la seule couleur.',
+      'compliance.licenses': 'Licences',
+      'compliance.licensesHint': 'Dépendance ajoutée dont la licence est plus restrictive que celle du projet, code recopié sans sa notice.',
+      'compliance.privacy': 'Données personnelles',
+      'compliance.privacyHint': 'Identifiant personnel écrit dans un journal ou passé dans une URL, donnée envoyée à un tiers nouveau.',
       'project.previewHint': 'De quoi lancer le projet pour l\'essayer à la main, dans le worktree d\'un chantier ou d\'une tâche.',
       'project.previewCmd': 'Commande',
       'project.previewUrl': 'Adresse à ouvrir',
@@ -1161,6 +1169,14 @@
       'project.tabCheck': 'Check',
       'project.tabPreview': 'Preview',
       'project.checkHint': 'The command run in a task\'s worktree as soon as its agent is done. Its result shows on the task.',
+      'compliance.title': 'Compliance rules',
+      'compliance.hint': 'Checked on every task\'s work, by an agent other than its own. A finding stops nothing: it shows with the other checks, and blocks automatic acceptance.',
+      'compliance.a11y': 'Accessibility',
+      'compliance.a11yHint': 'A control without a label, a button without an accessible name, an element the keyboard cannot reach, meaning carried by colour alone.',
+      'compliance.licenses': 'Licences',
+      'compliance.licensesHint': 'A dependency whose licence is more restrictive than the project\'s own, vendored code without its notice.',
+      'compliance.privacy': 'Personal data',
+      'compliance.privacyHint': 'A personal identifier written to a log or passed in a URL, data sent to a third party that is new here.',
       'project.previewHint': 'What starts the project so you can try it by hand, in a workstream or task worktree.',
       'project.previewCmd': 'Command',
       'project.previewUrl': 'Address to open',
@@ -10717,7 +10733,28 @@
   function buildProjectCheckPanelHTML(project) {
     return panelHeadHTML('project.tabCheck', 'project.checkHint') +
       '<input id="project-edit-checkcmd" class="modal-input mono" aria-label="' + escapeHtml(t('project.checkCmd')) + '" placeholder="go test ./..." value="' + escapeHtml(projectDraft.checkCmd) + '">' +
+      buildComplianceSectionHTML() +
       buildAutoconfSectionHTML(project);
+  }
+
+  // La conformité : trois familles de règles, cochées une par une. C'est une
+  // porte de plus sur le travail d'une tâche, pas un audit : elle vit donc sous
+  // la commande de vérification, pas dans un écran à elle.
+  function buildComplianceSectionHTML() {
+    var on = projectDraft.compliance || [];
+    var cards = ['a11y', 'licenses', 'privacy'].map(function (id) {
+      var checked = on.indexOf(id) >= 0;
+      return '<label class="choice-card' + (checked ? ' choice-card-active' : '') + '">' +
+        '<input type="checkbox" data-compliance="' + id + '"' + (checked ? ' checked' : '') + '>' +
+        '<span class="choice-card-text">' +
+          '<span class="choice-card-title">' + escapeHtml(t('compliance.' + id)) + '</span>' +
+          '<span class="choice-card-desc">' + escapeHtml(t('compliance.' + id + 'Hint')) + '</span>' +
+        '</span>' +
+      '</label>';
+    }).join('');
+    return '<label class="modal-label panel-group">' + escapeHtml(t('compliance.title')) + '</label>' +
+      '<div class="modal-note">' + escapeHtml(t('compliance.hint')) + '</div>' +
+      '<div class="choice-cards choice-cards-grid permission-profile-cards">' + cards + '</div>';
   }
 
   // La fabrique : cinq réglages, chacun une phrase avec un champ plutôt qu'une
@@ -10954,6 +10991,12 @@
     if (reuseEl) projectDraft.reuseDependencies = reuseEl.checked;
     var sharedEl = document.getElementById('project-shared-cache');
     if (sharedEl) projectDraft.sharedCache = sharedEl.checked;
+    var complianceInputs = document.querySelectorAll('input[data-compliance]');
+    if (complianceInputs.length) {
+      projectDraft.compliance = Array.prototype.filter.call(complianceInputs, function (input) {
+        return input.checked;
+      }).map(function (input) { return input.getAttribute('data-compliance'); });
+    }
     captureFactoryFromDOM();
     captureRepoRowsFromDOM();
     captureLinksFromDOM();
@@ -11020,6 +11063,7 @@
       permissionProfiles: (project.permissionProfiles || []).slice(),
       reuseDependencies: !!project.reuseDependencies,
       sharedCache: !!project.sharedCache,
+      compliance: (project.compliance || []).slice(),
       mode: (project.delivery && project.delivery.mode) || 'pr',
       factory: factoryDraftOf(project)
     };
@@ -11069,6 +11113,7 @@
       allowedTools: splitAllowedTools(projectDraft.allowedTools),
       permissionProfiles: projectDraft.permissionProfiles.slice(),
       reuseDependencies: projectDraft.reuseDependencies, sharedCache: projectDraft.sharedCache,
+      compliance: projectDraft.compliance.slice(),
       links: linksToBody(links),
       delivery: { mode: projectDraft.mode, target: projectDraft.target.trim() },
       factory: projectDraft.factory
@@ -12349,7 +12394,8 @@
       refreshDeliveryCards();
       return;
     }
-    if (e.target && e.target.name === 'project-permission-profile') {
+    if ((e.target && e.target.name === 'project-permission-profile') ||
+        (e.target && e.target.hasAttribute && e.target.hasAttribute('data-compliance'))) {
       markProjectDraftDirty();
       captureProjectDraftFromDOM();
       refreshPermissionProfileCards();

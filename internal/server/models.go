@@ -102,6 +102,11 @@ type Project struct {
 	// Delivery définit ce que livrer veut dire pour ce projet (voir Delivery).
 	Delivery Delivery `json:"delivery"`
 
+	// Compliance liste les familles de règles de conformité à vérifier sur le
+	// travail de chaque tâche ("a11y", "licenses", "privacy", voir
+	// compliance.go). Vide : aucune porte, et c'est le défaut.
+	Compliance []string `json:"compliance,omitempty"`
+
 	// HiddenFromSidebar retire le projet de la barre latérale sans le
 	// supprimer : il reste listé (et accessible) depuis la page "Tous les
 	// projets", seul endroit d'où on peut le remettre dans la barre.
@@ -505,7 +510,8 @@ type AgentQuota struct {
 type Check struct {
 	// Kind distingue les portes : vide pour la commande de vérification du
 	// projet, "read" pour le plan de relecture de cribelo, dont la sortie est
-	// faite pour être lue et s'affiche donc ailleurs (voir readPlanCheck). Une
+	// faite pour être lue et s'affiche donc ailleurs (voir readPlanCheck),
+	// "compliance" pour les règles de conformité du projet (compliance.go). Une
 	// porte de plus veut dire une valeur de plus ici, pas un champ de plus sur
 	// Task.
 	Kind       string     `json:"kind,omitempty"`

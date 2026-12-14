@@ -2,7 +2,8 @@
 
 Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fait foi sur les détails.
 Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
-écartées (§9). Le lot 1 (§3.1, la veille d'écosystème) est implémenté ; le reste ne l'est pas.
+écartées (§9). Les lots 1 (§3.1, la veille d'écosystème) et 2 (§3.5, la conformité) sont
+implémentés ; le reste ne l'est pas.
 
 ## 1. Le problème
 
@@ -44,7 +45,8 @@ sa décision par défaut dans `signalPrimaryAction` :
 | `ecosystem` | une publication amont ou concurrente | en faire un chantier, ou classer |
 | `incident` | une erreur groupée en production | confier à un agent |
 | `metric` | un seuil franchi par une mesure locale | confier à un agent |
-| `compliance` | une règle enfreinte, lue dans le code | confier à un agent |
+
+La conformité, qui figurait ici au premier jet, n'est pas devenue un genre de signal : voir §3.5.
 
 Rien d'autre ne change dans le cycle de vie : `queued` → `analyzing` → `ready`, puis `handled` ou
 `dismissed`, avec la même persistance (`signals_store.go`) et la même déduplication par identité
@@ -140,8 +142,17 @@ ne l'est pas, le connecteur de mesure lit un JSON décrit par un petit adaptateu
 ### 3.5 La conformité (`compliance`)
 
 Un profil d'analyse, pas une source : trois familles de règles jouées en lecture seule par
-l'analyste, sur le **diff d'un chantier avant livraison** plutôt que sur le dépôt entier une fois
-par semaine. Un formulaire sans label se corrige au moment où il est écrit, pas trois mois après.
+l'analyste, sur le diff plutôt que sur le dépôt entier une fois par semaine. Un formulaire sans
+label se corrige au moment où il est écrit, pas trois mois après.
+
+Écart assumé à l'implémentation (lot 2) : **ce n'est pas un genre de signal, c'est une porte de
+tâche** (`Check.Kind == "compliance"`, `compliance.go`), jouée dans le même passage que la
+vérification du projet, par un agent autre que celui de la tâche. Trois raisons. La mécanique
+existe déjà en entier (empreinte du travail, affichage, péremption, blocage de l'acceptation
+automatique), un constat arrive encore plus tôt qu'à la livraison, et la décision à ce moment-là
+n'est pas « que fait-on de ce constat » mais « est-ce que j'accepte ce travail », ce qu'un signal
+ne sait pas poser. Un manquement ne déclenche jamais de reprise automatique : ce n'est pas à un
+modèle de trancher seul qu'une règle d'accessibilité est satisfaite.
 
 Les trois familles : accessibilité (obligation légale sur un service éducatif), licences (une
 dépendance nouvelle change le profil du produit, et les manifestes le disent), données

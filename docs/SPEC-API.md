@@ -134,6 +134,7 @@ Task    { "id": "t1", "cardId": "c1", "projectId": "p1", "ref": 482, "title": ".
           "status": "waiting|running|review|accepted|cancelled",
           "messagesCount": 5, "filesCount": 3, "docsCount": 1, "commitsCount": 2,
           "checks": [ Check ],   // [] si aucune porte ; la plus grave en premier
+                                 // (commande du projet, plan de lecture, conformité)
           "checking": false, "checkStartedAt": "..." | null,
           "workSha": "1b66ab97ce0bf17c", "acceptedBase": "9f2c1e0…", "review": TaskReview | null, "tested": TaskReview | null,
           // Binôme (voir « Binôme ») : relecteur choisi, absent sans relecture automatique
@@ -599,13 +600,22 @@ Check      { "kind": "read", "label": "go test ./...",
              "sha": "1b66ab97ce0bf17c", "at": "...", "durationMs": 4210 }
              // kind : absent pour la commande de vérification du projet ; "read" pour le
              // plan de relecture de cribelo, dont output est un texte à lire et non une
-             // trace d'échec (voir « Fabrique »).
+             // trace d'échec (voir « Fabrique ») ; "compliance" pour les règles de
+             // conformité du projet (voir « Conformité »), dont reason vaut "n to fix".
 TaskReview { "verdict": "approved" | "changes", "sha": "1b66ab97ce0bf17c", "at": "..." }
 ```
 
 - `workSha` est l'empreinte du travail de la tâche : le diff du worktree (non commité compris) depuis son point de départ sur la branche du chantier, lignes `index` et en-têtes de hunk ignorés. Un rebase sans conflit la conserve. Relue à chaque fin d'exécution, après un rebase automatique, à chaque vérification et à chaque verdict.
 - La vérification projet (`Project.checkCmd`, `sh -c` dans le worktree, délai de 10 min) tourne **en tâche de fond** : à la fin de chaque exécution d'agent (la tâche passe en `review` sans l'attendre), après un rebase automatique réussi, et sur `POST /check`. Elle est annulée sans écrire de résultat quand un agent repart, qu'un rebase commence, qu'on accepte, refuse ou supprime la tâche.
 - Un `Check` ou un `TaskReview` dont le `sha` diffère de `workSha` est **périmé** : le code a changé depuis. L'UI redemande la vérification ou la relecture.
+#### Conformité
+
+`Project.compliance` liste les familles de règles relues sur le travail de chaque tâche : `"a11y"` (accessibilité), `"licenses"` (licences des dépendances), `"privacy"` (données personnelles). Vide par défaut, et une famille inconnue est écartée à l'enregistrement (`PATCH /api/projects/{id}` `{compliance: [...]}`) plutôt que refusée : c'est une liste de cases cochées.
+
+Réglée, elle ajoute une porte `Check` de `kind: "compliance"` au même passage que la vérification du projet, après elle. Un agent **autre que celui de la tâche** (l'analyste de la Vigie du projet, sinon le premier agent capable de lecture seule) relit le diff du travail en lecture seule, avec les seules familles actives dans son prompt, et rend `{"findings":[{"family","file","what"}]}`, cinq au plus. `output` est le rapport rédigé, `ok` est vrai quand la liste est vide, `reason` vaut `"n to fix"` sinon. Un agent indisponible ou muet rend une porte **verte** avec la raison dans `output` : un modèle en panne ne déclare pas un travail non conforme. Délai de 5 minutes, diff tronqué à 30 000 caractères, aucune porte s'il n'y a pas de diff.
+
+Un manquement n'arrête rien et ne déclenche **jamais** de reprise automatique (`maybeRepair` ne regarde que les portes d'exécution) : il s'affiche avec les autres vérifications et empêche l'acceptation automatique de la fabrique, qui exige toutes les portes vertes sur l'empreinte courante.
+
 - L'UI montre les étapes en ligne : Vérification, Relecture, Recette (seulement si le dépôt de la tâche a une `previewCmd`), Décision. L'étape qui attend est la première dans cet ordre qui n'est pas acquise ; une vérification non configurée ou en cours ne bloque pas. L'étape ouverte (par défaut celle qui attend) est surlignée ; son titre, son détail, ce qu'il faut faire et ses boutons s'affichent au pied de la carte. Les autres se cliquent pour s'ouvrir.
 
 `POST /api/tasks/{id}/read` (ouverture d'une tâche) ne met jamais à jour `updatedAt` (variante dédiée `Store.MarkTaskRead`, distincte de la mutation générique `UpdateTask` utilisée par toutes les autres actions) : une liste de tâches triée par `updatedAt` ne doit pas se réordonner sous le curseur quand on ouvre simplement une tâche pour la lire. Même règle pour `POST /api/projects/{id}/mark-all-read` (`Store.MarkAllTasksReadForProject`) : le menu « ... » d'un projet dans la sidebar, pour débloquer un badge non lu resté bloqué (une tâche déjà ouverte peut redevenir non lue côté serveur si l'agent termine pendant qu'elle est affichée).

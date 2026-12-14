@@ -93,6 +93,8 @@ internal/server/
   upkeep.go                 veille d'entretien de la Vigie (versions publiées via endoflife.date, constats "upkeep")
   sources.go                veille d'écosystème : une source par publication suivie (releases, flux, page),
                             relevée par Sillage, analysée seulement quand son empreinte change (constats "ecosystem")
+  compliance.go             porte de conformité d'une tâche (accessibilité, licences, données personnelles) :
+                            un agent autre que le sien relit le diff, famille par famille, éteint par défaut
   claude_sessions.go        sessions Claude Code lancées à la main dans les dépôts, lues en lecture seule
   watch.go                  la Vigie : relève périodique des PR/issues GitHub (gh, lecture seule),
                             file d'analyse ; signal_analysis.go : prompt et lecture du verdict ;
@@ -129,7 +131,7 @@ L'« app » n'est pas un runtime embarqué : c'est une fenêtre `--app` d'un nav
 
 Le binôme (`peer.go`) part de la fin d'une exécution saine, attend la vérification, et tourne par `runReadOnly` : jamais d'écriture ni d'outil en plus. `CancelCheck` arrête aussi le relecteur ; `startCheck`, lui, n'arrête que la vérification (`cancelCheckOnly`). Son feu vert ne pose jamais `Task.Review` : la relecture humaine reste entière.
 
-La vérification projet (`check.go`) tourne en tâche de fond après chaque exécution et chaque rebase, jamais en même temps que l'agent : tout ce qui touche au worktree appelle d'abord `CancelCheck`. Son résultat et le verdict de relecture (`Task.Review`) sont attachés à une empreinte du travail (`WorkFingerprint`, stable à travers un rebase sans conflit) : une empreinte différente de `Task.WorkSha` veut dire « périmé ». `Task.Checks` porte **une entrée par porte** : la commande du projet, et le plan de relecture de cribelo (`readPlanCheck`, `Check.Kind == "read"`), dont la sortie n'est jamais parsée et qui s'affiche en tête de l'onglet des modifications.
+La vérification projet (`check.go`) tourne en tâche de fond après chaque exécution et chaque rebase, jamais en même temps que l'agent : tout ce qui touche au worktree appelle d'abord `CancelCheck`. Son résultat et le verdict de relecture (`Task.Review`) sont attachés à une empreinte du travail (`WorkFingerprint`, stable à travers un rebase sans conflit) : une empreinte différente de `Task.WorkSha` veut dire « périmé ». `Task.Checks` porte **une entrée par porte** : la commande du projet, le plan de relecture de cribelo (`readPlanCheck`, `Check.Kind == "read"`), dont la sortie n'est jamais parsée et qui s'affiche en tête de l'onglet des modifications, et les règles de conformité du projet (`compliance.go`, `Check.Kind == "compliance"`, `Project.Compliance`, éteint par défaut) relues sur le diff par un agent autre que celui de la tâche. Un manquement de conformité empêche l'acceptation automatique et ne déclenche jamais de reprise.
 
 La fabrique (`factory.go`, `docs/SPEC-FABRIQUE.md`) décide de la suite d'une vérification, et seulement si le projet l'a réglée : reprise automatique d'une porte rouge (le relecteur n'a pas à relire ce qui ne compile pas), puis acceptation sans l'humain d'une tâche verte et approuvée par son binôme. **Accepter est une fusion locale, réversible ; livrer reste un geste humain confirmé, et la fabrique ne livre jamais** (invariant 2 ci-dessus).
 

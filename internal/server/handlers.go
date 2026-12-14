@@ -920,6 +920,7 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 		SharedCache        *bool     `json:"sharedCache"`
 		Space              *string   `json:"space"`
 		Factory            *Factory  `json:"factory"`
+		Compliance         *[]string `json:"compliance"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
@@ -986,6 +987,12 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Factory != nil {
 		if project, err = s.store.SetProjectFactory(id, *body.Factory); err != nil {
+			writeError(w, statusForStoreError(err), err.Error())
+			return
+		}
+	}
+	if body.Compliance != nil {
+		if project, err = s.store.SetProjectCompliance(id, *body.Compliance); err != nil {
 			writeError(w, statusForStoreError(err), err.Error())
 			return
 		}
