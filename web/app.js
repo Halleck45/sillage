@@ -687,11 +687,15 @@
       'vigie.kind.upkeep': 'Suggestion',
       'vigie.kind.ecosystem': 'Veille',
       'vigie.kind.incident': 'Production',
+      'vigie.kind.metric': 'Mesure',
       'vigie.detail.kind.upkeep': 'Suggestion',
       'vigie.detail.kind.ecosystem': 'Veille',
       'vigie.detail.kind.incident': 'Erreur en production',
+      'vigie.detail.kind.metric': 'Fichier qui concentre le travail',
+      'vigie.detail.measured': 'mesuré {when}',
       'vigie.decision.upgrade': 'À considérer',
       'vigie.decision.watch': 'À considérer',
+      'vigie.decision.refactor': 'À alléger',
       'vigie.detail.plan': 'Ce qu\'il faudrait faire',
       'vigie.detail.foundBy': 'Repéré par la veille d\'entretien {when}',
       'vigie.detail.foundBySource': 'Repéré dans {source} {when}',
@@ -736,6 +740,11 @@
       'vigie.log.incident': '{org} relevée, nouvelles erreurs : {n}',
       'vigie.log.incidentSeen': '{org} relevée, rien de neuf',
       'vigie.log.incidentFailed': 'Relève de {org} impossible : {error}',
+      'vigie.metrics.running': '{agent} relit un fichier de {repo}',
+      'vigie.metrics.promptHeader': 'Fichier qui concentre le travail ({repo}) : {title}.',
+      'vigie.log.metric': '{file} mesuré, un constat',
+      'vigie.log.metricFine': '{file} mesuré, rien à en faire',
+      'vigie.log.metricFailed': 'Lecture de {file} impossible : {error}',
       'vigie.detail.discussion': 'La discussion sur GitHub',
       'vigie.newComments.one': '{n} nouveau commentaire',
       'vigie.newComments.other': '{n} nouveaux commentaires',
@@ -1755,11 +1764,15 @@
       'vigie.kind.upkeep': 'Suggestion',
       'vigie.kind.ecosystem': 'Watch',
       'vigie.kind.incident': 'Production',
+      'vigie.kind.metric': 'Measure',
       'vigie.detail.kind.upkeep': 'Suggestion',
       'vigie.detail.kind.ecosystem': 'Watch',
       'vigie.detail.kind.incident': 'Production error',
+      'vigie.detail.kind.metric': 'A file that concentrates the work',
+      'vigie.detail.measured': 'measured {when}',
       'vigie.decision.upgrade': 'Worth considering',
       'vigie.decision.watch': 'Worth considering',
+      'vigie.decision.refactor': 'Worth splitting up',
       'vigie.detail.plan': 'What to do',
       'vigie.detail.foundBy': 'Found by the upkeep check {when}',
       'vigie.detail.foundBySource': 'Found in {source} {when}',
@@ -1804,6 +1817,11 @@
       'vigie.log.incident': '{org} checked, new errors: {n}',
       'vigie.log.incidentSeen': '{org} checked, nothing new',
       'vigie.log.incidentFailed': 'Could not check {org}: {error}',
+      'vigie.metrics.running': '{agent} is reading a file of {repo}',
+      'vigie.metrics.promptHeader': 'A file that concentrates the work ({repo}): {title}.',
+      'vigie.log.metric': '{file} measured, one finding',
+      'vigie.log.metricFine': '{file} measured, nothing to do',
+      'vigie.log.metricFailed': 'Could not read {file}: {error}',
       'vigie.detail.discussion': 'Discussion on GitHub',
       'vigie.newComments.one': '{n} new comment',
       'vigie.newComments.other': '{n} new comments',
@@ -3764,6 +3782,15 @@
         '<span class="signal-line-now mono">' + escapeHtml(steps.length ? steps[steps.length - 1] : t('vigie.live.start')) + '</span></span>' +
         '<button class="btn-quiet" data-action="vigie-upkeep-stop" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.live.stop')) + '</button>';
     }
+    // Une lecture de mesure se montre au même endroit : c'est la même zone, et
+    // elle dit la même chose, ce que la Vigie fait sur ce projet.
+    if (c && c.kind === 'metric' && c.projectId === p.id) {
+      var reader = p.watch && state.agentsById[p.watch.agentId];
+      var mSteps = c.steps || [];
+      return '<span class="task-spinner"></span><span class="signal-line-text"><span>' +
+        escapeHtml(t('vigie.metrics.running', { agent: reader ? reader.name : '', repo: c.repoName })) + ' · ' + elapsedHTML(c.startedAt) + '</span>' +
+        '<span class="signal-line-now mono">' + escapeHtml(mSteps.length ? mSteps[mSteps.length - 1] : t('vigie.live.start')) + '</span></span>';
+    }
     var last = p.watch && p.watch.upkeepAt;
     return (last ? '<span class="vigie-upkeep-last">' + escapeHtml(t('vigie.upkeep.last', { when: timeAgo(last) })) + '</span>' : '') +
       '<button class="icon-btn icon-btn-sm" data-action="vigie-upkeep" data-project-id="' + p.id + '" title="' + escapeHtml(t('vigie.upkeep.checkTip')) + '" aria-label="' + escapeHtml(t('vigie.upkeep.checkTip')) + '">' + uiIconHTML('refresh', 13) + '</button>';
@@ -3898,6 +3925,9 @@
       : kind === 'incident'
       // Un pouls : la production qui parle, et son accident.
       ? '<path d="M1.5 8h3l2-4.5L9 12l1.8-4h3.7"/>'
+      : kind === 'metric'
+      // Trois barres : une mesure, et le travail qui s'y accumule.
+      ? '<path d="M3 13.5V9M8 13.5V4M13 13.5v-6"/>'
       : kind === 'pr'
       ? '<circle cx="4.5" cy="3.5" r="1.7"/><circle cx="4.5" cy="12.5" r="1.7"/><circle cx="11.5" cy="12.5" r="1.7"/>' +
         '<path d="M4.5 5.2v5.6M11.5 10.8V7.2a2.2 2.2 0 0 0-2.2-2.2H7"/><path d="M8.6 3.3L6.9 5l1.7 1.7"/>'
@@ -3920,6 +3950,7 @@
   // source pour un constat de veille, qui ne vient d'aucun dépôt, et la
   // référence du fournisseur pour une erreur de production (WIDGET-42).
   function signalRefText(s) {
+    if (s.kind === 'metric') return s.repoName || '';
     if (s.kind === 'ecosystem' || s.kind === 'incident') return s.author || '';
     return s.kind === 'upkeep' ? s.repoName : s.repoName + '#' + s.number;
   }
@@ -4139,15 +4170,17 @@
     // Pour un constat de veille, l'auteur est le nom de la source, et pour une
     // erreur de production sa référence chez le fournisseur : ni l'un ni
     // l'autre n'est quelqu'un, et tous deux sont déjà sous la main.
-    if (s.author && s.kind !== 'ecosystem' && s.kind !== 'incident') byline.push(t('vigie.by', { login: s.author }));
+    if (s.author && s.kind !== 'ecosystem' && s.kind !== 'incident' && s.kind !== 'metric') byline.push(t('vigie.by', { login: s.author }));
     if (s.createdAt) {
       byline.push(s.kind === 'ecosystem'
         ? t('vigie.detail.foundBySource', { source: s.author || '', when: timeAgo(s.createdAt) })
-        : t(s.kind === 'upkeep' ? 'vigie.detail.foundBy' : (s.kind === 'incident' ? 'vigie.detail.firstSeen' : 'vigie.detail.opened'), { when: timeAgo(s.createdAt) }));
+        : t(s.kind === 'upkeep' ? 'vigie.detail.foundBy'
+          : (s.kind === 'incident' ? 'vigie.detail.firstSeen'
+          : (s.kind === 'metric' ? 'vigie.detail.measured' : 'vigie.detail.opened')), { when: timeAgo(s.createdAt) }));
     }
-    // Les chiffres d'une erreur de production tiennent sur la même ligne que sa
-    // date : c'est ce qui dit s'il faut s'en occuper maintenant.
-    var facts = s.kind === 'incident' && s.body ? inlineCodeHTML(s.body) : '';
+    // Les chiffres d'une erreur de production ou d'une mesure tiennent sur la
+    // même ligne que la date : c'est ce qui dit s'il faut s'en occuper.
+    var facts = (s.kind === 'incident' || s.kind === 'metric') && s.body ? inlineCodeHTML(s.body) : '';
 
     var reviewHTML = '';
     // Fermée sur la forge : la relecture reste lisible, pour mémoire.
@@ -4260,6 +4293,10 @@
     if (e.kind === 'incident') {
       if (e.error) return t('vigie.log.incidentFailed', { org: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
       return e.added ? t('vigie.log.incident', { org: e.item, n: e.added }) : t('vigie.log.incidentSeen', { org: e.item });
+    }
+    if (e.kind === 'metric') {
+      if (e.error) return t('vigie.log.metricFailed', { file: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
+      return e.added ? t('vigie.log.metric', { file: e.item }) : t('vigie.log.metricFine', { file: e.item });
     }
     if (e.kind === 'source') {
       if (e.error) return t('vigie.log.sourceFailed', { source: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
@@ -4428,6 +4465,7 @@
     if (s.kind === 'upkeep') return t('vigie.upkeep.promptHeader', { repo: s.repoName, title: s.title });
     if (s.kind === 'ecosystem') return t('vigie.sources.promptHeader', { source: s.author || '', title: s.title });
     if (s.kind === 'incident') return t('vigie.incidents.promptHeader', { ref: s.author || '', title: s.title });
+    if (s.kind === 'metric') return t('vigie.metrics.promptHeader', { repo: s.repoName || '', title: s.title });
     return t('issues.promptHeader', { n: s.number, title: s.title });
   }
 

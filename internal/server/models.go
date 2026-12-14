@@ -240,8 +240,9 @@ type Signal struct {
 	RepoName  string `json:"repoName"`
 	// Kind : "pr" | "issue" (forge), "upkeep" (veille d'entretien, upkeep.go),
 	// "ecosystem" (veille d'écosystème, sources.go), "incident" (erreur de
-	// production, incidents.go). Les genres hors forge n'ont pas de Number ;
-	// un incident a une URL, celle de l'erreur chez le fournisseur.
+	// production, incidents.go), "metric" (mesure locale, metrics.go). Les
+	// genres hors forge n'ont pas de Number ; un incident a une URL, celle de
+	// l'erreur chez le fournisseur, un constat de mesure n'en a pas.
 	Kind      string   `json:"kind"`
 	Number    int      `json:"number"`
 	Title     string   `json:"title"`
@@ -255,9 +256,10 @@ type Signal struct {
 	Fork bool `json:"fork,omitempty"`
 
 	// SourceID : la source de veille d'où vient le constat (Kind "ecosystem"),
-	// ou le groupe d'erreurs chez le fournisseur, préfixé de son nom
-	// ("sentry:1234", Kind "incident") ; vide pour les autres genres. Sert au
-	// dédoublonnage et à dire d'où ça sort dans la fiche.
+	// le groupe d'erreurs chez le fournisseur, préfixé de son nom
+	// ("sentry:1234", Kind "incident"), ou le fichier mesuré
+	// ("metric:<dépôt>:<chemin>", Kind "metric") ; vide pour les autres genres.
+	// Sert au dédoublonnage et à dire d'où ça sort dans la fiche.
 	SourceID string `json:"sourceId,omitempty"`
 
 	DetectedAt time.Time `json:"detectedAt"`
@@ -322,7 +324,8 @@ type AnalysisProgress struct {
 	// Kind : "review" (un signal) | "upkeep" (veille d'entretien d'un dépôt,
 	// SignalID vide) | "source" (veille d'écosystème, SignalID et RepoName
 	// vides) | "incident" (une erreur de production, SignalID vide : le signal
-	// n'existe qu'une fois l'analyse finie).
+	// n'existe qu'une fois l'analyse finie) | "metric" (un fichier qui
+	// concentre le travail, SignalID vide pour la même raison).
 	Kind      string    `json:"kind"`
 	ProjectID string    `json:"projectId"`
 	RepoName  string    `json:"repoName"`
@@ -349,6 +352,9 @@ type AnalysisProgress struct {
 //     erreurs non résolues, Added = analysées, Closed = rangées parce qu'elles
 //     ont quitté la liste. Avec Error : l'analyse d'une erreur (Item = sa
 //     référence) ou la relève a échoué.
+//   - "metric" : un fichier mesuré, Item = son chemin, Added = 1 si un constat
+//     en est sorti. Sans Added ni Error : l'analyste a dit qu'il n'y avait rien
+//     à faire, ce qui est une réponse et se journalise comme telle.
 //   - "error" : la lecture de la forge, d'une source ou du suivi d'erreurs a
 //     échoué.
 type WatchLogEntry struct {

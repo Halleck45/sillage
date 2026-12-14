@@ -281,6 +281,40 @@ func (s *Store) AddIncidentSignalIfNew(sig Signal) (Signal, bool, error) {
 	return sig, true, nil
 }
 
+// AddMetricSignalIfNew enregistre un constat de mesure, sauf si le même fichier
+// en a déjà un, quel que soit son statut : un fichier qu'on a décidé de laisser
+// tel quel ne revient pas à chaque livraison.
+func (s *Store) AddMetricSignalIfNew(sig Signal) (Signal, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, existing := range s.Signals {
+		if existing.Kind == "metric" && existing.ProjectID == sig.ProjectID && existing.SourceID == sig.SourceID {
+			return existing, false, nil
+		}
+	}
+	s.NextSignalN++
+	sig.ID = fmt.Sprintf("s%d", s.NextSignalN)
+	sig.DetectedAt = time.Now().UTC()
+	s.Signals[sig.ID] = sig
+	if err := s.save(); err != nil {
+		return Signal{}, false, err
+	}
+	return sig, true, nil
+}
+
+// FindMetricSignal retrouve le constat d'un fichier d'un dépôt.
+func (s *Store) FindMetricSignal(projectID, repoName, path string) (Signal, bool) {
+	want := "metric:" + repoName + ":" + path
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, sig := range s.Signals {
+		if sig.Kind == "metric" && sig.ProjectID == projectID && sig.SourceID == want {
+			return sig, true
+		}
+	}
+	return Signal{}, false
+}
+
 // FindIncidentSignal retrouve le signal d'un groupe d'erreurs (identifiant du
 // fournisseur, sans son préfixe).
 func (s *Store) FindIncidentSignal(projectID, groupID string) (Signal, bool) {

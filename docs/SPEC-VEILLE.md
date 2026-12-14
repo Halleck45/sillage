@@ -3,8 +3,8 @@
 Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fait foi sur les détails.
 Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
 écartées (§9). Les lots 1 (§3.1, la veille d'écosystème), 2 (§3.5, la conformité), 3 (§3.2, les
-erreurs de production) et 4 (§3.3, la mémoire des décisions) sont implémentés ; le reste ne l'est
-pas.
+erreurs de production), 4 (§3.3, la mémoire des décisions) et 5 (§3.4, les mesures locales) sont
+implémentés ; seul l'état du portefeuille (§3.6) ne l'est pas.
 
 ## 1. Le problème
 
@@ -161,6 +161,21 @@ chaque mesure.
 Réserve : la stabilité du format de sortie machine d'AST Metrics n'est pas vérifiée. Tant qu'elle
 ne l'est pas, le connecteur de mesure lit un JSON décrit par un petit adaptateur par outil, comme
 `runner.go` a un adaptateur par CLI.
+
+Écart assumé à l'implémentation (lot 5) : **le relevé n'appelle aucun outil externe**. La réserve
+ci-dessus n'a pas été levée (le schéma du `--report-json` d'AST Metrics n'est pas documenté
+publiquement, et aucun des trois outils n'était installé pour le vérifier sur une sortie réelle),
+donc le point se calcule avec ce dont le format est stable et documenté : `git log --numstat` pour
+le churn et les auteurs, la lecture du fichier pour sa taille. Un parser écrit à l'aveugle casse au
+premier changement de rendu, et une mesure fausse vaut moins que pas de mesure, ce qui est déjà le
+raisonnement de `readPlanCheck` face à cribelo. Le point d'extension est prêt : un genre de mesure
+de plus s'ajoute au `MetricPoint` sans toucher au reste.
+
+Deuxième écart : **le relevé est à la livraison, l'analyse dans la relève de la Vigie**. Un relevé
+coûte deux commandes git, une analyse coûte un agent. Les séparer garde la livraison rapide et met
+l'agent là où les analyses sont déjà sérialisées et plafonnées. L'analyste a aussi le droit de
+répondre « rien à faire » (`decision: "ok"`), auquel cas aucun constat ne naît : un fichier long et
+très modifié peut être exactement à sa place.
 
 ### 3.5 La conformité (`compliance`)
 

@@ -60,6 +60,11 @@ type Server struct {
 	rebaseMu sync.Mutex
 	rebaseWG sync.WaitGroup
 
+	// bgWG suit les tâches de fond courtes lancées par une requête (le relevé
+	// de mesures d'une livraison, voir metrics.go) : sans lui, un test rend la
+	// main pendant qu'une goroutine écrit encore dans son dossier temporaire.
+	bgWG sync.WaitGroup
+
 	// watch : la Vigie (voir watch.go). En mémoire, hors signaux.
 	watch *watcher
 
@@ -74,9 +79,10 @@ type Server struct {
 	factory *factoryState
 }
 
-// waitRebases attend la fin des rebases automatiques en cours. Réservé aux
-// tests : en production personne n'attend une opération de fond.
-func (s *Server) waitRebases() { s.rebaseWG.Wait() }
+// waitRebases attend la fin des rebases automatiques en cours, et des tâches de
+// fond courtes. Réservé aux tests : en production personne n'attend une
+// opération de fond.
+func (s *Server) waitRebases() { s.rebaseWG.Wait(); s.bgWG.Wait() }
 
 // NewServer construit le serveur Sillage. webFS doit pointer vers le sous-répertoire
 // "web" du système de fichiers embarqué (frontend statique).
@@ -2089,6 +2095,7 @@ func (s *Server) autoShipMergedCardBranches(card Card, project Project) bool {
 		if _, err := s.store.MarkCardBranchShipped(card.ID, b.RepoName, "", time.Now().UTC()); err != nil {
 			continue
 		}
+		s.metricsAfterShip(project, b.RepoName)
 		shipped = true
 	}
 	if shipped {
@@ -2347,6 +2354,7 @@ func (s *Server) shipCardBranch(card Card, project Project, b CardBranch, draft 
 		if _, err := s.store.MarkCardBranchShipped(card.ID, b.RepoName, "", time.Now().UTC()); err != nil {
 			res.Error = err.Error()
 		}
+		s.metricsAfterShip(project, b.RepoName)
 		return res
 	}
 
@@ -2391,6 +2399,7 @@ func (s *Server) shipCardBranch(card Card, project Project, b CardBranch, draft 
 	if _, err := s.store.MarkCardBranchShipped(card.ID, b.RepoName, res.PrURL, time.Now().UTC()); err != nil {
 		res.Error = err.Error()
 	}
+	s.metricsAfterShip(project, b.RepoName)
 	return res
 }
 
