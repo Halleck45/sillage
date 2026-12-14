@@ -48,6 +48,7 @@ Ce sont les promesses de sécurité du produit (voir `CONTRIBUTING.md`) :
 - `docs/SPEC-RECETTE.md` : spec de fournée de la recette manuelle (une commande par dépôt, lancée dans le worktree d'un chantier ou d'une tâche, journal en direct). Le lot 1 est implémenté ; le contrat courant est SPEC-API.md §« Recette manuelle ». Le §5 garde la trace des pistes écartées.
 - `docs/SPEC-LIVRAISON.md` : spec de fournée du modèle de livraison (chantier = branche de feature, acceptation, Ship de chantier, réglage de livraison). Contexte du « pourquoi » et lots restants ; le contrat courant reste SPEC-API.md.
 - `docs/SPEC-FABRIQUE.md` : spec de fournée de la fabrique (reprise automatique, limite d'encours, plan de relecture par cribelo, acceptation par exception, fournée nocturne, motifs de refus). Porte le raisonnement sur le goulot de relecture et les pistes écartées ; le contrat courant est SPEC-API.md §« Fabrique ».
+- `docs/SPEC-VEILLE.md` : spec de fournée de la veille (sources hors forge de la Vigie : écosystème, production, mesures locales, conformité, mémoire des décisions, état du portefeuille). Rien n'est implémenté ; porte le modèle de source commun, la politique MCP et les pistes écartées.
 
 ## Architecture
 

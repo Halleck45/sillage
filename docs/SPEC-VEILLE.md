@@ -1,0 +1,245 @@
+# Spec : la veille (ce que la Vigie regarde en dehors d'une forge)
+
+Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fait foi sur les détails.
+Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
+écartées (§9). Rien n'est implémenté à ce jour.
+
+## 1. Le problème
+
+La Vigie sait lire une forge. Elle sait aussi qu'un dépôt vieillit (`upkeep.go`). Elle ne sait rien
+du reste de ce qui occupe la tête d'un mainteneur : ce qui casse en production, ce que l'écosystème
+a publié cette semaine, ce que la dette a gagné depuis trois mois, ce qui expose à une obligation
+légale, et ce qui a déjà été décidé puis oublié.
+
+Ce qui rend la Vigie supportable n'est pas qu'elle collecte, c'est que chaque signal arrive avec un
+jugement et un bouton (`signalPrimaryAction`). Une source qui ne sait pas finir sur une décision
+devient un lecteur de flux, et un lecteur de flux ajoute de la charge mentale au lieu d'en enlever.
+C'est le critère d'admission de toute source nouvelle, et la raison pour laquelle cette fournée
+refuse les tableaux de bord : un chiffre affiché en permanence n'est pas un signal, son
+franchissement en est un.
+
+Six sources retenues, dans l'ordre du rapport décision/bruit.
+
+## 2. Le modèle
+
+### La relève appartient à Sillage, l'analyse à l'agent
+
+Une relève a besoin d'une périodicité, d'une déduplication, d'un budget borné et d'un état
+persisté : la Vigie en a déjà le vocabulaire (`watchInterval`, `watchMaxAnalysesPerRun`,
+`SeenCommentAt`, `Watch.UpkeepAt`). C'est donc Sillage qui appelle la source, comme il appelle
+déjà `gh` et endoflife.date, et l'agent n'intervient qu'après, sur un texte qu'on lui donne.
+
+Cette frontière n'est pas qu'une affaire de coût. Un agent qui va chercher lui-même sa matière
+décide combien de fois il le fait, et fait entrer du texte inconnu dans son propre contexte sans
+que personne ait borné ce texte. Quand la relève appartient à Sillage, le contenu externe est une
+donnée tronquée comme l'est un diff (`signalDiffMax`), pas une capacité.
+
+### Un genre de signal par nature de constat
+
+`Signal.Kind` vaut aujourd'hui `pr`, `issue` ou `upkeep`. Quatre genres s'y ajoutent, chacun avec
+sa décision par défaut dans `signalPrimaryAction` :
+
+| Genre | Source | Décision par défaut |
+| --- | --- | --- |
+| `ecosystem` | une publication amont ou concurrente | en faire un chantier, ou classer |
+| `incident` | une erreur groupée en production | confier à un agent |
+| `metric` | un seuil franchi par une mesure locale | confier à un agent |
+| `compliance` | une règle enfreinte, lue dans le code | confier à un agent |
+
+Rien d'autre ne change dans le cycle de vie : `queued` → `analyzing` → `ready`, puis `handled` ou
+`dismissed`, avec la même persistance (`signals_store.go`) et la même déduplication par identité
+stable.
+
+### Deux objets qui ne sont pas des signaux
+
+L'état du portefeuille (§3.6) et la mémoire des décisions (§3.3) n'ont pas de décision attachée :
+ce sont des textes que l'humain lit ou corrige. En faire des signaux produirait un signal permanent
+que personne ne peut clore. Ils vivent donc ailleurs, et §3 dit où.
+
+### Les secrets ne vivent pas dans l'état
+
+`state.json` et `config.json` sont versionnés par l'espace de travail et poussés par `SyncPush`
+(`workspaceTrackedFiles`). Aucun jeton d'API ne peut donc y entrer. Les connecteurs qui
+s'authentifient lisent `<dataDir>/secrets.json`, ajouté à `workspaceGitignore`, ou une variable
+d'environnement, et l'UI n'affiche jamais que la présence du secret, jamais sa valeur.
+
+## 3. Les six sources
+
+### 3.1 L'écosystème (`ecosystem`)
+
+Un type `Source` par projet, sous `Project.Watch.Sources` :
+
+| Champ | Rôle |
+| --- | --- |
+| `kind` | `release` (dépôt amont, via `gh release list`), `feed` (Atom/RSS), `page` (un GET) |
+| `url`, `label` | la source et son nom dans l'UI |
+| `interval` | minutes, défaut par genre |
+| `lastHash`, `lastSeenAt`, `lastError` | l'état de la relève |
+
+Sillage fait l'appel, compare l'empreinte du contenu normalisé, et ne déclenche une analyse qu'au
+changement : la discipline de `lastOtherComment` appliquée au web, ne relancer que sur du neuf. Le
+constat ne dit pas « ils ont publié X », il dit ce que X change pour ce projet-ci, en nommant le
+chantier ou le fichier concerné. Sans cette contrainte dans le prompt, la source produit un flux
+d'anxiété hebdomadaire.
+
+Les sources des dépendances se découvrent depuis les manifestes, que `detectPermissionProfiles`
+sait déjà lire. Le classement par nombre d'appels dans le code, pas par ordre du manifeste : vingt
+dépendances suivies, pas deux cents.
+
+### 3.2 La production (`incident`)
+
+Un connecteur par fournisseur, HTTP, en lecture seule, le premier étant Sentry (`GET
+/api/0/projects/{org}/{projet}/issues/`, jeton dans `secrets.json`). La relève garde les erreurs
+groupées au-dessus d'un seuil d'occurrences, et l'analyste lit la trace dans le dépôt local, fait
+le `git blame` du commit qui l'a introduite, et rend une tâche déjà rédigée : le fichier,
+l'hypothèse, et si c'est une régression, le chantier d'où elle vient.
+
+L'identité du signal est l'identifiant du groupe chez le fournisseur, pas le message : une erreur
+qui remonte deux fois ne fait pas deux signaux. Une erreur résolue chez le fournisseur sort de la
+Vigie comme une PR mergée le fait déjà (`closeGoneSignals`).
+
+### 3.3 La mémoire des décisions écartées
+
+Un markdown par projet, `<dataDir>/decisions/<projectId>.md`, versionné par l'espace de travail.
+Deux raisons de ne pas en faire un champ de `state.json` : il doit se relire et se corriger à la
+main, et un fichier se cite dans un prompt comme le fait `Project.ContextPrompt`.
+
+L'agrégateur tourne après un refus de tâche ou un motif de refus de la fabrique, propose une ligne,
+et l'humain la garde ou la jette. La configuration automatique a déjà ce comportement : proposer,
+ne jamais enregistrer. Le fichier est ensuite joint au contexte des agents du projet, ce qui arrête
+la boucle la plus coûteuse du travail avec des agents, réexpliquer chaque semaine pourquoi on ne
+fait pas comme ça ici.
+
+### 3.4 Les mesures locales (`metric`)
+
+Pas un connecteur : `check.go` étendu. `Check.Kind` distingue déjà la commande du projet du plan de
+lecture de cribelo ; une mesure est un troisième genre, sauf qu'un `Check` est attaché à une tâche
+alors qu'une tendance veut un point par livraison de chantier et par dépôt.
+
+Les points vivent donc dans `<dataDir>/metrics/<projectId>.json`, hors de `state.json`, qui est
+relu et réécrit en entier à chaque sauvegarde. Un point par livraison : les mesures du dépôt
+(AST Metrics, PhpMetrics), le volume de lecture (cribelo) et le churn (`git log`). Le signal naît
+au franchissement d'un seuil ou quand le croisement couplage × churn désigne un fichier, jamais à
+chaque mesure.
+
+Réserve : la stabilité du format de sortie machine d'AST Metrics n'est pas vérifiée. Tant qu'elle
+ne l'est pas, le connecteur de mesure lit un JSON décrit par un petit adaptateur par outil, comme
+`runner.go` a un adaptateur par CLI.
+
+### 3.5 La conformité (`compliance`)
+
+Un profil d'analyse, pas une source : trois familles de règles jouées en lecture seule par
+l'analyste, sur le **diff d'un chantier avant livraison** plutôt que sur le dépôt entier une fois
+par semaine. Un formulaire sans label se corrige au moment où il est écrit, pas trois mois après.
+
+Les trois familles : accessibilité (obligation légale sur un service éducatif), licences (une
+dépendance nouvelle change le profil du produit, et les manifestes le disent), données
+personnelles (une donnée d'élève qui part dans un log). Chacune se règle par projet, parce qu'un
+outil en ligne de commande n'a pas d'obligation d'accessibilité.
+
+### 3.6 L'état du portefeuille
+
+Un texte court par espace, écrit une fois par jour, lu à l'accueil au-dessus de la file.
+`buildInboxHelloHTML` en fait déjà la moitié, sauf que sa phrase est calculée à partir de
+compteurs. Ici elle est écrite après lecture du réel, y compris de ce qui ne bouge pas, qui est
+souvent l'information : trois phrases, ce qui a bougé, ce qui dérive, la décision du jour.
+
+Le texte remplace la phrase calculée quand il existe et n'a pas plus d'un jour. Il ne s'empile pas :
+un seul texte vivant par espace, le précédent est écrasé.
+
+## 4. MCP : ce qu'on en fait, ce qu'on n'en fait pas
+
+Un serveur MCP est un bon format pour donner un outil à un agent pendant une analyse. C'est un
+mauvais format pour une relève, puisque c'est le modèle qui décide d'appeler et combien de fois :
+le plafond de coût et la reproductibilité partent avec lui. Les six sources ci-dessus n'en
+demandent donc aucun.
+
+Le cas Sentry l'illustre. Le serveur officiel est soit distant avec OAuth, ce dont Sillage n'a pas
+le client, soit local par `npx @sentry/mcp-server@latest`, ce qui fait télécharger du code Node à
+chaque exécution dans un produit qui tient à sa dépendance unique. Son catalogue annoncé dépasse
+seize outils, triage compris, donc des écritures. Un `GET` sur l'API REST avec un jeton fait le
+travail de la relève, et ne peut rien écrire.
+
+### Le préalable, si un connecteur MCP arrive un jour
+
+Deux trous à fermer avant, lus dans le code :
+
+- `allowedToolRule` (`store.go`) accepte la forme `mcp__serveur__outil` dans `Project.AllowedTools`,
+  et `claudeDeniedTools` (`runner.go`) ne contient aucune entrée `mcp__`. Le refus figé attrape
+  `git push`, `gh` et `glab`, pas `mcp__github__merge_pull_request`. Un connecteur GitHub branché
+  plus une ligne dans les réglages d'un projet, et l'invariant 3 de `CONTRIBUTING.md` tombe sans
+  qu'aucun garde-fou s'allume.
+- Aucun isolement MCP n'est demandé à claude (`--strict-mcp-config`, `--mcp-config`) ni à codex. Le
+  périmètre MCP d'une tâche est donc celui de la configuration du poste, que Sillage ne lit ni ne
+  montre. Côté ACP c'est déjà fermé (`session/new` avec `mcpServers: []`, `--disable-builtin-mcps`
+  pour copilot), et le profil temporaire de kiro n'hérite d'aucun MCP.
+
+La règle à tenir le jour venu : liste blanche d'outils par connecteur, refus par défaut, périmètre
+déclaré par Sillage et pas par le poste, et aucun outil d'écriture d'une forge, quel que soit le
+serveur qui le propose.
+
+## 5. Ce que l'humain voit
+
+Rien de neuf dans la Vigie : les signaux des quatre genres se rangent dans les groupes par projet
+existants (`buildSignalGroupsHTML`), avec leur icône et leur phrase. Le réglage des sources vit
+dans l'onglet « Configurer les projets à surveiller », une ligne par source, avec sa dernière
+relève et son erreur éventuelle.
+
+Un `incident` et un `metric` passent devant une PR dans la file : une erreur en production est le
+seul genre qui justifie d'interrompre.
+
+L'état du portefeuille est une phrase, pas un panneau. La mémoire des décisions est un lien sous le
+titre du projet, et ne s'affiche qu'une fois qu'elle contient quelque chose.
+
+## 6. Budget et sûreté
+
+- Un plafond par genre et par relève, sur le modèle de `watchMaxNewPerList`, plus un plafond global
+  d'analyses par projet et par jour, visible dans les réglages. Six sources de plus, c'est six fois
+  plus d'analyses si personne ne borne.
+- Le contenu externe entre dans un prompt comme une donnée tronquée, jamais comme une instruction,
+  et l'analyste de veille tourne en lecture seule (`runReadOnly`). Un agent capable d'écrire dans
+  un worktree ne lit jamais une page web.
+- Aucune écriture sortante : la veille ne commente pas une issue, ne résout pas une erreur chez le
+  fournisseur, ne met pas à jour un ticket. Elle lit, elle juge, elle propose un chantier.
+
+## 7. Impacts sur les specs courantes
+
+- `docs/SPEC-API.md` §« Vigie » : les quatre genres de `Signal.Kind`, le type `Source` sous
+  `Project.Watch`, les routes de réglage des sources, le texte de portefeuille.
+- `docs/SPEC-BACKEND.md` : les connecteurs, le lieu des secrets, les fichiers hors `state.json`.
+- `CLAUDE.md` : la liste des appels réseau de l'invariant 3 s'allonge, et c'est le seul endroit où
+  elle est tenue à jour.
+- `stateFormatVersion` : incrémenté dès le premier champ persisté ajouté à `Project.Watch`.
+- Frontend : une clé i18n `vigie.kind.<genre>` en fr et en en, plus une icône dans
+  `signalKindIconHTML`, pour chaque genre.
+
+## 8. Découpage
+
+1. Le type `Source` et le genre `ecosystem` : la relève générique, l'empreinte, les plafonds, les
+   réglages. C'est le lot qui crée le modèle dont les autres héritent.
+2. `compliance` : aucune plomberie neuve, l'analyste existant sur le diff d'un chantier.
+3. La mémoire des décisions : l'agrégateur, le fichier, l'injection dans le contexte.
+4. `incident` : le connecteur Sentry, le seuil, la fermeture automatique.
+5. `metric` : les séries, les adaptateurs par outil, les seuils.
+6. L'état du portefeuille, qui se nourrit de tout ce qui précède et vient donc en dernier.
+
+## 9. Pistes écartées, et pourquoi
+
+**Un serveur MCP comme source de relève.** Le modèle décide des appels, donc du coût ; une relève
+veut l'inverse. Gardé comme format possible pour outiller une analyse, jamais pour la collecte.
+
+**Donner l'accès internet à l'analyste plutôt que pré-charger le contenu.** Le profil web existe
+depuis peu, et il serait plus simple de laisser l'agent naviguer. Mais le budget devient
+imprévisible, le même contenu est retéléchargé à chaque analyse, et surtout rien ne borne ce qui
+entre dans le contexte. Sillage fetch, tronque, et passe.
+
+**Un tableau de bord de métriques.** Trois chiffres affichés en permanence ne sont pas un signal :
+on apprend à les sauter des yeux en une semaine. Seul le franchissement se montre, et il se montre
+là où les décisions se prennent, dans la file.
+
+**Une veille concurrentielle non bornée.** La plus séduisante des sources est aussi celle qui
+produit le plus de bruit utile à personne. Un plafond strict, et l'obligation de finir sur une
+décision, sinon elle est à éteindre.
+
+**Publier les constats de veille sur la forge.** Même refus que pour les revues de la Vigie :
+rien n'est jamais écrit sur une forge en dehors de la livraison.
