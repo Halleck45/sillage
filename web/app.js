@@ -967,6 +967,11 @@
       'workspace.errorAutoSyncFailed': 'Échec de l\'enregistrement.',
       'preferences.displayNamePlaceholder': 'Prénom',
       'preferences.langLabel': 'Langue',
+      'preferences.textSizeLabel': 'Taille du texte',
+      'preferences.textSizeSmall': 'Petit',
+      'preferences.textSizeNormal': 'Normal',
+      'preferences.textSizeLarge': 'Grand',
+      'preferences.textSizeHint': 'Sur cet appareil. Suit aussi la police de votre navigateur.',
       'preferences.errorSaveFailed': 'Échec de l\'enregistrement.',
       'sidebar.settingsButton': 'Réglages',
       'sidebar.repoTooltip': 'Voir le dépôt sur GitHub',
@@ -1977,6 +1982,11 @@
       'workspace.errorAutoSyncFailed': 'Failed to save.',
       'preferences.displayNamePlaceholder': 'First name',
       'preferences.langLabel': 'Language',
+      'preferences.textSizeLabel': 'Text size',
+      'preferences.textSizeSmall': 'Small',
+      'preferences.textSizeNormal': 'Normal',
+      'preferences.textSizeLarge': 'Large',
+      'preferences.textSizeHint': 'This device only. Follows your browser\'s font size too.',
       'preferences.errorSaveFailed': 'Failed to save.',
       'sidebar.settingsButton': 'Settings',
       'sidebar.repoTooltip': 'View the repository on GitHub',
@@ -2056,6 +2066,30 @@
     return nav.indexOf('fr') === 0 ? 'fr' : 'en';
   }
 
+  // La taille du texte est une préférence de l'écran qu'on a devant soi, pas de
+  // l'espace de travail : un 27 pouces et un portable de 13 n'appellent pas la
+  // même. Elle reste donc sur la machine et ne part pas dans state.json. Le
+  // reste (l'échelle elle-même) est dans style.css, section « L'échelle du
+  // texte » : ici on ne fait que poser l'attribut.
+  function readTextScale() {
+    var saved = null;
+    try { saved = localStorage.getItem('sillage.textScale'); } catch (e) {}
+    return (saved === 'small' || saved === 'large') ? saved : '';
+  }
+
+  function applyTextScale() {
+    var scale = state.textScale;
+    if (scale) document.documentElement.setAttribute('data-text-scale', scale);
+    else document.documentElement.removeAttribute('data-text-scale');
+  }
+
+  function setTextScale(scale) {
+    state.textScale = (scale === 'small' || scale === 'large') ? scale : '';
+    try { localStorage.setItem('sillage.textScale', state.textScale); } catch (e) {}
+    applyTextScale();
+    refreshWorkspaceModalBody();
+  }
+
   // ---------------------------------------------------------------------
   // Constantes
   // ---------------------------------------------------------------------
@@ -2077,6 +2111,7 @@
 
   var state = {
     lang: detectInitialLang(),
+    textScale: readTextScale(), // '', 'small' ou 'large' : préférence de l'appareil
     dictation: null, // dictée en cours : { target, taskId, rec }
     workspace: null,
     // L'espace affiché par cette fenêtre ('' : tous). Il vient de l'URL
@@ -11043,12 +11078,27 @@
 
   // Espace de travail (réglages + synchronisation git)
 
+  function buildTextScaleSwitchHTML() {
+    var current = state.textScale || 'normal';
+    return '<div class="lang-switch">' + [
+      { key: 'small', labelKey: 'preferences.textSizeSmall' },
+      { key: 'normal', labelKey: 'preferences.textSizeNormal' },
+      { key: 'large', labelKey: 'preferences.textSizeLarge' }
+    ].map(function (o) {
+      return '<button class="lang-btn ' + (current === o.key ? 'active' : '') + '" data-action="set-text-scale"' +
+        ' data-text-scale="' + o.key + '">' + escapeHtml(t(o.labelKey)) + '</button>';
+    }).join('') + '</div>';
+  }
+
   function buildPreferencesSectionHTML() {
     var settings = state.settings || {};
     return fieldRowHTML('preferences.displayNamePlaceholder', 'settings-display-name',
         '<input id="settings-display-name" class="modal-input" value="' + escapeHtml(settings.displayName || '') + '">') +
       '<div class="field-row"><span class="modal-label">' + escapeHtml(t('preferences.langLabel')) + '</span>' +
         '<div class="field-row-input">' + buildLangSwitchHTML() + '</div></div>' +
+      '<div class="field-row"><span class="modal-label">' + escapeHtml(t('preferences.textSizeLabel')) + '</span>' +
+        '<div class="field-row-input">' + buildTextScaleSwitchHTML() +
+          '<div class="update-note">' + escapeHtml(t('preferences.textSizeHint')) + '</div></div></div>' +
       '<div id="workspace-modal-error" class="modal-error hidden"></div>';
   }
 
@@ -12065,6 +12115,7 @@
       case 'toggle-sidebar': toggleSidebarDrawer(); break;
       case 'close-sidebar-drawer': closeSidebarDrawer(); break;
       case 'set-lang': setLang(el.getAttribute('data-lang')); break;
+      case 'set-text-scale': setTextScale(el.getAttribute('data-text-scale')); break;
       case 'open-workspace-modal': openWorkspaceModal(); break;
       case 'open-settings-agents': closeSidebarDrawer(); settingsModalTab = 'agents'; openModal(buildWorkspaceModalHTML()); break;
       case 'open-signal': openSignal(el.getAttribute('data-signal-id')); break;
@@ -12346,6 +12397,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    applyTextScale();
     applyStaticTranslations();
     registerServiceWorker();
     var form = document.getElementById('login-form');
