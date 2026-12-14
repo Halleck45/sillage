@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -115,5 +116,64 @@ func TestRestartTaskDropsWorkAndConversation(t *testing.T) {
 	store.UpdateTask(id, func(tk *Task) { tk.Status = "accepted" })
 	if _, _, err := f.srv.runner.RestartTask(id); err == nil {
 		t.Fatal("une tâche acceptée ne doit pas pouvoir repartir de zéro")
+	}
+}
+
+// fakeClaudeArgsScript garde la ligne de commande complète dans args.txt et
+// répond comme un run réussi.
+const fakeClaudeArgsScript = `#!/bin/sh
+printf '%s\n' "$@" > "$(dirname "$0")/args.txt"
+echo '{"type":"system","subtype":"init","session_id":"s1"}'
+echo '{"type":"assistant","message":{"content":[{"type":"text","text":"ok"}]}}'
+echo '{"type":"result","subtype":"success","is_error":false,"result":"ok"}'
+`
+
+// TestClaudeIgnoresMachineMCPServers : le périmètre d'outils d'une tâche est
+// celui que Sillage déclare. Sans --strict-mcp-config, claude charge les
+// serveurs MCP de la configuration de l'utilisateur et du dépôt, dont un
+// serveur de forge que claudeDeniedTools ne sait pas refuser (il ne refuse que
+// des commandes).
+func TestClaudeIgnoresMachineMCPServers(t *testing.T) {
+	f := newDeliveryFixture(t, Delivery{Mode: "pr", Target: "main"})
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "claude"), []byte(fakeClaudeArgsScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	id, _ := f.addTask(t, "Billets", "a.go", "package a\n")
+	task, ok := f.srv.store.GetTask(id)
+	if !ok {
+		t.Fatalf("tâche %s introuvable", id)
+	}
+	agent := Agent{ID: "muse", Name: "Muse", Cli: "claude"}
+	handle := &procHandle{done: make(chan struct{})}
+	if err := f.srv.runner.runClaude(&task, agent, f.project, f.card, handle, "écris", permissionRuntime{}); err != nil {
+		t.Fatalf("runClaude: %v", err)
+	}
+	args, _ := os.ReadFile(filepath.Join(bin, "args.txt"))
+	if !strings.Contains(string(args), "--strict-mcp-config") {
+		t.Fatalf("une tâche doit ignorer les serveurs MCP du poste, args :\n%s", args)
+	}
+	if strings.Contains(string(args), "--mcp-config") {
+		t.Fatalf("Sillage ne déclare aucun serveur MCP, args :\n%s", args)
+	}
+}
+
+// TestReadOnlyIgnoresMachineMCPServers : même règle pour le relecteur de la
+// Vigie, qui lit du texte écrit par des tiers.
+func TestReadOnlyIgnoresMachineMCPServers(t *testing.T) {
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "claude"), []byte(fakeClaudeArgsScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	if _, err := runReadOnly(context.Background(), Agent{Name: "Muse", Cli: "claude"}, t.TempDir(), "relis", nil); err != nil {
+		t.Fatalf("runReadOnly: %v", err)
+	}
+	args, _ := os.ReadFile(filepath.Join(bin, "args.txt"))
+	if !strings.Contains(string(args), "--strict-mcp-config") {
+		t.Fatalf("un relecteur doit ignorer les serveurs MCP du poste, args :\n%s", args)
 	}
 }

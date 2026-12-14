@@ -44,7 +44,11 @@ func runReadOnly(ctx context.Context, agent Agent, dir, prompt string, onStep fu
 	onStep = func(line string) { raw(strings.ReplaceAll(line, prefix, "")) }
 	switch agent.Cli {
 	case "claude":
-		args := []string{"-p", "--output-format", "stream-json", "--verbose",
+		// --strict-mcp-config : voir runClaude. Un relecteur en lecture seule
+		// est le dernier endroit où l'on veut un outil venu de la
+		// configuration du poste, puisqu'il lit du texte écrit par des tiers
+		// (corps d'une issue, diff d'un fork).
+		args := []string{"-p", "--output-format", "stream-json", "--verbose", "--strict-mcp-config",
 			"--allowedTools", planAllowedTools, "--disallowedTools", claudeDeniedTools}
 		if agent.Model != "" {
 			args = append(args, "--model", agent.Model)

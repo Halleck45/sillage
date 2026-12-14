@@ -1003,6 +1003,16 @@ func (r *Runner) runClaude(task *Task, agent Agent, project Project, card Card, 
 	args := []string{
 		"-p", "--output-format", "stream-json", "--verbose",
 		"--permission-mode", "acceptEdits",
+		// --strict-mcp-config sans --mcp-config : aucun serveur MCP, donc le
+		// périmètre d'outils d'une tâche est celui que Sillage déclare, pas
+		// celui du poste. Sans ce drapeau, claude charge les serveurs de la
+		// configuration de l'utilisateur et du dépôt, et un serveur de forge
+		// (mcp__github__merge_pull_request) rendrait l'invariant 1 dépendant
+		// de ce qui traîne dans ~/.claude.json : claudeDeniedTools ne refuse
+		// que des commandes, il ne peut rien contre un outil MCP. Copilot
+		// (mcpServers vide, --disable-builtin-mcps) et kiro (profil temporaire
+		// sans MCP hérité) sont déjà fermés de la même façon.
+		"--strict-mcp-config",
 		"--allowedTools", claudeTools(project.AllowedTools, project.PermissionProfiles),
 		"--disallowedTools", claudeDenied(project.PermissionProfiles),
 	}
