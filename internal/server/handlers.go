@@ -208,6 +208,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/projects/{id}/target-status/update", s.handleTargetUpdate)
 	mux.HandleFunc("POST /api/projects/{id}/upkeep", s.handleUpkeepNow)
 	mux.HandleFunc("POST /api/projects/{id}/upkeep/stop", s.handleUpkeepStop)
+	mux.HandleFunc("POST /api/projects/{id}/sources", s.handleAddSource)
+	mux.HandleFunc("DELETE /api/projects/{id}/sources/{sourceId}", s.handleRemoveSource)
 	mux.HandleFunc("POST /api/projects/{id}/factory/night", s.handleFactoryNightRun)
 	mux.HandleFunc("POST /api/projects/{id}/autoconfigure", s.handleStartAutoconfig)
 	mux.HandleFunc("POST /api/projects/{id}/autoconfigure/stop", s.handleStopAutoconfig)

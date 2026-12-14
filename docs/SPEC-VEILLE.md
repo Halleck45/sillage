@@ -2,7 +2,7 @@
 
 Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fait foi sur les détails.
 Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
-écartées (§9). Rien n'est implémenté à ce jour.
+écartées (§9). Le lot 1 (§3.1, la veille d'écosystème) est implémenté ; le reste ne l'est pas.
 
 ## 1. Le problème
 
@@ -71,20 +71,31 @@ Un type `Source` par projet, sous `Project.Watch.Sources` :
 
 | Champ | Rôle |
 | --- | --- |
-| `kind` | `release` (dépôt amont, via `gh release list`), `feed` (Atom/RSS), `page` (un GET) |
+| `kind` | `release` (JSON de l'API GitHub), `feed` (Atom/RSS), `page` (HTML réduit à son texte) |
 | `url`, `label` | la source et son nom dans l'UI |
-| `interval` | minutes, défaut par genre |
 | `lastHash`, `lastSeenAt`, `lastError` | l'état de la relève |
 
-Sillage fait l'appel, compare l'empreinte du contenu normalisé, et ne déclenche une analyse qu'au
+Sillage fait l'appel, compare l'empreinte du contenu réduit, et ne déclenche une analyse qu'au
 changement : la discipline de `lastOtherComment` appliquée au web, ne relancer que sur du neuf. Le
 constat ne dit pas « ils ont publié X », il dit ce que X change pour ce projet-ci, en nommant le
 chantier ou le fichier concerné. Sans cette contrainte dans le prompt, la source produit un flux
 d'anxiété hebdomadaire.
 
+Deux écarts assumés au premier jet de cette spec, décidés à l'implémentation (lot 1) :
+
+- **Pas de champ `interval` par source.** Un intervalle par source est un réglage de plus pour une
+  question que personne ne se pose : une release ne sort pas toutes les heures. Un jour pour
+  toutes (`sourceInterval`), et les plafonds font le reste.
+- **La première relève n'analyse rien.** Elle enregistre l'empreinte et s'arrête, sinon la
+  première lecture d'un flux remonte dix ans d'archives comme autant de nouveautés.
+
+La réduction du contenu est ce qui rend l'empreinte stable : une page entière change à chaque
+visite (jetons, compteurs, dates), ses titres non. C'est aussi ce qui borne le prompt.
+
 Les sources des dépendances se découvrent depuis les manifestes, que `detectPermissionProfiles`
 sait déjà lire. Le classement par nombre d'appels dans le code, pas par ordre du manifeste : vingt
-dépendances suivies, pas deux cents.
+dépendances suivies, pas deux cents. Cette découverte reste à faire : le lot 1 demande de coller
+l'URL.
 
 ### 3.2 La production (`incident`)
 

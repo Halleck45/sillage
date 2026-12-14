@@ -63,6 +63,43 @@ func (s *Server) handleWatchCheck(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusAccepted)
 }
 
+// handleAddSource ajoute une source de veille au projet, sans la relever :
+// c'est la relève qui dira si l'URL répond, et son erreur s'affiche sur la
+// ligne de la source.
+func (s *Server) handleAddSource(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Kind  string `json:"kind"`
+		URL   string `json:"url"`
+		Label string `json:"label"`
+	}
+	if err := decodeJSON(r, &body); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	project, err := s.store.AddSource(r.PathValue("id"), body.Kind, body.URL, body.Label)
+	if err != nil {
+		writeError(w, statusForStoreError(err), err.Error())
+		return
+	}
+	out := projectOut(project)
+	s.runner.publishProject(out)
+	if project.Watch.Enabled {
+		s.kickWatcher()
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleRemoveSource(w http.ResponseWriter, r *http.Request) {
+	project, err := s.store.RemoveSource(r.PathValue("id"), r.PathValue("sourceId"))
+	if err != nil {
+		writeError(w, statusForStoreError(err), err.Error())
+		return
+	}
+	out := projectOut(project)
+	s.runner.publishProject(out)
+	writeJSON(w, http.StatusOK, out)
+}
+
 // handleUpdateSignal change le statut d'un signal : le classer ("dismissed"),
 // le marquer traité par un chantier ("handled" + cardId), ou relancer son
 // analyse ("queued").

@@ -247,18 +247,28 @@ PreviewRun { "id": "pv1", "projectId": "p1", "cardId": "c1", "taskId": "",
           // JAMAIS persisté : ni dans state.json, ni dans l'espace de travail git. Un
           // redémarrage du serveur ne laisse ni process ni run.
 
-Watch   { "enabled": true, "agentId": "bolt", "since": "...", "upkeepAt": "..." | null }
+Watch   { "enabled": true, "agentId": "bolt", "since": "...", "upkeepAt": "..." | null,
+          "sources": [Source] }
           // Project.watch : la Vigie du projet (voir "Vigie" ci-dessous). since est posé au
           // passage de coupé à actif, jamais déplacé ensuite (changer d'agent le garde).
           // upkeepAt : la dernière veille d'entretien, null si jamais faite ou redemandée.
+          // sources : les sources de veille d'écosystème, absent tant qu'il n'y en a aucune.
 
-Signal  { "id": "s1", "projectId": "p1", "repoName": "api", "kind": "pr|issue|upkeep",
+Source  { "id": "src1", "kind": "release|feed|page", "url": "https://...", "label": "Symfony",
+          "lastHash": "a1b2…", "lastSeenAt": "..." | absent, "lastError": "" }
+          // Une publication suivie pour ce projet (voir "Veille d'écosystème"). kind décide
+          // comment la réponse est réduite en texte : release (JSON de l'API GitHub), feed
+          // (Atom ou RSS), page (HTML réduit à son texte). lastHash est l'empreinte du dernier
+          // contenu relevé : tant qu'elle ne change pas, aucune analyse n'est lancée.
+          // lastError : l'erreur de la dernière relève, vide si elle a abouti. 12 par projet.
+
+Signal  { "id": "s1", "projectId": "p1", "repoName": "api", "kind": "pr|issue|upkeep|ecosystem",
           "number": 552, "title": "...", "url": "https://github.com/...", "author": "login",
           "body": "...", "labels": ["bug"], "createdAt": "...", "detectedAt": "...",
           "status": "queued|analyzing|ready|error|dismissed|handled|closed", "closedAs": "merged|closed",
           "decision": "merge|changes|rework|close|fix|feature|needs-info",
           "priority": "high|normal|low", "verdict": "...", "review": "...", "error": "",
-          "cardId": "", "analyzedAt": null,
+          "cardId": "", "analyzedAt": null, "sourceId": "",
           "comments": [{"author": "login", "body": "...", "createdAt": "..."}],
           "seenCommentAt": "...", "newComments": 0 }
           // comments : les 10 derniers messages (commentaires, et revues pour une PR), du plus
@@ -266,6 +276,9 @@ Signal  { "id": "s1", "projectId": "p1", "repoName": "api", "kind": "pr|issue|up
           // fork (absent si faux) : la PR vient d'un fork, elle ne se confie pas à un agent.
           // kind "upkeep" : un constat de la veille d'entretien, sans numéro ni URL, créé
           // directement "ready" avec decision "upgrade" ; review porte le plan de travail.
+          // kind "ecosystem" : un constat de la veille d'écosystème, sans numéro ni repoName,
+          // créé directement "ready" avec decision "watch" ; sourceId désigne sa source, url
+          // est celle de la source, author son libellé, review le plan de travail.
           // Une PR ou une issue repérée par la Vigie, avec l'analyse de l'agent. Persisté.
           // GET /api/state expose tous les signaux sauf dismissed et handled. Les closed ne
           // figurent ni dans la Vigie ni dans la boîte de réception : le kanban les range dans
@@ -285,7 +298,7 @@ WatchStatus { "checkedAt": "...", "checking": false, "errors": {"p1": "api: gh n
           // État du veilleur, jamais persisté. log : les 80 dernières lignes, la plus récente
           // en premier. current : la relecture en cours (une seule à la fois), null sinon.
 
-AnalysisProgress { "kind": "review|upkeep", "projectId": "p1", "repoName": "api", "signalId": "s4", "startedAt": "...", "phase": "diff|reading",
+AnalysisProgress { "kind": "review|upkeep|source", "projectId": "p1", "repoName": "api", "signalId": "s4", "startedAt": "...", "phase": "diff|reading",
                    "steps": ["Read · internal/watch.go"], "timeoutSec": 900 }
           // phase diff : lecture du diff via gh ; reading : l'agent lit. steps : les 12
           // derniers outils employés, le plus récent en dernier, chemins du dépôt relatifs.
@@ -338,6 +351,8 @@ WatchLogEntry { "at": "...", "kind": "list|analysis|error", "projectId": "p1", "
 | POST | `/api/watch/check` | | 202 (relève immédiate, en tâche de fond) |
 | POST | `/api/projects/{id}/upkeep` | | 202 : redemande la veille d'entretien du projet (remet `watch.upkeepAt` à null) et lance une relève ; 400 si la Vigie est coupée |
 | POST | `/api/projects/{id}/upkeep/stop` | | 202 : arrête la veille en cours du projet ; 409 si rien ne tourne |
+| POST | `/api/projects/{id}/sources` | `{kind, url, label}` | ProjectOut : ajoute une source de veille (voir « Veille d'écosystème »). 400 `"unknown source kind"`, `"the source url must be http(s)"`, `"the source needs a label"`, `"this source is already watched"` (même URL, casse ignorée) ou `"too many sources"` (12 par projet) |
+| DELETE | `/api/projects/{id}/sources/{sourceId}` | | ProjectOut : retire la source. Les constats qu'elle a produits restent : ils ont été jugés |
 | GET | `/api/projects/{id}/target-status` | | `{repos:[TargetStatus]}` : retard de la branche de destination locale sur `origin` (voir « Branche de destination en retard ») |
 | POST | `/api/projects/{id}/target-status/update` | | `{repos:[TargetStatus]}` : avance en fast-forward chaque destination en retard. **Aucune confirmation** : local, rien n'est poussé |
 | GET | `/api/projects/{id}/claude-sessions` | | `{sessions:[ClaudeSession]}` : les sessions Claude Code interactives lancées dans un dépôt du projet (voir « Sessions Claude Code ») |
@@ -531,12 +546,13 @@ La Vigie surveille les PR et issues GitHub des projets qui l'ont activée (`Proj
 - **Les PR sorties de Sillage ne sont pas relues.** Une PR dont la tête est la branche d'un chantier du projet (livrée ou adoptée, hors fork), ou dont l'URL est celle d'une branche de chantier, n'entre pas dans la Vigie et ses commentaires n'y relancent rien : le chantier la suit. De même une branche `sillage/ws-…` du compte `gh` de la machine, quand le chantier a été supprimé. Un signal déjà enregistré pour une telle PR passe `handled` (avec le `cardId`), ou `dismissed` sans chantier, à la relève suivante.
 - **La discussion est suivie.** La relève lit aussi les commentaires (et les revues d'une PR). Un message d'un tiers plus récent que `seenCommentAt` remet le signal en file, même classé (sauf `handled` ou en cours d'analyse), avec `newComments` ; l'analyste reçoit la discussion (encadrée `<untrusted>`) et son verdict précédent, et répond d'abord aux nouveaux messages. Les messages du compte `gh` de la machine (`gh api user`) et des robots (`[bot]`) ne relancent rien, mais mettent la discussion à jour. Dans le prompt, les messages de ce compte sont marqués comme ceux du mainteneur : dès qu'il en existe un, la relecture est une relecture de suivi (dire si chacun de ses derniers retours est traité, puis seulement ce qui bloque encore, sans revenir sur ce qu'il a tranché). La revue proposée est courte : cinq points au plus, les bloquants d'abord. `PATCH /api/signals/{id}` `{status:"queued"}` relance la relecture d'un signal prêt (bouton « Relire de nouveau » de la fiche). Un élément antérieur à `since` entre dans la Vigie s'il vient d'être commenté par un tiers. Un signal antérieur à ce suivi prend la discussion telle quelle au premier passage, sans relance.
 - **Veille d'entretien.** Une fois par semaine par projet surveillé (`watch.upkeepAt`), après les analyses, l'analyste lit chaque dépôt en lecture seule et rend au plus trois constats (`{"findings":[{"title","priority","verdict","details"}]}`) : version de langage ou de framework publiée mais non déclarée ou non testée, version minimale en fin de vie, CI dépréciée, contrainte qui bloque une majeure. Sillage lui fournit les cycles de vie publiés par **endoflife.date** (GET `https://endoflife.date/api/<produit>.json`, en cache un jour) pour les technologies repérées dans les manifestes (`composer.json`, `go.mod`, `package.json`, `pyproject.toml`…), parce qu'un modèle ignore ce qui est sorti après sa date de coupure. Chaque constat devient un signal `upkeep` ; un constat de même titre pour le même dépôt n'est jamais recréé, même classé. Comme un modèle reformule, l'analyste reçoit aussi les 40 derniers constats du dépôt avec leur sort (proposé, classé, pris en chantier, livré) et les chantiers en cours du projet, avec la consigne de ne pas y revenir sans fait nouveau ; un constat dont `sameAs` désigne un constat du même dépôt est écarté. Il lit la branche de destination (`Delivery.target`, sinon la branche par défaut) relue par `git fetch origin` et extraite dans un worktree jetable (`worktrees/.upkeep-<projectId>-<repo>/`), pas la branche extraite dans le dépôt ; repli sur le dépôt si l'extraction échoue. 10 minutes au plus par dépôt.
+- **Veille d'écosystème.** Un projet surveillé peut suivre jusqu'à 12 sources (`watch.sources`, voir `Source`). Une fois par jour et par source, après la veille d'entretien, Sillage fait le GET lui-même (rien du projet n'est envoyé), réduit la réponse en texte selon le genre, et compare son empreinte à `lastHash` : inchangée, aucun agent n'est lancé. La **première** relève d'une source enregistre l'empreinte sans analyser, sinon toute l'archive d'un blog remonterait d'un coup. Au changement, l'analyste lit le texte (tronqué à 12 000 caractères, encadré `<untrusted>`) dans le premier dépôt du projet et rend au plus deux constats, au même format que la veille d'entretien, avec la consigne de ne dire que ce que la publication change **pour ce projet** et de ne rien rendre sinon. Chaque constat devient un signal `ecosystem` (`decision: "watch"`, créé `ready`) ; un constat de même titre pour la même source n'est jamais recréé, même classé, et les constats déjà rendus sont passés à l'analyste. Au plus 3 sources analysées par relève, tous projets confondus ; 10 minutes au plus par source ; un projet sans dépôt n'est pas relevé. Une erreur de relève reste sur la source (`lastError`) et n'arrête pas les autres.
 - Analyse : mêmes garanties de lecture seule que le plan de tâches (allowlist figée pour claude, `--sandbox read-only` pour codex, fake simulé, aucun autre CLI). Le texte externe (titre, corps, labels, diff) est encadré de balises `<untrusted>` que le texte lui-même ne peut pas refermer, avec la consigne de le traiter comme une donnée. Réponse attendue : un objet JSON `{"decision","priority","verdict","review"}`, lu comme le plan (dernier objet exploitable). `review` est toujours en anglais, parce qu'il est destiné à GitHub ; `verdict` est en anglais si `settings.lang` vaut `en`, en français sinon.
 - Un signal en `analyzing` au redémarrage repasse en `queued`. Un projet dont la Vigie est coupée garde ses signaux en file sans les analyser.
 - Chaque relève et chaque analyse laisse une ligne au journal (`watch.log`), affiché dans l'onglet de configuration : une Vigie muette doit pouvoir dire ce qu'elle a lu et pourquoi elle l'a écarté. La date de la dernière vérification est dans l'infobulle du bouton qui la relance.
 - Les signaux actifs d'un projet sont des lignes de sa liste, dans le groupe de qui a la main (les agents pendant l'analyse, vous ensuite) ; pas de bloc à part.
 - Une PR hors fork porte « Confier à un agent » sur sa fiche : la création de tâche s'ouvre pré-remplie avec la revue, et le chantier travaille sur la branche de la PR (voir « Partir d'une pull request existante »).
-- Une issue ou un constat d'entretien se transforme de deux façons, sur la fiche : « Confier à un agent » (action principale) ouvre la création de tâche pré-remplie, et le signal passe `handled` à la création ; « En faire un chantier » crée une carte dont le contexte porte le constat (`POST /api/cards` avec `contextPrompt`), marque le signal `handled` avec ce `cardId`, puis ouvre la planification pour découper le travail. Aucun agent ne démarre sans validation.
+- Une issue, un constat d'entretien ou un constat de veille se transforme de deux façons, sur la fiche : « Confier à un agent » (action principale) ouvre la création de tâche pré-remplie, et le signal passe `handled` à la création ; « En faire un chantier » crée une carte dont le contexte porte le constat (`POST /api/cards` avec `contextPrompt`), marque le signal `handled` avec ce `cardId`, puis ouvre la planification pour découper le travail. Aucun agent ne démarre sans validation.
 - Notification système (API Notification du navigateur, contexte sécurisé, sur permission explicite) quand un signal passe à `ready` avec une priorité autre que `low`, sauf si l'onglet est visible sur l'écran de la Vigie.
 
 

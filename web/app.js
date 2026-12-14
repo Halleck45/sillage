@@ -674,10 +674,32 @@
       'vigie.kind.pr': 'PR',
       'vigie.kind.issue': 'Issue',
       'vigie.kind.upkeep': 'Suggestion',
-      'vigie.detail.kindUpkeep': 'Suggestion',
+      'vigie.kind.ecosystem': 'Veille',
+      'vigie.detail.kind.upkeep': 'Suggestion',
+      'vigie.detail.kind.ecosystem': 'Veille',
       'vigie.decision.upgrade': 'À considérer',
+      'vigie.decision.watch': 'À considérer',
       'vigie.detail.plan': 'Ce qu\'il faudrait faire',
       'vigie.detail.foundBy': 'Repéré par la veille d\'entretien {when}',
+      'vigie.detail.foundBySource': 'Repéré dans {source} {when}',
+      'vigie.detail.onSource': 'Ouvrir la source',
+      'vigie.sources.title': 'Sources suivies',
+      'vigie.sources.hint': 'Les publications que la Vigie relit pour ce projet : releases d\'une dépendance, flux d\'un blog, page d\'un concurrent. Un constat n\'arrive qu\'au changement.',
+      'vigie.sources.add': 'Suivre une source',
+      'vigie.sources.label': 'Nom',
+      'vigie.sources.labelPlaceholder': 'Symfony',
+      'vigie.sources.url': 'Adresse',
+      'vigie.sources.remove': 'Ne plus suivre',
+      'vigie.sources.never': 'jamais relevée',
+      'vigie.sources.checked': 'relevée {when}',
+      'vigie.sources.running': '{agent} lit ce que {source} a publié',
+      'vigie.sources.promptHeader': 'Veille sur {source} : {title}.',
+      'vigie.sources.kind.release': 'Releases GitHub',
+      'vigie.sources.kind.feed': 'Flux Atom ou RSS',
+      'vigie.sources.kind.page': 'Page web',
+      'vigie.log.source': '{source} relevée, nouveaux constats : {n}',
+      'vigie.log.sourceSeen': '{source} relevée, rien de neuf',
+      'vigie.log.sourceFailed': 'Relève de {source} impossible : {error}',
       'vigie.detail.discussion': 'La discussion sur GitHub',
       'vigie.newComments.one': '{n} nouveau commentaire',
       'vigie.newComments.other': '{n} nouveaux commentaires',
@@ -1684,10 +1706,32 @@
       'vigie.kind.pr': 'PR',
       'vigie.kind.issue': 'Issue',
       'vigie.kind.upkeep': 'Suggestion',
-      'vigie.detail.kindUpkeep': 'Suggestion',
+      'vigie.kind.ecosystem': 'Watch',
+      'vigie.detail.kind.upkeep': 'Suggestion',
+      'vigie.detail.kind.ecosystem': 'Watch',
       'vigie.decision.upgrade': 'Worth considering',
+      'vigie.decision.watch': 'Worth considering',
       'vigie.detail.plan': 'What to do',
       'vigie.detail.foundBy': 'Found by the upkeep check {when}',
+      'vigie.detail.foundBySource': 'Found in {source} {when}',
+      'vigie.detail.onSource': 'Open the source',
+      'vigie.sources.title': 'Watched sources',
+      'vigie.sources.hint': 'What the watch reads for this project: a dependency\'s releases, a blog feed, a competitor\'s page. A finding only arrives when something changes.',
+      'vigie.sources.add': 'Watch a source',
+      'vigie.sources.label': 'Name',
+      'vigie.sources.labelPlaceholder': 'Symfony',
+      'vigie.sources.url': 'Address',
+      'vigie.sources.remove': 'Stop watching',
+      'vigie.sources.never': 'never checked',
+      'vigie.sources.checked': 'checked {when}',
+      'vigie.sources.running': '{agent} is reading what {source} published',
+      'vigie.sources.promptHeader': 'Ecosystem watch on {source}: {title}.',
+      'vigie.sources.kind.release': 'GitHub releases',
+      'vigie.sources.kind.feed': 'Atom or RSS feed',
+      'vigie.sources.kind.page': 'Web page',
+      'vigie.log.source': '{source} checked, new findings: {n}',
+      'vigie.log.sourceSeen': '{source} checked, nothing new',
+      'vigie.log.sourceFailed': 'Could not check {source}: {error}',
       'vigie.detail.discussion': 'Discussion on GitHub',
       'vigie.newComments.one': '{n} new comment',
       'vigie.newComments.other': '{n} new comments',
@@ -3583,6 +3627,7 @@
   // constat d'entretien ne répète pas le dépôt quand le projet n'en a qu'un.
   function buildSignalRowHTML(s, project) {
     var ref = s.kind === 'upkeep' && project && project.repos.length < 2 ? '' : signalRefLinkHTML(s);
+    if (s.kind === 'ecosystem' && !s.author) ref = '';
     return '<article class="row signal-row' + (s.status === 'ready' && s.priority === 'low' ? ' signal-row-low' : '') + '" data-action="open-signal" data-signal-id="' + s.id + '">' +
       '<span class="signal-row-icon face face-kind" title="' + escapeHtml(t('vigie.kind.' + s.kind)) + '">' + signalKindIconHTML(s.kind) + '</span>' +
       '<div class="signal-row-text"><h3>' + escapeHtml(s.title) +
@@ -3674,8 +3719,50 @@
           (on ? '<span class="queue-sub vigie-upkeep" data-upkeep-live="' + p.id + '">' + upkeepLiveInnerHTML(p) + '</span>' : '') + '</span>' +
         agentHTML +
         '<button class="switch" role="switch" aria-checked="' + on + '" aria-label="' + label + '" title="' + escapeHtml(t(on ? 'vigie.unwatch' : 'vigie.watch')) + '" data-action="vigie-watch" data-project-id="' + p.id + '" data-enabled="' + (on ? '0' : '1') + '"></button>' +
-      '</div>';
+      '</div>' + (on ? buildSourcesHTML(p) : '');
     }).join('') + '</div>';
+  }
+
+  // Les sources d'un projet surveillé, sous sa ligne : ce que la Vigie va lire
+  // en dehors de la forge. Le formulaire reste ouvert, comme les champs d'un
+  // réglage : une source s'ajoute rarement, mais jamais à l'aveugle.
+  function buildSourcesHTML(p) {
+    var sources = (p.watch && p.watch.sources) || [];
+    var cur = state.watch && state.watch.current;
+    var rows = sources.map(function (src) {
+      var reading = cur && cur.kind === 'source' && cur.projectId === p.id;
+      var sub = src.lastError
+        ? '<span class="vigie-source-error" title="' + escapeHtml(src.lastError) + '">' + escapeHtml(src.lastError) + '</span>'
+        : '<span>' + escapeHtml(src.lastSeenAt ? t('vigie.sources.checked', { when: timeAgo(src.lastSeenAt) }) : t('vigie.sources.never')) + '</span>';
+      return '<div class="vigie-source' + (reading ? ' shimmer' : '') + '">' +
+        '<span class="vigie-source-text"><span class="vigie-source-label">' + escapeHtml(src.label) + '</span>' +
+          '<span class="vigie-source-sub">' + escapeHtml(t('vigie.sources.kind.' + src.kind)) + '<span class="sd-dot">·</span>' + sub + '</span></span>' +
+        '<a class="vigie-source-url mono" href="' + escapeHtml(src.url) + '" target="_blank" rel="noopener noreferrer" data-action="external">' + escapeHtml(shortUrl(src.url)) + '</a>' +
+        '<button class="btn-quiet" data-action="confirm-click" data-confirm-action="vigie-source-remove" data-project-id="' + p.id + '" data-source-id="' + escapeHtml(src.id) + '">' +
+          escapeHtml(t('vigie.sources.remove')) + '</button>' +
+      '</div>';
+    }).join('');
+    var kinds = ['release', 'feed', 'page'].map(function (k) {
+      return '<option value="' + k + '">' + escapeHtml(t('vigie.sources.kind.' + k)) + '</option>';
+    }).join('');
+    return '<div class="vigie-sources" data-project-id="' + p.id + '">' +
+      '<div class="vigie-sources-head"><span class="vigie-sources-title">' + escapeHtml(t('vigie.sources.title')) + '</span>' +
+        '<span class="vigie-sources-hint">' + escapeHtml(t('vigie.sources.hint')) + '</span></div>' +
+      rows +
+      '<div class="vigie-source-form">' +
+        '<select data-source-field="kind" aria-label="' + escapeHtml(t('vigie.sources.title')) + '">' + kinds + '</select>' +
+        '<input data-source-field="label" type="text" maxlength="80" placeholder="' + escapeHtml(t('vigie.sources.labelPlaceholder')) + '" aria-label="' + escapeHtml(t('vigie.sources.label')) + '">' +
+        '<input data-source-field="url" type="url" placeholder="https://" aria-label="' + escapeHtml(t('vigie.sources.url')) + '">' +
+        '<button class="btn-outline" data-action="vigie-source-add" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.sources.add')) + '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // shortUrl : l'hôte et le début du chemin, assez pour reconnaître une source
+  // sans que la ligne parte en largeur.
+  function shortUrl(url) {
+    var clean = String(url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+    return clean.length > 42 ? clean.slice(0, 41) + '…' : clean;
   }
 
 
@@ -3684,6 +3771,9 @@
   function signalKindIconHTML(kind) {
     var body = kind === 'upkeep'
       ? '<path d="M13.2 6.2A5.4 5.4 0 1 0 13.4 9"/><path d="M13.6 2.8v3.6H10"/><path d="M8 10.6V5.6M5.9 7.6L8 5.5l2.1 2.1"/>'
+      : kind === 'ecosystem'
+      // Une antenne : ce qui arrive du dehors, par opposition au dépôt.
+      ? '<path d="M8 13.5V8"/><circle cx="8" cy="6" r="1.6"/><path d="M4.6 9.4a4.8 4.8 0 0 1 0-6.8"/><path d="M11.4 2.6a4.8 4.8 0 0 1 0 6.8"/>'
       : kind === 'pr'
       ? '<circle cx="4.5" cy="3.5" r="1.7"/><circle cx="4.5" cy="12.5" r="1.7"/><circle cx="11.5" cy="12.5" r="1.7"/>' +
         '<path d="M4.5 5.2v5.6M11.5 10.8V7.2a2.2 2.2 0 0 0-2.2-2.2H7"/><path d="M8.6 3.3L6.9 5l1.7 1.7"/>'
@@ -3694,9 +3784,18 @@
   // La référence GitHub est toujours un lien : on doit pouvoir sauter à la PR
   // depuis n'importe où. data-action="external" l'empêche d'ouvrir aussi la
   // carte qui la contient.
-  // La référence courte d'un signal : dépôt#numéro, ou le dépôt seul pour un
-  // constat d'entretien, qui n'a pas de numéro sur la forge.
+  // signalFromForge : le signal est un élément de forge (PR ou issue). Les
+  // autres genres n'ont ni numéro, ni revue à poster, ni état à relire : ils
+  // arrivent déjà analysés et ne se relancent pas.
+  function signalFromForge(s) {
+    return s.kind === 'pr' || s.kind === 'issue';
+  }
+
+  // La référence courte d'un signal : dépôt#numéro, le dépôt seul pour un
+  // constat d'entretien, qui n'a pas de numéro sur la forge, et le nom de la
+  // source pour un constat de veille, qui ne vient d'aucun dépôt.
   function signalRefText(s) {
+    if (s.kind === 'ecosystem') return s.author || '';
     return s.kind === 'upkeep' ? s.repoName : s.repoName + '#' + s.number;
   }
 
@@ -3847,7 +3946,7 @@
   // 'github' : la décision se prend là-bas (merger, fermer) ; 'copy' : il y a
   // quelque chose à dire à l'auteur ; 'agent' : il y a du code à écrire.
   function signalPrimaryAction(s) {
-    if (s.kind === 'upkeep') return 'agent';
+    if (!signalFromForge(s)) return 'agent';
     if (s.decision === 'merge') return 'github';
     if (s.decision === 'close') return s.review ? 'copy' : 'github';
     if (s.kind === 'issue' && (s.decision === 'fix' || s.decision === 'feature' || !s.decision)) return 'agent';
@@ -3861,14 +3960,14 @@
     var actions = [];
     if (s.status === 'ready') {
       var primary = signalPrimaryAction(s);
-      var copy = s.review && s.kind !== 'upkeep' ? '<button class="' + (primary === 'copy' ? 'btn-primary' : 'btn-outline') + '" data-action="signal-copy" data-signal-id="' + s.id + '">' +
+      var copy = s.review && signalFromForge(s) ? '<button class="' + (primary === 'copy' ? 'btn-primary' : 'btn-outline') + '" data-action="signal-copy" data-signal-id="' + s.id + '">' +
         escapeHtml(t(s.kind === 'pr' ? 'vigie.copyReview' : 'vigie.copyReply')) + '</button>' : '';
       // Une PR se confie depuis sa fiche : l'agent travaille sur sa branche. Pas
       // celle d'un fork, où Sillage ne peut pas pousser.
-      var agent = s.kind === 'issue' || s.kind === 'upkeep' || (s.kind === 'pr' && !s.fork) ? '<button class="' + (primary === 'agent' ? 'btn-primary' : 'btn-outline') + '" data-action="signal-workstream" data-signal-id="' + s.id + '">' + escapeHtml(t('vigie.workstream')) + '</button>' : '';
+      var agent = s.kind === 'issue' || !signalFromForge(s) || (s.kind === 'pr' && !s.fork) ? '<button class="' + (primary === 'agent' ? 'btn-primary' : 'btn-outline') + '" data-action="signal-workstream" data-signal-id="' + s.id + '">' + escapeHtml(t('vigie.workstream')) + '</button>' : '';
       // Un travail plus large qu'une tâche : un chantier, que la planification
       // découpe. Seulement sur la fiche, la carte garde un seul bouton.
-      var toCard = (s.kind === 'issue' || s.kind === 'upkeep') && !compact ? '<button class="btn-outline" data-action="signal-card" data-signal-id="' + s.id + '" title="' + escapeHtml(t('vigie.toCardHint')) + '">' + escapeHtml(t('vigie.toCard')) + '</button>' : '';
+      var toCard = (s.kind === 'issue' || !signalFromForge(s)) && !compact ? '<button class="btn-outline" data-action="signal-card" data-signal-id="' + s.id + '" title="' + escapeHtml(t('vigie.toCardHint')) + '">' + escapeHtml(t('vigie.toCard')) + '</button>' : '';
       var gh = s.url ? '<a class="' + (primary === 'github' ? 'btn-primary' : 'btn-quiet') + '" href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer" data-action="external">' +
         escapeHtml(t(primary === 'github' ? 'vigie.githubAction.' + (s.decision || '') : 'vigie.openGithub')) + '</a>' : '';
       var first = primary === 'copy' ? copy : (primary === 'agent' ? agent : gh);
@@ -3884,7 +3983,7 @@
     }
     // Relire de nouveau : après une réponse sur GitHub, ou quand la revue
     // proposée date. Discret, à côté de Retirer.
-    if (!compact && s.status === 'ready' && s.kind !== 'upkeep') {
+    if (!compact && s.status === 'ready' && signalFromForge(s)) {
       actions.push('<button class="btn-quiet" data-action="signal-retry" data-signal-id="' + s.id + '">' + escapeHtml(t('vigie.reanalyze')) + '</button>');
     }
     if (!compact) {
@@ -3908,13 +4007,19 @@
     var analyst = project && project.watch && state.agentsById[project.watch.agentId];
     var labels = (s.labels || []).map(function (l) { return '<span class="signal-label">' + escapeHtml(l) + '</span>'; }).join('');
     var byline = [];
-    if (s.author) byline.push(t('vigie.by', { login: s.author }));
-    if (s.createdAt) byline.push(t(s.kind === 'upkeep' ? 'vigie.detail.foundBy' : 'vigie.detail.opened', { when: timeAgo(s.createdAt) }));
+    // Pour un constat de veille, l'auteur est le nom de la source : il est déjà
+    // dans la phrase qui suit, inutile de le répéter en tête.
+    if (s.author && s.kind !== 'ecosystem') byline.push(t('vigie.by', { login: s.author }));
+    if (s.createdAt) {
+      byline.push(s.kind === 'ecosystem'
+        ? t('vigie.detail.foundBySource', { source: s.author || '', when: timeAgo(s.createdAt) })
+        : t(s.kind === 'upkeep' ? 'vigie.detail.foundBy' : 'vigie.detail.opened', { when: timeAgo(s.createdAt) }));
+    }
 
     var reviewHTML = '';
     // Fermée sur la forge : la relecture reste lisible, pour mémoire.
     if (s.status === 'ready' || (s.status === 'closed' && s.analyzedAt)) {
-      var heading = t(s.kind === 'upkeep' ? 'vigie.detail.plan' : (s.kind === 'pr' ? 'vigie.detail.review' : 'vigie.detail.reply'));
+      var heading = t(!signalFromForge(s) ? 'vigie.detail.plan' : (s.kind === 'pr' ? 'vigie.detail.review' : 'vigie.detail.reply'));
       reviewHTML = '<section class="sd-section sd-review">' +
         '<div class="sd-section-head"><h2>' + escapeHtml(heading) + '</h2>' +
           // Copier se tient aussi près du texte, sauf quand c'est déjà l'action
@@ -3923,7 +4028,7 @@
         '</div>' +
         (s.review
           ? '<div class="msg-text sd-prose">' + renderMarkdown(s.review) + '</div>' +
-            (s.kind === 'upkeep' ? '' : '<div class="sd-note">' + escapeHtml(t(s.kind === 'pr' ? 'vigie.reviewNote' : 'vigie.replyNote')) + '</div>')
+            (!signalFromForge(s) ? '' : '<div class="sd-note">' + escapeHtml(t(s.kind === 'pr' ? 'vigie.reviewNote' : 'vigie.replyNote')) + '</div>')
           : '<div class="sd-empty">' + escapeHtml(t('vigie.detail.nothingToAdd')) + '</div>') +
       '</section>';
     } else if (s.status !== 'error' && s.status !== 'closed') {
@@ -3938,7 +4043,7 @@
           '<span class="sd-comment-when">' + escapeHtml(timeAgo(c.createdAt)) + '</span></div>' +
           '<div class="msg-text sd-prose">' + renderMarkdown(c.body || '') + '</div></div>';
       }).join('') + '</section>' : '';
-    var bodyHTML = s.kind === 'upkeep' ? '' : '<section class="sd-section sd-source">' +
+    var bodyHTML = !signalFromForge(s) ? '' : '<section class="sd-section sd-source">' +
       '<div class="sd-section-head"><h2>' + escapeHtml(t(s.kind === 'pr' ? 'vigie.detail.prBody' : 'vigie.detail.issueBody', { login: s.author || '?' })) + '</h2></div>' +
       (s.body ? '<div class="msg-text sd-prose">' + renderMarkdown(s.body) + '</div>' : '<div class="sd-empty">' + escapeHtml(t('vigie.detail.noBody')) + '</div>') +
     '</section>';
@@ -3965,8 +4070,8 @@
     var github = s.url
       ? '<a class="sd-github" href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer" data-action="external">' +
           '<span class="sd-github-icon">' + signalKindIconHTML(s.kind) + '</span>' +
-          '<span class="sd-github-text"><span class="sd-github-ref mono">' + escapeHtml(s.repoName) + '#' + s.number + '</span>' +
-          '<span class="sd-github-sub">' + escapeHtml(t('vigie.detail.onGithub')) + '</span></span>' +
+          '<span class="sd-github-text"><span class="sd-github-ref mono">' + escapeHtml(signalRefText(s)) + '</span>' +
+          '<span class="sd-github-sub">' + escapeHtml(t(s.kind === 'ecosystem' ? 'vigie.detail.onSource' : 'vigie.detail.onGithub')) + '</span></span>' +
           externalIconHTML() +
         '</a>'
       : '';
@@ -3977,7 +4082,7 @@
 
     return buildHeaderHTML() + '<div class="view-body"><div class="sd-page">' +
       '<header class="sd-head">' +
-        '<div class="sd-eyebrow">' + signalKindIconHTML(s.kind) + '<span>' + escapeHtml(t(s.kind === 'upkeep' ? 'vigie.detail.kindUpkeep' : (s.kind === 'pr' ? 'vigie.detail.kindPr' : 'vigie.detail.kindIssue'))) + '</span>' +
+        '<div class="sd-eyebrow">' + signalKindIconHTML(s.kind) + '<span>' + escapeHtml(t('vigie.detail.kind.' + s.kind)) + '</span>' +
           (project ? '<span class="sd-dot">·</span><span>' + escapeHtml(project.name) + '</span>' : '') + '</div>' +
         '<h1 class="sd-title">' + escapeHtml(s.title) + '</h1>' +
         '<div class="sd-byline">' + escapeHtml(byline.join(' · ')) + labels + '</div>' +
@@ -4012,7 +4117,15 @@
     var project = state.projectsById[e.projectId];
     var where = e.repoName + (project && project.name !== e.repoName ? ' (' + project.name + ')' : '');
     var kind = t('vigie.kind.' + e.item);
-    if (e.kind === 'error') return t('vigie.log.error', { repo: where, error: e.error });
+    if (e.kind === 'error') {
+      // Une source n'a pas de dépôt : son libellé est dans l'erreur même.
+      if (e.item === 'source') return t('vigie.log.sourceFailed', { source: project ? project.name : '', error: e.error });
+      return t('vigie.log.error', { repo: where, error: e.error });
+    }
+    if (e.kind === 'source') {
+      if (e.error) return t('vigie.log.sourceFailed', { source: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
+      return e.added ? t('vigie.log.source', { source: e.item, n: e.added }) : t('vigie.log.sourceSeen', { source: e.item });
+    }
     if (e.kind === 'upkeep') {
       return e.error ? t('vigie.log.upkeepFailed', { repo: where, error: e.error === 'stopped' ? t('vigie.stopped') : e.error }) : t('vigie.log.upkeep', { repo: where, n: e.added || 0 });
     }
@@ -4095,6 +4208,23 @@
       .catch(vigieFail);
   }
 
+  // addWatchSource lit les trois champs posés à côté du bouton : une source se
+  // saisit d'un bloc, et le serveur valide le genre et l'adresse.
+  function addWatchSource(el) {
+    var box = el.closest('.vigie-sources');
+    if (!box) return;
+    var field = function (name) {
+      var input = box.querySelector('[data-source-field="' + name + '"]');
+      return input ? input.value.trim() : '';
+    };
+    var body = { kind: field('kind'), label: field('label'), url: field('url') };
+    if (!body.label || !body.url) return;
+    state.vigieError = '';
+    api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/sources', { method: 'POST', body: body })
+      .then(function (p) { upsertProject(p); renderMain(); })
+      .catch(vigieFail);
+  }
+
   function vigieCheck() {
     state.vigieError = '';
     state.watch = Object.assign({}, state.watch || {}, { checking: true });
@@ -4133,10 +4263,18 @@
   // chaque tâche reçoit), le signal est marqué traité, puis la planification
   // s'ouvre pour découper le travail. Rien ne démarre sans que l'humain relise
   // et crée les tâches proposées.
+  // La première ligne de la consigne d'une tâche ou d'un chantier né d'un
+  // signal : de quoi il s'agit, et d'où ça vient.
+  function signalPromptHeader(s) {
+    if (s.kind === 'upkeep') return t('vigie.upkeep.promptHeader', { repo: s.repoName, title: s.title });
+    if (s.kind === 'ecosystem') return t('vigie.sources.promptHeader', { source: s.author || '', title: s.title });
+    return t('issues.promptHeader', { n: s.number, title: s.title });
+  }
+
   function signalToCard(id, el) {
     var s = findSignal(id);
     if (!s) return;
-    var ctx = [s.kind === 'upkeep' ? t('vigie.upkeep.promptHeader', { repo: s.repoName, title: s.title }) : t('issues.promptHeader', { n: s.number, title: s.title })];
+    var ctx = [signalPromptHeader(s)];
     if (s.url) ctx.push(s.url);
     if (s.verdict) ctx.push('', s.verdict);
     if (s.review) ctx.push('', s.review);
@@ -4160,8 +4298,8 @@
   function startWorkstreamFromSignal(id) {
     var s = findSignal(id);
     if (!s) return;
-    if (s.kind === 'upkeep') {
-      var up = [t('vigie.upkeep.promptHeader', { repo: s.repoName, title: s.title }), '', s.verdict];
+    if (!signalFromForge(s)) {
+      var up = [signalPromptHeader(s), '', s.verdict];
       if (s.review) up.push('', s.review);
       openNewTaskInProject(s.projectId, { title: s.title, prompt: up.join('\n'), repoName: s.repoName, waitsForTaskId: '' }, s.id);
       return;
@@ -4357,7 +4495,7 @@
     var urgent = [], ideas = [], analyzing = [];
     signals.forEach(function (sg) {
       if (signalLane(sg) === 'agents') analyzing.push(sg);
-      else if (sg.status === 'ready' && sg.kind === 'upkeep' && sg.priority !== 'high' || sg.priority === 'low') ideas.push(sg);
+      else if (sg.status === 'ready' && !signalFromForge(sg) && sg.priority !== 'high' || sg.priority === 'low') ideas.push(sg);
       else urgent.push(sg);
     });
     function cardRows(list) { return list.map(cardRowHTML).join(''); }
@@ -6096,8 +6234,8 @@
     return queueRowHTML({
       key: 'signal:' + s.id, attrs: 'data-action="open-signal" data-signal-id="' + s.id + '"', cls: 'queue-idea',
       icon: faceHTML(signalKindIconHTML(s.kind), 'face-kind'), title: s.title,
-      sub: (s.kind === 'upkeep' ? '' : '<span class="mono">' + escapeHtml(signalRefText(s)) + '</span> · ') + inlineCodeHTML(s.verdict),
-      state: '<span class="queue-state">' + escapeHtml(s.priority === 'high' ? t('vigie.high') : (s.kind === 'upkeep' ? '' : t('vigie.decision.' + (s.decision || 'fix')))) + '</span>',
+      sub: (!signalFromForge(s) ? '' : '<span class="mono">' + escapeHtml(signalRefText(s)) + '</span> · ') + inlineCodeHTML(s.verdict),
+      state: '<span class="queue-state">' + escapeHtml(s.priority === 'high' ? t('vigie.high') : (!signalFromForge(s) ? '' : t('vigie.decision.' + (s.decision || 'fix')))) + '</span>',
       when: timeAgo(s.createdAt)
     });
   }
@@ -11896,6 +12034,11 @@
       case 'vigie-upkeep': api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/upkeep', { method: 'POST' }).catch(vigieFail); break;
       case 'vigie-upkeep-stop': api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/upkeep/stop', { method: 'POST' }).catch(vigieFail); break;
       case 'vigie-watch': setProjectWatch(el.getAttribute('data-project-id'), el.getAttribute('data-enabled') === '1'); break;
+      case 'vigie-source-add': addWatchSource(el); break;
+      case 'vigie-source-remove':
+        api('/api/projects/' + encodeURIComponent(el.getAttribute('data-project-id')) + '/sources/' + encodeURIComponent(el.getAttribute('data-source-id')), { method: 'DELETE' })
+          .then(function () { renderMain(); }).catch(vigieFail);
+        break;
       case 'vigie-notify':
         if (canNotify()) Notification.requestPermission().then(function () { refreshVigie(); });
         break;

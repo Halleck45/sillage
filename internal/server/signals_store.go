@@ -136,6 +136,130 @@ func (s *Store) AddUpkeepSignalIfNew(sig Signal) (Signal, bool, error) {
 	return sig, true, nil
 }
 
+// AddSourceSignalIfNew enregistre un constat de veille d'écosystème, sauf s'il
+// existe déjà un constat de même titre pour la même source, quel que soit son
+// statut : un sujet classé ne revient pas à chaque publication.
+func (s *Store) AddSourceSignalIfNew(sig Signal) (Signal, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, existing := range s.Signals {
+		if existing.ProjectID == sig.ProjectID && existing.SourceID == sig.SourceID &&
+			existing.Kind == "ecosystem" && strings.EqualFold(strings.TrimSpace(existing.Title), strings.TrimSpace(sig.Title)) {
+			return existing, false, nil
+		}
+	}
+	s.NextSignalN++
+	sig.ID = fmt.Sprintf("s%d", s.NextSignalN)
+	sig.DetectedAt = time.Now().UTC()
+	s.Signals[sig.ID] = sig
+	if err := s.save(); err != nil {
+		return Signal{}, false, err
+	}
+	return sig, true, nil
+}
+
+// SourceSignals : les constats de veille d'écosystème d'un projet, quel que
+// soit leur statut, du plus récent au plus ancien.
+func (s *Store) SourceSignals(projectID string) []Signal {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []Signal
+	for _, sig := range s.Signals {
+		if sig.Kind == "ecosystem" && sig.ProjectID == projectID {
+			out = append(out, sig)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return idNum(out[i].ID) > idNum(out[j].ID) })
+	return out
+}
+
+// AddSource ajoute une source de veille au projet. Le genre et l'URL sont
+// validés ici : une source est saisie à la main, et une URL qui n'est pas en
+// http(s) n'a rien à faire dans une relève automatique.
+func (s *Store) AddSource(projectID, kind, url, label string) (Project, error) {
+	kind = strings.TrimSpace(kind)
+	url = strings.TrimSpace(url)
+	label = strings.TrimSpace(label)
+	if !sourceKinds[kind] {
+		return Project{}, fmt.Errorf("unknown source kind")
+	}
+	if !strings.HasPrefix(url, "http://") && !strings.HasPrefix(url, "https://") {
+		return Project{}, fmt.Errorf("the source url must be http(s)")
+	}
+	if label == "" {
+		return Project{}, fmt.Errorf("the source needs a label")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok {
+		return Project{}, fmt.Errorf("project not found")
+	}
+	if len(p.Watch.Sources) >= sourcesMax {
+		return Project{}, fmt.Errorf("too many sources")
+	}
+	for _, existing := range p.Watch.Sources {
+		if strings.EqualFold(existing.URL, url) {
+			return Project{}, fmt.Errorf("this source is already watched")
+		}
+	}
+	s.NextSourceN++
+	p.Watch.Sources = append(p.Watch.Sources, Source{
+		ID: fmt.Sprintf("src%d", s.NextSourceN), Kind: kind, URL: url, Label: truncate(label, 80),
+	})
+	s.Projects[projectID] = p
+	if err := s.save(); err != nil {
+		return Project{}, err
+	}
+	return p, nil
+}
+
+// RemoveSource retire une source. Les constats qu'elle a produits restent :
+// ils ont été jugés, et les effacer ferait revenir les sujets déjà classés.
+func (s *Store) RemoveSource(projectID, sourceID string) (Project, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok {
+		return Project{}, fmt.Errorf("project not found")
+	}
+	kept := make([]Source, 0, len(p.Watch.Sources))
+	for _, src := range p.Watch.Sources {
+		if src.ID != sourceID {
+			kept = append(kept, src)
+		}
+	}
+	if len(kept) == len(p.Watch.Sources) {
+		return Project{}, fmt.Errorf("source not found")
+	}
+	p.Watch.Sources = kept
+	s.Projects[projectID] = p
+	if err := s.save(); err != nil {
+		return Project{}, err
+	}
+	return p, nil
+}
+
+// UpdateSource modifie l'état de relève d'une source (empreinte, date,
+// erreur). Une source disparue entre deux relèves n'est pas une erreur.
+func (s *Store) UpdateSource(projectID, sourceID string, fn func(*Source)) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.Projects[projectID]
+	if !ok {
+		return fmt.Errorf("project not found")
+	}
+	for i := range p.Watch.Sources {
+		if p.Watch.Sources[i].ID != sourceID {
+			continue
+		}
+		fn(&p.Watch.Sources[i])
+		s.Projects[projectID] = p
+		return s.save()
+	}
+	return fmt.Errorf("source not found")
+}
+
 // UpkeepSignals : les constats d'entretien d'un dépôt, quel que soit leur
 // statut, du plus récent au plus ancien.
 func (s *Store) UpkeepSignals(projectID, repoName string) []Signal {

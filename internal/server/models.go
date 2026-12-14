@@ -133,6 +133,32 @@ type Watch struct {
 	// UpkeepAt : la dernière veille d'entretien (voir upkeep.go), nil si
 	// jamais faite ou redemandée.
 	UpkeepAt *time.Time `json:"upkeepAt"`
+	// Sources : les sources de veille d'écosystème (voir sources.go). Vide par
+	// défaut : la Vigie ne lit rien d'autre que la forge tant qu'on ne lui a
+	// pas dit quoi suivre.
+	Sources []Source `json:"sources,omitempty"`
+}
+
+// Source est une publication suivie par la veille d'écosystème : les releases
+// d'une dépendance, le flux d'un blog, la page de tarifs d'un concurrent.
+// Sillage fait la relève lui-même (un GET), compare l'empreinte du contenu, et
+// ne dérange l'analyste qu'au changement : c'est la discipline de
+// SeenCommentAt appliquée au web (voir docs/SPEC-VEILLE.md).
+type Source struct {
+	ID string `json:"id"`
+	// Kind décide comment la réponse est réduite en texte :
+	// "release" (JSON de l'API GitHub), "feed" (Atom ou RSS), "page" (HTML).
+	Kind  string `json:"kind"`
+	URL   string `json:"url"`
+	Label string `json:"label"`
+	// LastHash : l'empreinte du dernier contenu relevé. Tant qu'elle ne change
+	// pas, rien n'est analysé, quel que soit le nombre de relèves.
+	LastHash string `json:"lastHash,omitempty"`
+	// LastSeenAt : la dernière relève aboutie, nil tant qu'il n'y en a aucune.
+	LastSeenAt *time.Time `json:"lastSeenAt,omitempty"`
+	// LastError : l'erreur de la dernière relève, vide si elle a abouti. Une
+	// source muette doit pouvoir dire pourquoi.
+	LastError string `json:"lastError,omitempty"`
 }
 
 // Factory règle ce que la fabrique fait sans qu'on le lui demande, projet par
@@ -181,10 +207,13 @@ type Night struct {
 // qu'en a faite l'agent. Verdict et Review restent sur la machine : Sillage
 // n'écrit jamais rien sur la forge (voir watch.go).
 type Signal struct {
-	ID        string   `json:"id"`
-	ProjectID string   `json:"projectId"`
-	RepoName  string   `json:"repoName"`
-	Kind      string   `json:"kind"` // "pr" | "issue"
+	ID        string `json:"id"`
+	ProjectID string `json:"projectId"`
+	RepoName  string `json:"repoName"`
+	// Kind : "pr" | "issue" (forge), "upkeep" (veille d'entretien, upkeep.go),
+	// "ecosystem" (veille d'écosystème, sources.go). Les genres hors forge
+	// n'ont pas de Number ni d'URL d'élément.
+	Kind      string   `json:"kind"`
 	Number    int      `json:"number"`
 	Title     string   `json:"title"`
 	URL       string   `json:"url"`
@@ -195,6 +224,11 @@ type Signal struct {
 	// Fork : la PR vient d'un fork. Sillage ne peut pas pousser sur sa branche,
 	// elle ne se confie donc pas à un agent.
 	Fork bool `json:"fork,omitempty"`
+
+	// SourceID : la source de veille d'où vient le constat (Kind "ecosystem"),
+	// vide pour les autres genres. Sert au dédoublonnage et à dire d'où ça
+	// sort dans la fiche.
+	SourceID string `json:"sourceId,omitempty"`
 
 	DetectedAt time.Time `json:"detectedAt"`
 	// Status : "queued" | "analyzing" | "ready" | "error" | "dismissed" | "handled"
@@ -256,7 +290,8 @@ type WatchStatus struct {
 // dit pas si l'agent avance ou s'il est planté.
 type AnalysisProgress struct {
 	// Kind : "review" (un signal) | "upkeep" (veille d'entretien d'un dépôt,
-	// SignalID vide).
+	// SignalID vide) | "source" (veille d'écosystème, SignalID et RepoName
+	// vides).
 	Kind      string    `json:"kind"`
 	ProjectID string    `json:"projectId"`
 	RepoName  string    `json:"repoName"`
@@ -275,7 +310,11 @@ type AnalysisProgress struct {
 //     Added = nouveaux signaux, Older = trop anciens (avant From), Drafts =
 //     brouillons écartés, Known = déjà vus.
 //   - "analysis" : une analyse terminée (Error vide) ou échouée.
-//   - "error" : la lecture de la forge a échoué.
+//   - "upkeep" : une veille d'entretien de dépôt, Added = constats rendus.
+//   - "source" : une source de veille relevée, Item = son libellé, Added =
+//     constats rendus. Sans Added ni Error : une première relève, qui
+//     enregistre l'empreinte sans analyser.
+//   - "error" : la lecture de la forge ou d'une source a échoué.
 type WatchLogEntry struct {
 	At         time.Time `json:"at"`
 	Kind       string    `json:"kind"`

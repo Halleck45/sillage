@@ -2442,6 +2442,26 @@ a.btn-primary, a.btn-quiet { display: inline-flex; align-items: center; text-dec
 .vigie-upkeep .btn-quiet { font-size: 12.5px; }
 .vigie-upkeep-last { color: var(--muted-2); }
 
+/* Les sources d'un projet surveillé : un bloc en retrait sous sa ligne, sans
+   cadre. C'est un réglage, pas une liste de travail. */
+.vigie-sources { margin: 0 0 10px 34px; padding: 2px 0 0; font-size: 12.5px; }
+.vigie-sources-head { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 6px; }
+.vigie-sources-title { font-weight: 600; color: var(--text-2); }
+.vigie-sources-hint { color: var(--muted-3); line-height: 1.45; }
+.vigie-source { display: flex; align-items: center; gap: 10px; min-height: 30px; border-top: 1px solid var(--border-2); }
+.vigie-source-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.vigie-source-label { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vigie-source-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-3); }
+.vigie-source-error { color: var(--red); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vigie-source-url { font-size: 12px; color: var(--muted-3); text-decoration: none; }
+.vigie-source-url:hover { color: var(--accent); }
+.vigie-source .btn-quiet { font-size: 12.5px; }
+.vigie-source-form { display: flex; align-items: center; gap: 8px; padding: 8px 0 0; flex-wrap: wrap; }
+.vigie-source-form select { width: auto; height: 30px; margin: 0; padding: 0 8px; font-size: 12.5px; }
+.vigie-source-form input { height: 30px; margin: 0; font-size: 12.5px; }
+.vigie-source-form input[data-source-field="label"] { width: 150px; flex: none; }
+.vigie-source-form input[data-source-field="url"] { flex: 1; min-width: 180px; }
+
 /* ---------- Matière : une toile, un panneau ---------- */
 
 /* Deux plans, pas trois. La toile est un neutre froid, presque blanc, uni, sans tache ni

@@ -160,6 +160,8 @@ type watcher struct {
 	viewer string
 	// eol : les cycles de vie publiés (endoflife.date), remplaçable en test.
 	eol eolFetcher
+	// source : la relève d'une source de veille, remplaçable en test.
+	source sourceFetcher
 	// fetch : git fetch de la branche relue par la veille d'entretien.
 	fetch func(repoPath, target string) error
 	// cancel arrête la relecture en cours (Current), nil sinon.
@@ -178,6 +180,7 @@ func newWatcher() *watcher {
 		state:  ghItemState,
 		whoami: ghViewer,
 		eol:    fetchEOL,
+		source: fetchSource,
 		fetch:  FetchTarget,
 	}
 }
@@ -227,6 +230,12 @@ func (w *watcher) eolTool() eolFetcher {
 	return w.eol
 }
 
+func (w *watcher) sourceTool() sourceFetcher {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.source
+}
+
 // stopUpkeep arrête la veille d'entretien en cours du projet.
 func (w *watcher) stopUpkeep(projectID string) bool {
 	w.mu.Lock()
@@ -271,6 +280,15 @@ func (s *Server) publishWatch() {
 
 func (s *Server) publishSignal(sig Signal) {
 	s.hub.Publish(Event{Name: "signal", Data: sig})
+}
+
+// publishProjectByID republie le projet après un changement de son réglage de
+// veille (l'état des sources vit dans Project.Watch, que l'écran de réglage
+// affiche).
+func (s *Server) publishProjectByID(projectID string) {
+	if p, ok := s.store.GetProject(projectID); ok {
+		s.runner.publishProject(projectOut(p))
+	}
 }
 
 // startWatcher lance la relève périodique. Elle tourne toujours, mais ne fait
@@ -354,8 +372,10 @@ func (s *Server) watchOnce(ctx context.Context) {
 
 	s.analyzeQueued(ctx)
 	// La veille d'entretien passe après les PR et issues : quelqu'un attend
-	// une réponse là, personne ici.
+	// une réponse là, personne ici. La veille d'écosystème passe en dernier,
+	// pour la même raison, et parce qu'elle ne rend souvent rien.
 	s.upkeepDue(ctx)
+	s.sourcesDue(ctx)
 }
 
 // pollProject relève les PR et issues des dépôts GitHub d'un projet. Retourne
