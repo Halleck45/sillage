@@ -2048,10 +2048,11 @@ func conflictRebasePrompt(branch string, conflicts []string) string {
 // l'aperçu de livraison (ouverture de la vue chantier, puis rafraîchissement
 // périodique côté frontend).
 //
-// Quatre garde-fous, dans cet ordre : aucun agent en cours pour la tâche, son
+// Cinq garde-fous, dans cet ordre : aucun agent en cours pour la tâche, son
 // worktree propre (du travail non commité ne serait par définition pas fusionné
 // et serait perdu de vue) et resté sur la branche de la tâche (sinon c'est une
-// branche abandonnée qui serait constatée fusionnée), et sa branche
+// branche abandonnée qui serait constatée fusionnée), aucune réouverture
+// humaine sans travail de l'agent depuis (Task.Reopened), et sa branche
 // effectivement contenue dans celle du chantier. Aucune écriture git : la fusion a déjà eu lieu, on ne fait que
 // constater. Ne remet donc jamais le chantier en « non livré ».
 func (s *Server) autoAcceptMergedTasks(card Card) bool {
@@ -2071,6 +2072,11 @@ func (s *Server) autoAcceptMergedTasks(card Card) bool {
 			continue
 		}
 		if !IsWorktreeClean(task.WorktreeDir) || !IsOnBranch(task.WorktreeDir, task.Branch) {
+			continue
+		}
+		// Rouverte par un humain et pas retravaillée depuis : sa branche est
+		// contenue parce qu'elle avait été acceptée, pas fusionnée à la main.
+		if task.Reopened {
 			continue
 		}
 		if !IsBranchMergedInto(cb.WorktreeDir, task.Branch, cb.Branch) {

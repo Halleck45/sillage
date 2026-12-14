@@ -1337,6 +1337,67 @@ func TestAutoAcceptBranchMergedByHand(t *testing.T) {
 	}
 }
 
+// TestReopenedTaskIsNotAutoAccepted : rouvrir une tâche acceptée la remet en
+// revue, alors que sa branche reste contenue dans celle du chantier. La lecture
+// de l'aperçu de livraison ne doit pas y voir une fusion faite à la main, même
+// après un rebase qui déplace sa pointe ; un nouveau passage de l'agent lève
+// la protection.
+func TestReopenedTaskIsNotAutoAccepted(t *testing.T) {
+	f := newDeliveryFixture(t, Delivery{Mode: "pr"})
+
+	taskID, cb := f.addTask(t, "Rouverte", "rouverte.txt", "contenu\n")
+	if w := f.accept(t, taskID); w.Code != http.StatusOK {
+		t.Fatalf("accept: %d %s", w.Code, w.Body.String())
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/", nil)
+	req.SetPathValue("id", taskID)
+	w := httptest.NewRecorder()
+	f.srv.handleReopen(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("reopen: %d %s", w.Code, w.Body.String())
+	}
+
+	if prev := f.delivery(t); prev.Counts.Accepted != 0 {
+		t.Fatalf("une tâche rouverte ne doit pas être réacceptée : %+v", prev.Counts)
+	}
+	task, _ := f.srv.store.GetTask(taskID)
+	if task.Status != "review" || !task.Reopened {
+		t.Fatalf("attendu review rouverte, reçu %q reopened=%v", task.Status, task.Reopened)
+	}
+
+	// Une tâche sœur acceptée fait avancer le chantier, et le rebase déplace
+	// la pointe de la tâche rouverte : toujours rien à constater.
+	sibling, _ := f.addTask(t, "Sœur", "soeur.txt", "sœur\n")
+	if w := f.accept(t, sibling); w.Code != http.StatusOK {
+		t.Fatalf("accept sœur: %d %s", w.Code, w.Body.String())
+	}
+	if task, _ := f.srv.store.GetTask(taskID); task.Status != "review" {
+		t.Fatalf("la tâche rouverte doit rester en revue après le rebase, reçu %q", task.Status)
+	}
+	f.delivery(t)
+	if task, _ := f.srv.store.GetTask(taskID); task.Status != "review" {
+		t.Fatalf("la tâche rouverte ne doit pas être réacceptée après un rebase, reçu %q", task.Status)
+	}
+	for _, m := range f.srv.store.GetMessages(taskID) {
+		if strings.HasPrefix(m.Text, "[auto-accepted:"+cb.Branch) {
+			t.Fatalf("aucun marqueur d'acceptation automatique attendu : %+v", m)
+		}
+	}
+
+	// L'agent retravaille : la protection tombe, et une fusion faite à la
+	// main se constate de nouveau.
+	if _, err := f.srv.store.UpdateTask(taskID, func(tk *Task) { tk.Status = "running"; tk.Reopened = false }); err != nil {
+		t.Fatalf("UpdateTask: %v", err)
+	}
+	if _, err := f.srv.store.UpdateTask(taskID, func(tk *Task) { tk.Status = "review" }); err != nil {
+		t.Fatalf("UpdateTask: %v", err)
+	}
+	if prev := f.delivery(t); prev.Counts.Accepted != 2 {
+		t.Fatalf("une tâche retravaillée et contenue redevient constatable : %+v", prev.Counts)
+	}
+}
+
 // TestAcceptLegacyTaskCreatesWorkstreamBranch : une tâche créée avant les
 // branches de chantier (aucune `branches` sur la carte, branche partie de
 // `main`) reste acceptable : la branche du chantier est créée à la volée et le
