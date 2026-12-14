@@ -329,6 +329,10 @@
       'behind.rebasePrompt.other': 'Ta branche a {n} commits de retard sur {base}. Rebase-la dessus, règle les conflits éventuels, puis relance les vérifications du projet.',
       'action.cancelTask': 'Annuler la tâche',
       'action.cancelTaskConfirm': 'Confirmer l\'annulation ?',
+      'task.rename': 'Renommer la tâche',
+      'task.titleLabel': 'Titre de la tâche',
+      'task.renameHint': 'La branche et le worktree gardent leur nom d\'origine.',
+      'task.errorSaveFailed': 'Erreur lors de l\'enregistrement.',
       'task.delete': 'Supprimer la tâche',
       'task.deleteConfirm': 'Confirmer la suppression ?',
       'task.restart': 'Repartir de zéro',
@@ -1339,6 +1343,10 @@
       'behind.rebasePrompt.other': 'Your branch is {n} commits behind {base}. Rebase onto it, settle any conflicts, then run the project checks again.',
       'action.cancelTask': 'Cancel the task',
       'action.cancelTaskConfirm': 'Confirm cancellation?',
+      'task.rename': 'Rename the task',
+      'task.titleLabel': 'Task title',
+      'task.renameHint': 'The branch and the worktree keep their original name.',
+      'task.errorSaveFailed': 'Failed to save.',
       'task.delete': 'Delete the task',
       'task.deleteConfirm': 'Confirm deletion?',
       'task.restart': 'Start over',
@@ -4258,6 +4266,11 @@
       items = '<button class="card-menu-item" data-action="move-card" data-card-id="' + c.id + '" data-column="' + target + '">' +
         escapeHtml(t('cardMenu.moveTo', { column: t(target === 'done' ? 'lane.shipped' : 'lane.next') })) + '</button>';
     }
+    // Un mauvais titre se voit depuis la liste, pas depuis la page du
+    // chantier : le renommage part du même « ⋯ » que le rangement, plutôt que
+    // d'obliger à ouvrir le chantier pour trouver le crayon.
+    items += '<button class="card-menu-item" data-action="open-edit-card" data-card-id="' + c.id + '">' +
+      escapeHtml(t('workstream.editTooltip')) + '</button>';
     if (c.archivedAt || !cardUnfinished(c.id)) items += archiveMenuItemHTML(c);
     var more = escapeHtml(t('cardMenu.more'));
     return queueRowHTML({
@@ -6871,6 +6884,7 @@
     var menuHTML = '<div class="detail-menu-wrap">' +
       '<button class="icon-btn" data-action="toggle-task-menu" title="' + escapeHtml(t('task.moreActions')) + '" aria-label="' + escapeHtml(t('task.moreActions')) + '">⋯</button>' +
       '<div class="card-menu detail-menu hidden" data-task-menu="' + task.id + '">' +
+        '<button class="card-menu-item" data-action="open-rename-task" data-task-id="' + task.id + '">' + escapeHtml(t('task.rename')) + '</button>' +
         restartItemHTML +
         '<button class="card-menu-item card-menu-item-danger" data-action="confirm-click" data-confirm-key="' + deleteTaskKey + '" data-confirm-action="task-delete" data-confirm-id="' + task.id + '" data-default-label="' + escapeHtml(t('task.delete')) + '" data-confirm-label="' + escapeHtml(t('task.deleteConfirm')) + '">' + escapeHtml(deleteTaskLabel) + '</button>' +
       '</div>' +
@@ -9923,8 +9937,8 @@
       '<button class="btn-green" data-action="submit-card-edit" data-card-id="' + card.id + '">' + escapeHtml(t('common.save')) + '</button></div>' +
       '</div>';
   }
-  function openEditCardModal() {
-    var card = state.cardsById[state.cardId];
+  function openEditCardModal(cardId) {
+    var card = state.cardsById[cardId || state.cardId];
     if (!card) return;
     openModal(buildCardEditModalHTML(card));
     focusById('card-edit-title');
@@ -9957,6 +9971,45 @@
         errEl.textContent = (e instanceof ApiError && e.message) || t('errors.deleteCardFailed');
         errEl.classList.remove('hidden');
       }
+    });
+  }
+
+  // Renommage d'une tâche : une question, un champ. La branche et le worktree,
+  // dérivés du titre à la création, ne suivent pas (voir Store.RenameTask), et
+  // le détail affiche la branche sous le titre : la note le dit plutôt que de
+  // laisser découvrir l'écart.
+
+  function buildTaskRenameModalHTML(task) {
+    return '<div class="modal modal-sm">' +
+      '<div class="modal-head"><span class="modal-title">' + escapeHtml(t('task.rename')) + '</span><button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
+      '<div class="modal-label">' + escapeHtml(t('task.titleLabel')) + '</div>' +
+      '<input id="task-rename-title" class="modal-input" value="' + escapeHtml(task.title) + '">' +
+      '<div class="modal-note">' + escapeHtml(t('task.renameHint')) + '</div>' +
+      '<div id="task-rename-error" class="modal-error hidden"></div>' +
+      '<div class="modal-foot"><button class="btn-green" data-action="submit-task-rename" data-task-id="' + task.id + '">' + escapeHtml(t('common.save')) + '</button></div>' +
+      '</div>';
+  }
+  function openRenameTaskModal(taskId) {
+    var task = state.tasksById[taskId];
+    if (!task) return;
+    openModal(buildTaskRenameModalHTML(task));
+    focusById('task-rename-title');
+  }
+  function submitTaskRename(taskId) {
+    var title = document.getElementById('task-rename-title').value.trim();
+    var errEl = document.getElementById('task-rename-error');
+    if (!title) { errEl.textContent = t('newTask.errorTitleRequired'); errEl.classList.remove('hidden'); return; }
+    api('/api/tasks/' + taskId, { method: 'PATCH', body: { title: title } }).then(function (task) {
+      upsertTask(task);
+      closeModal();
+      // Mêmes retouches ciblées que le SSE « task » (voir onTaskEvent) : un
+      // renderMain reconstruirait le conteneur des messages du fil ouvert.
+      refreshTaskListAndFilters();
+      if (state.taskId === task.id) patchDetailHead(task.id);
+      renderSidebar();
+    }).catch(function (e) {
+      errEl.textContent = (e instanceof ApiError && e.message) || t('task.errorSaveFailed');
+      errEl.classList.remove('hidden');
     });
   }
 
@@ -11974,8 +12027,10 @@
       case 'open-edit-project': openEditProjectModal(el.getAttribute('data-project-tab') || 'general'); break;
       case 'set-project-tab': setProjectTab(el.getAttribute('data-project-tab')); break;
       case 'submit-project-edit': submitProjectEdit(el.getAttribute('data-project-id')); break;
-      case 'open-edit-card': openEditCardModal(); break;
+      case 'open-edit-card': openEditCardModal(el.getAttribute('data-card-id')); break;
       case 'submit-card-edit': submitCardEdit(el.getAttribute('data-card-id')); break;
+      case 'open-rename-task': openRenameTaskModal(el.getAttribute('data-task-id')); break;
+      case 'submit-task-rename': submitTaskRename(el.getAttribute('data-task-id')); break;
       case 'add-repo-row': addRepoRow(); break;
       case 'remove-repo-row': removeRepoRow(parseInt(el.getAttribute('data-index'), 10)); break;
       case 'add-link-row': addLinkRow(); break;
