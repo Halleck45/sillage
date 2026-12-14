@@ -710,8 +710,15 @@ type Task struct {
 	// AcceptedBase est la pointe de la branche du chantier juste avant la
 	// dernière acceptation de la tâche (fast-forward, sans merge commit) : la
 	// base de son diff une fois acceptée (TaskDiffBase).
-	AcceptedBase string      `json:"acceptedBase,omitempty"`
-	Review       *TaskReview `json:"review"`
+	AcceptedBase string `json:"acceptedBase,omitempty"`
+	// Reopened dit qu'un humain a rouvert la tâche et que son agent n'a pas
+	// retravaillé depuis. Son travail reste contenu dans la branche du chantier
+	// parce qu'il avait été accepté : autoAcceptMergedTasks ne doit pas y voir
+	// une fusion faite à la main et défaire la réouverture. Ni la pointe de la
+	// branche ni les compteurs ne suffisent à le dire, un rebase après
+	// l'acceptation d'une tâche sœur déplace l'une sans relire les autres.
+	Reopened bool        `json:"reopened,omitempty"`
+	Review   *TaskReview `json:"review"`
 	// ReviewerID est l'agent relecteur (binôme, voir peer.go), vide sans
 	// relecture automatique. Peer est l'état de sa relecture.
 	ReviewerID string      `json:"reviewerId,omitempty"`

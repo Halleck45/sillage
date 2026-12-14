@@ -23,7 +23,7 @@ import (
 // les champs exportés du Store sont sérialisés tels quels, une version qui ne
 // connaît pas un champ le fait disparaître du fichier à sa première
 // sauvegarde, en silence (voir ErrStateTooNew).
-const stateFormatVersion = 23
+const stateFormatVersion = 24
 
 // agentSeedVersion tracks one-time additions to the built-in agent profiles.
 // Unlike checking for an ID at every startup, this lets users delete a seeded
@@ -2293,7 +2293,7 @@ func (s *Store) AcceptTask(id string) (Task, error) {
 	default:
 		return Task{}, fmt.Errorf("only a task in review can be accepted")
 	}
-	return s.UpdateTask(id, func(t *Task) { t.Status = "accepted"; t.Unread = false })
+	return s.UpdateTask(id, func(t *Task) { t.Status = "accepted"; t.Unread = false; t.Reopened = false })
 }
 
 // CancelTask marque une tâche "cancelled" (refusée). Autorisé depuis
@@ -2326,7 +2326,7 @@ func (s *Store) ReopenTask(id string) (Task, error) {
 	default:
 		return Task{}, fmt.Errorf("only an accepted or refused task can be reopened")
 	}
-	return s.UpdateTask(id, func(t *Task) { t.Status = "review" })
+	return s.UpdateTask(id, func(t *Task) { t.Status = "review"; t.Reopened = true })
 }
 
 // ReassignTask change l'agent assigné à une tâche. Refusé si la tâche est en

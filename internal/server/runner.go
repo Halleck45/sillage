@@ -231,7 +231,7 @@ func (r *Runner) Start(taskID string, initial bool, text string, atts ...Attachm
 	// plus rien (voir check.go).
 	r.CancelCheck(taskID)
 
-	task, err := r.store.UpdateTask(taskID, func(t *Task) { t.Status = "running"; t.LiveActivity = nil })
+	task, err := r.store.UpdateTask(taskID, func(t *Task) { t.Status = "running"; t.LiveActivity = nil; t.Reopened = false })
 	if err != nil {
 		return err
 	}
@@ -316,6 +316,7 @@ func (r *Runner) startQueued(taskID, text string) {
 		if started = t.Status == "review" || t.Status == "running"; started {
 			t.Status = "running"
 			t.LiveActivity = nil
+			t.Reopened = false
 		}
 	})
 	if err != nil || !started {
