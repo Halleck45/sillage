@@ -135,6 +135,7 @@ func TestAddMonitorValidates(t *testing.T) {
 		{Monitor{Kind: "sentry", Org: "acme", BaseURL: "ftp://x"}, "url non http"},
 		{Monitor{Kind: "cloudwatch", Region: "eu-west-3; rm -rf /"}, "région non alphanumérique"},
 		{Monitor{Kind: "cloudwatch", Profile: "--debug"}, "profil qui se fait passer pour un drapeau"},
+		{Monitor{Kind: "cloudwatch", PreCmd: strings.Repeat("x", monitorCmdMax+1)}, "enveloppe trop longue"},
 	} {
 		if _, err := store.AddMonitor(p.ID, bad.m); err == nil {
 			t.Fatalf("un moniteur %s doit être refusé", bad.why)
@@ -149,7 +150,7 @@ func TestAddMonitorValidates(t *testing.T) {
 	if _, err := store.AddMonitor(p.ID, Monitor{Kind: "cloudwatch", Region: "eu-west-3"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.AddMonitor(p.ID, Monitor{Kind: "uptimerobot"}); err != nil {
+	if _, err := store.AddMonitor(p.ID, Monitor{Kind: "uptimerobot", PreCmd: "echo nope"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := store.AddMonitor(p.ID, addSentry); err == nil {
@@ -175,7 +176,9 @@ func TestAddMonitorValidates(t *testing.T) {
 	}
 	// Les champs d'un autre genre sont nettoyés : un seuil n'a pas de sens
 	// pour une alarme, une organisation Sentry non plus.
-	if cw.MinEvents != 0 || cw.Org != "" || ur.Region != "" {
+	// L'enveloppe de shell est réservée à CloudWatch : un jeton suffit aux
+	// deux autres, et leur en donner une ouvrirait une porte pour rien.
+	if cw.MinEvents != 0 || cw.Org != "" || ur.Region != "" || ur.PreCmd != "" {
 		t.Fatalf("les champs hors genre doivent être vidés : %+v %+v", cw, ur)
 	}
 	if _, err := store.RemoveMonitor(p.ID, "mon-inconnu"); err == nil {

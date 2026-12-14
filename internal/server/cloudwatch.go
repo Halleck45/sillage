@@ -20,6 +20,18 @@ package server
 // shell (exec.Command sans `sh -c`), et region/profile sont validés à la saisie
 // (safeAWSToken) pour qu'une valeur ne puisse pas se faire passer pour un
 // drapeau.
+//
+// **L'enveloppe, pour un accès isolé.** Un profil nommé ne suffit pas partout :
+// aws-vault, un rôle assumé, un conteneur ou un bastion demandent de poser des
+// identifiants avant l'appel, parfois de nettoyer après, souvent d'envelopper
+// la commande elle-même. D'où `Monitor.PreCmd`, `Monitor.AwsCmd` et
+// `Monitor.PostCmd` : quand l'un des trois est réglé, la relève passe par
+// `sh -c` (cloudwatchScript), le pre et le post écrivent sur stderr pour que
+// stdout ne porte que le JSON, et le code de sortie reste celui de l'appel aws.
+// La garantie de lecture seule change alors de nature : elle ne vient plus de
+// la forme de la commande, mais de ce que l'utilisateur a écrit, comme pour la
+// commande de vérification d'un projet. Les trois champs restent vides par
+// défaut, et le chemin sans shell est celui qui sert dans ce cas.
 
 import (
 	"bytes"
@@ -68,11 +80,38 @@ type awsAlarm struct {
 // listCloudWatchAlarms rend les alarmes en état ALARM. Le jeton est ignoré :
 // CloudWatch n'en a pas, ses identifiants sont ceux du CLI.
 func listCloudWatchAlarms(ctx context.Context, m Monitor, _ string) ([]prodItem, error) {
-	if _, err := exec.LookPath("aws"); err != nil {
-		return nil, errors.New("aws not found in PATH")
+	wrapped := m.PreCmd != "" || m.AwsCmd != "" || m.PostCmd != ""
+	if !wrapped {
+		if _, err := exec.LookPath("aws"); err != nil {
+			return nil, errors.New("aws not found in PATH")
+		}
 	}
 	ctx, cancel := context.WithTimeout(ctx, cloudwatchTimeout)
 	defer cancel()
+	args := cloudwatchArgs(m)
+	var cmd *exec.Cmd
+	if wrapped {
+		cmd = exec.CommandContext(ctx, "sh", "-c", cloudwatchScript(m, args))
+	} else {
+		cmd = exec.CommandContext(ctx, "aws", args...)
+	}
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	// Le CLI ouvre un pager par défaut sur certaines configurations, ce qui
+	// bloquerait la lecture jusqu'au timeout.
+	cmd.Env = append(cmd.Environ(), "AWS_PAGER=")
+	if err := cmd.Run(); err != nil {
+		if ctx.Err() != nil {
+			return nil, errors.New("the aws cli did not answer in time")
+		}
+		return nil, fmt.Errorf("the aws cli failed: %s", truncate(lastLine(stderr.String()), 160))
+	}
+	return parseCloudWatchAlarms(stdout.Bytes())
+}
+
+// cloudwatchArgs : la commande, toujours la même, construite ici et nulle part
+// ailleurs.
+func cloudwatchArgs(m Monitor) []string {
 	args := []string{"cloudwatch", "describe-alarms",
 		"--state-value", "ALARM",
 		"--max-items", fmt.Sprint(cloudwatchMaxItems),
@@ -87,19 +126,45 @@ func listCloudWatchAlarms(ctx context.Context, m Monitor, _ string) ([]prodItem,
 	if m.Profile != "" {
 		args = append(args, "--profile", m.Profile)
 	}
-	cmd := exec.CommandContext(ctx, "aws", args...)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	// Le CLI ouvre un pager par défaut sur certaines configurations, ce qui
-	// bloquerait la lecture jusqu'au timeout.
-	cmd.Env = append(cmd.Environ(), "AWS_PAGER=")
-	if err := cmd.Run(); err != nil {
-		if ctx.Err() != nil {
-			return nil, errors.New("the aws cli did not answer in time")
-		}
-		return nil, fmt.Errorf("the aws cli failed: %s", truncate(lastLine(stderr.String()), 160))
+	return args
+}
+
+// cloudwatchScript écrit le script lancé par `sh -c` quand le moniteur a une
+// enveloppe. Trois règles le tiennent :
+//   - le pre et le post sont groupés et redirigés vers stderr, sinon un `echo`
+//     dans l'un d'eux casserait le JSON lu sur stdout ;
+//   - un pre en échec arrête tout : relever sans identifiants rendrait une
+//     erreur d'authentification difficile à lire ;
+//   - le code de sortie rendu est celui de l'appel aws, pas celui du post, pour
+//     qu'un nettoyage bavard ne fasse pas passer une relève saine pour un échec.
+//
+// D'où une asymétrie voulue : le pre est un groupe d'accolades, parce que ce
+// qu'il exporte doit valoir pour l'appel qui suit, alors que le post est un
+// sous-shell, parce qu'un `exit` dedans (un `aws sso logout` qui finit mal)
+// sortirait sinon du script avant qu'il rende le code de la relève.
+//
+// Les arguments sont quotés un par un (`shellQuote`, claude_sessions.go) : ils
+// viennent d'ici, mais `scope` vient de la saisie et traverse un shell.
+func cloudwatchScript(m Monitor, args []string) string {
+	quoted := make([]string, 0, len(args))
+	for _, a := range args {
+		quoted = append(quoted, shellQuote(a))
 	}
-	return parseCloudWatchAlarms(stdout.Bytes())
+	awsCmd := strings.TrimSpace(m.AwsCmd)
+	if awsCmd == "" {
+		awsCmd = "aws"
+	}
+	var b strings.Builder
+	if pre := strings.TrimSpace(m.PreCmd); pre != "" {
+		b.WriteString("{ " + pre + "\n} >&2 || exit 1\n")
+	}
+	b.WriteString(awsCmd + " " + strings.Join(quoted, " ") + "\n")
+	if post := strings.TrimSpace(m.PostCmd); post != "" {
+		b.WriteString("__sillage_rc=$?\n")
+		b.WriteString("( " + post + "\n) >&2 || true\n")
+		b.WriteString("exit $__sillage_rc\n")
+	}
+	return b.String()
 }
 
 // parseCloudWatchAlarms normalise les trois tableaux de la réponse. Une alarme

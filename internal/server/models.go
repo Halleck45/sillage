@@ -210,6 +210,23 @@ type Monitor struct {
 	// défaut). CloudWatch seulement.
 	Region  string `json:"region,omitempty"`
 	Profile string `json:"profile,omitempty"`
+	// PreCmd, AwsCmd, PostCmd : l'enveloppe de l'appel aws, CloudWatch
+	// seulement, pour un accès qui ne se résume pas à un profil (aws-vault,
+	// SSO, rôle assumé, conteneur, bastion). PreCmd tourne avant et PostCmd
+	// après, dans le **même shell** que la relève : ce que PreCmd exporte vaut
+	// pour l'appel qui suit, et PostCmd s'exécute même si la relève a échoué.
+	// AwsCmd tient lieu du mot `aws` (par exemple `aws-vault exec prod -- aws`
+	// ou `docker exec awsbox aws`) ; vide = `aws` trouvé dans le PATH.
+	//
+	// Ces trois champs sont du shell écrit par l'utilisateur : dès que l'un
+	// d'eux est réglé, la relève n'est plus en lecture seule « par
+	// construction » (voir cloudwatch.go), elle l'est sous la responsabilité de
+	// qui l'a écrit, exactement comme Project.CheckCmd. C'est la raison pour
+	// laquelle ils ne sont pas offerts aux deux autres genres, qui n'en ont
+	// aucun besoin : un jeton suffit.
+	PreCmd  string `json:"preCmd,omitempty"`
+	AwsCmd  string `json:"awsCmd,omitempty"`
+	PostCmd string `json:"postCmd,omitempty"`
 	// MinEvents : seuil d'occurrences sur 24 h sous lequel une erreur n'est pas
 	// remontée. 0 : tout remonte. Sentry seulement : une alarme et une panne
 	// n'ont pas de compteur d'occurrences.

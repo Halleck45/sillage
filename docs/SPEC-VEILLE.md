@@ -141,6 +141,15 @@ Les écarts assumés au premier jet, décidés à l'implémentation (lots 3 et 8
   installée et déjà configurée sur la machine d'un développeur, exactement comme `gh`. Un seul
   verbe est appelé, `describe-alarms`, avec une liste d'arguments écrite en dur et sans shell :
   l'appel est en lecture par construction, pas par confiance.
+- **Un profil nommé ne suffit pas partout, d'où l'enveloppe.** Les accès AWS sérieux sont isolés :
+  aws-vault, un rôle assumé, une session SSO, un conteneur, un bastion. Aucun ne se décrit par un
+  `--profile`. Le moniteur CloudWatch porte donc trois commandes facultatives : `PreCmd` avant
+  (dans le même shell, pour que ce qu'elle exporte vaille pour l'appel), `AwsCmd` à la place du mot
+  `aws` (`aws-vault exec prod -- aws`, `docker exec awsbox aws`), `PostCmd` après, même en cas
+  d'échec. C'est l'utilisateur qui les écrit, donc la garantie de lecture seule change de nature
+  dès qu'une est réglée : elle ne tient plus à la forme de la commande mais à son auteur, comme
+  pour `Project.CheckCmd`, que Sillage lance déjà sans l'examiner. Le choix inverse (ne rien offrir
+  et imposer un profil) aurait simplement rendu le connecteur inutilisable là où il sert le plus.
 - **UptimeRobot en v2, pas en v3.** Le schéma OpenAPI de la v3 déclare `status: {}`, sans type ni
   énumération : rien n'y dit comment « en panne » est encodé. La v2 documente `2` up, `8` seems
   down, `9` down. Même règle que pour les mesures locales : une lecture fausse vaut moins que pas

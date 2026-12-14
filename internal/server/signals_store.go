@@ -362,6 +362,9 @@ func (s *Store) AddMonitor(projectID string, m Monitor) (Project, error) {
 	m.BaseURL = strings.TrimSpace(m.BaseURL)
 	m.Region = strings.TrimSpace(m.Region)
 	m.Profile = strings.TrimSpace(m.Profile)
+	m.PreCmd = strings.TrimSpace(m.PreCmd)
+	m.AwsCmd = strings.TrimSpace(m.AwsCmd)
+	m.PostCmd = strings.TrimSpace(m.PostCmd)
 	m.Label = strings.TrimSpace(m.Label)
 	if !monitorKinds[m.Kind] {
 		return Project{}, fmt.Errorf("unknown monitor kind")
@@ -385,6 +388,14 @@ func (s *Store) AddMonitor(projectID string, m Monitor) (Project, error) {
 	}
 	if m.Kind != "cloudwatch" {
 		m.Region, m.Profile = "", ""
+		// L'enveloppe est du shell : les deux autres genres n'en ont aucun
+		// usage (un jeton suffit), donc ils ne la portent pas.
+		m.PreCmd, m.AwsCmd, m.PostCmd = "", "", ""
+	}
+	// Une enveloppe est une ou deux lignes de shell. Au-delà, ce n'est plus un
+	// réglage de connecteur mais un script, et un script vit dans un fichier.
+	if len(m.PreCmd) > monitorCmdMax || len(m.AwsCmd) > monitorCmdMax || len(m.PostCmd) > monitorCmdMax {
+		return Project{}, fmt.Errorf("the aws commands are too long")
 	}
 	if m.Kind != "sentry" {
 		m.Org, m.BaseURL = "", ""

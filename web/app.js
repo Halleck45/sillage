@@ -763,7 +763,7 @@
       'vigie.monitors.add': 'Brancher',
       'vigie.monitors.remove': 'Retirer',
       'vigie.monitors.hint.sentry': 'Les erreurs non résolues de votre organisation Sentry. Lancez le serveur avec SILLAGE_SENTRY_TOKEN.',
-      'vigie.monitors.hint.cloudwatch': 'Les alarmes AWS en état ALARM, lues par la commande aws déjà installée et configurée sur cette machine.',
+      'vigie.monitors.hint.cloudwatch': 'Les alarmes AWS en état ALARM, lues par la commande aws de cette machine. Si votre accès est isolé, la commande avant pose les identifiants et la commande aws peut être enveloppée.',
       'vigie.monitors.hint.uptimerobot': 'Vos moniteurs en panne. Lancez le serveur avec SILLAGE_UPTIMEROBOT_KEY.',
       'vigie.monitors.notReady.sentry': 'jeton absent (SILLAGE_SENTRY_TOKEN)',
       'vigie.monitors.notReady.cloudwatch': 'commande aws absente du PATH',
@@ -786,6 +786,15 @@
       'vigie.monitors.profile': 'Profil (facultatif)',
       'vigie.monitors.profilePlaceholder': 'default',
       'vigie.monitors.profileHint': 'un profil de ~/.aws/config',
+      'vigie.monitors.preCmd': 'Commande avant',
+      'vigie.monitors.preCmdPlaceholder': 'eval "$(aws-vault export --format=env prod)"',
+      'vigie.monitors.preCmdHint': 'lancée juste avant la relève, dans le même shell : ce qu\'elle exporte vaut pour l\'appel aws',
+      'vigie.monitors.awsCmd': 'Commande aws',
+      'vigie.monitors.awsCmdPlaceholder': 'docker exec awsbox aws',
+      'vigie.monitors.awsCmdHint': 'ce qui tient lieu de « aws », pour un accès isolé (conteneur, bastion, aws-vault)',
+      'vigie.monitors.postCmd': 'Commande après',
+      'vigie.monitors.postCmdPlaceholder': 'aws sso logout',
+      'vigie.monitors.postCmdHint': 'lancée après la relève, même si elle a échoué',
       'vigie.incidents.promptHeader': 'Erreur en production ({ref}) : {title}.',
       'vigie.log.incident': '{org} relevée, nouvelles erreurs : {n}',
       'vigie.log.incidentSeen': '{org} relevée, rien de neuf',
@@ -1897,7 +1906,7 @@
       'vigie.monitors.add': 'Connect',
       'vigie.monitors.remove': 'Remove',
       'vigie.monitors.hint.sentry': 'The unresolved errors of your Sentry organization. Start the server with SILLAGE_SENTRY_TOKEN.',
-      'vigie.monitors.hint.cloudwatch': 'AWS alarms in the ALARM state, read through the aws command already installed and configured on this machine.',
+      'vigie.monitors.hint.cloudwatch': 'AWS alarms in the ALARM state, read through this machine\'s aws command. If your access is isolated, the command before sets the credentials and the aws command itself can be wrapped.',
       'vigie.monitors.hint.uptimerobot': 'Your monitors that are down. Start the server with SILLAGE_UPTIMEROBOT_KEY.',
       'vigie.monitors.notReady.sentry': 'no token (SILLAGE_SENTRY_TOKEN)',
       'vigie.monitors.notReady.cloudwatch': 'aws command not found in PATH',
@@ -1920,6 +1929,15 @@
       'vigie.monitors.profile': 'Profile (optional)',
       'vigie.monitors.profilePlaceholder': 'default',
       'vigie.monitors.profileHint': 'a profile from ~/.aws/config',
+      'vigie.monitors.preCmd': 'Command before',
+      'vigie.monitors.preCmdPlaceholder': 'eval "$(aws-vault export --format=env prod)"',
+      'vigie.monitors.preCmdHint': 'run right before the check, in the same shell: what it exports applies to the aws call',
+      'vigie.monitors.awsCmd': 'aws command',
+      'vigie.monitors.awsCmdPlaceholder': 'docker exec awsbox aws',
+      'vigie.monitors.awsCmdHint': 'what stands in for "aws", for an isolated access (container, bastion, aws-vault)',
+      'vigie.monitors.postCmd': 'Command after',
+      'vigie.monitors.postCmdPlaceholder': 'aws sso logout',
+      'vigie.monitors.postCmdHint': 'run after the check, even if it failed',
       'vigie.incidents.promptHeader': 'Production error ({ref}): {title}.',
       'vigie.log.incident': '{org} checked, new errors: {n}',
       'vigie.log.incidentSeen': '{org} checked, nothing new',
@@ -4038,7 +4056,7 @@
   // « Région AWS » ferait un formulaire dont les trois quarts ne servent pas.
   var MONITOR_FIELDS = {
     sentry: ['org', 'scope', 'baseUrl', 'minEvents'],
-    cloudwatch: ['region', 'profile', 'scope'],
+    cloudwatch: ['region', 'profile', 'scope', 'preCmd', 'awsCmd', 'postCmd'],
     uptimerobot: []
   };
 
@@ -4058,7 +4076,9 @@
       // Ce qui manque sur la machine se dit sur la ligne du moniteur
       // concerné, pas en bas du bloc : avec trois genres, « jeton absent »
       // sans dire lequel ne sert à rien.
-      if (ready[m.kind] === false) {
+      // Un moniteur à enveloppe ne passe pas par l'aws du PATH : dire qu'il
+      // manque serait faux, c'est le conteneur ou le bastion qui l'a.
+      if (ready[m.kind] === false && !monitorIsWrapped(m)) {
         sub += '<span class="sd-dot">·</span><span class="vigie-source-error">' +
           escapeHtml(t('vigie.monitors.notReady.' + m.kind)) + '</span>';
       }
@@ -4099,10 +4119,13 @@
           ' aria-label="' + escapeHtml(t('vigie.incidents.minEvents')) + '" title="' + escapeHtml(t('vigie.incidents.minEventsHint')) + '">';
       }
       var type = f === 'baseUrl' ? 'url' : 'text';
+      // Une commande d'enveloppe est plus longue qu'un identifiant, et le
+      // serveur en accepte 300 caractères (monitorCmdMax).
+      var max = f === 'preCmd' || f === 'awsCmd' || f === 'postCmd' ? 300 : 120;
       // `scope` ne veut pas dire la même chose d'un genre à l'autre (un projet
       // Sentry, un préfixe d'alarme CloudWatch) : son libellé suit le genre.
       var key = f === 'scope' ? kind + 'Scope' : f;
-      return '<input data-monitor-field="' + f + '" type="' + type + '" maxlength="120"' +
+      return '<input data-monitor-field="' + f + '" type="' + type + '" maxlength="' + max + '"' +
         ' placeholder="' + escapeHtml(t('vigie.monitors.' + key + 'Placeholder')) + '"' +
         ' aria-label="' + escapeHtml(t('vigie.monitors.' + key)) + '"' +
         ' title="' + escapeHtml(t('vigie.monitors.' + key + 'Hint')) + '">';
@@ -4113,6 +4136,10 @@
       '<button class="btn-outline" data-action="vigie-monitor-add" data-project-id="' + p.id + '">' + escapeHtml(t('vigie.monitors.add')) + '</button>' +
     '</div>' +
       '<div class="vigie-sources-hint">' + escapeHtml(t('vigie.monitors.hint.' + kind)) + '</div>';
+  }
+
+  function monitorIsWrapped(m) {
+    return !!(m.preCmd || m.awsCmd || m.postCmd);
   }
 
   // monitorScopeText : ce qui, à droite de la ligne, dit sur quoi porte le
@@ -4721,7 +4748,8 @@
     };
     var body = {
       kind: field('kind'), org: field('org'), scope: field('scope'), baseUrl: field('baseUrl'),
-      region: field('region'), profile: field('profile'), minEvents: parseInt(field('minEvents'), 10) || 0
+      region: field('region'), profile: field('profile'), minEvents: parseInt(field('minEvents'), 10) || 0,
+      preCmd: field('preCmd'), awsCmd: field('awsCmd'), postCmd: field('postCmd')
     };
     if (!body.kind) return;
     state.vigieError = '';

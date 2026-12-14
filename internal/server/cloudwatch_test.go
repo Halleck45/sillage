@@ -1,6 +1,9 @@
 package server
 
 import (
+	"context"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -80,5 +83,85 @@ func TestParseCloudWatchAlarmsFixture(t *testing.T) {
 	}
 	if _, err := parseCloudWatchAlarms([]byte(`pas du json`)); err == nil {
 		t.Fatal("une réponse illisible doit remonter une erreur")
+	}
+}
+
+// L'enveloppe d'un accès isolé : le script doit garder stdout pour le seul
+// JSON, s'arrêter si les identifiants ne se posent pas, et rendre le code de
+// sortie de l'appel aws, pas celui du nettoyage.
+func TestCloudWatchScriptShape(t *testing.T) {
+	m := Monitor{Kind: "cloudwatch", Scope: "prod-", Region: "eu-west-3",
+		PreCmd: `eval "$(aws-vault export --format=env prod)"`, PostCmd: "echo fini"}
+	script := cloudwatchScript(m, cloudwatchArgs(m))
+	if !strings.Contains(script, "} >&2 || exit 1") {
+		t.Fatalf("un pre en échec doit arrêter la relève : %s", script)
+	}
+	// Le post est un sous-shell, le pre un groupe d'accolades : voir
+	// cloudwatchScript, l'asymétrie est le cœur du script.
+	if !strings.Contains(script, ") >&2 || true") {
+		t.Fatalf("un post ne doit ni polluer stdout ni faire échouer la relève : %s", script)
+	}
+	if !strings.Contains(script, "{ eval") {
+		t.Fatalf("ce que le pre exporte doit valoir pour l'appel qui suit : %s", script)
+	}
+	if !strings.Contains(script, "exit $__sillage_rc") {
+		t.Fatalf("le code de sortie doit être celui de l'appel aws : %s", script)
+	}
+	if !strings.Contains(script, "\naws 'cloudwatch' 'describe-alarms'") {
+		t.Fatalf("sans awsCmd, le mot aws reste : %s", script)
+	}
+	if !strings.Contains(script, "'--alarm-name-prefix' 'prod-'") {
+		t.Fatalf("les arguments doivent être quotés un par un : %s", script)
+	}
+	// Une apostrophe dans le préfixe d'alarme ne doit pas pouvoir fermer la
+	// chaîne : c'est la seule valeur de la saisie qui traverse le shell.
+	hostile := Monitor{Kind: "cloudwatch", Scope: `a'; touch /tmp/pwned; '`, PreCmd: "true"}
+	if out := cloudwatchScript(hostile, cloudwatchArgs(hostile)); !strings.Contains(out, `'\''`) {
+		t.Fatalf("le préfixe doit rester une valeur : %s", out)
+	}
+}
+
+// La relève complète avec enveloppe, lancée pour de vrai : un faux aws rend la
+// fixture, le pre et le post laissent une trace, et le JSON remonte intact.
+func TestCloudWatchEnvelopeRuns(t *testing.T) {
+	dir := t.TempDir()
+	fakeAWS := filepath.Join(dir, "fake-aws")
+	body := "#!/bin/sh\nprintf '%s' " + shellQuote(cloudwatchFixture) + "\n"
+	if err := os.WriteFile(fakeAWS, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	pre := filepath.Join(dir, "pre.txt")
+	post := filepath.Join(dir, "post.txt")
+	m := Monitor{Kind: "cloudwatch",
+		PreCmd:  "echo pose > " + shellQuote(pre),
+		AwsCmd:  shellQuote(fakeAWS),
+		PostCmd: "echo nettoie > " + shellQuote(post),
+	}
+	got, err := listCloudWatchAlarms(context.Background(), m, "")
+	if err != nil {
+		t.Fatalf("relève en échec : %v", err)
+	}
+	if len(got) != 3 {
+		t.Fatalf("les trois alarmes de la fixture attendues, reçu %d : %+v", len(got), got)
+	}
+	if _, err := os.Stat(pre); err != nil {
+		t.Fatalf("la commande d'avant n'a pas tourné : %v", err)
+	}
+	if _, err := os.Stat(post); err != nil {
+		t.Fatalf("la commande d'après n'a pas tourné : %v", err)
+	}
+	// Un pre en échec arrête tout : relever sans identifiants ne rendrait
+	// qu'une erreur d'authentification illisible.
+	broken := m
+	broken.PreCmd = "exit 3"
+	if _, err := listCloudWatchAlarms(context.Background(), broken, ""); err == nil {
+		t.Fatal("un pre en échec doit faire échouer la relève")
+	}
+	// Un post bavard et en échec ne fait pas passer une relève saine pour un
+	// échec : seul le code de l'appel aws compte.
+	noisy := m
+	noisy.PostCmd = "echo bruit; exit 7"
+	if _, err := listCloudWatchAlarms(context.Background(), noisy, ""); err != nil {
+		t.Fatalf("un post en échec ne doit pas casser la relève : %v", err)
 	}
 }

@@ -67,6 +67,8 @@ const (
 	sentryDefaultBaseURL = "https://sentry.io"
 	// monitorsMax : moniteurs de production par projet.
 	monitorsMax = 6
+	// monitorCmdMax : longueur d'une commande d'enveloppe CloudWatch.
+	monitorCmdMax = 300
 )
 
 // monitorKinds : les genres acceptés, et donc ce que AddMonitor valide.

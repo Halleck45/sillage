@@ -2454,6 +2454,13 @@ a.btn-primary, a.btn-quiet { display: inline-flex; align-items: center; text-dec
 .vigie-source-form input[data-monitor-field="profile"] { width: 130px; flex: none; }
 .vigie-source-form input[data-monitor-field="baseUrl"] { flex: 1; min-width: 150px; }
 .vigie-source-form input[data-monitor-field="minEvents"] { width: 70px; flex: none; }
+/* L'enveloppe d'un accès AWS isolé : ce sont des commandes, elles se relisent
+   en entier, donc elles prennent une ligne chacune et la police du code. */
+.vigie-source-form input[data-monitor-field="preCmd"],
+.vigie-source-form input[data-monitor-field="awsCmd"],
+.vigie-source-form input[data-monitor-field="postCmd"] {
+  flex: 1 0 100%; min-width: 0; font-family: var(--font-mono); font-size: 12px;
+}
 /* Une source privée : le nom de la variable d'environnement, jamais sa valeur.
    Assez large pour lire SILLAGE_QUELQUE_CHOSE_TOKEN d'un coup d'œil. */
 .vigie-source-form input[data-source-field="tokenEnv"] { width: 200px; flex: none; }
