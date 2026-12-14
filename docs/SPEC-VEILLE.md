@@ -3,8 +3,8 @@
 Spec de fournée. `docs/SPEC-API.md` §« Vigie » est le contrat courant et fait foi sur les détails.
 Ce document porte le « pourquoi », le modèle commun aux nouvelles sources et la trace des pistes
 écartées (§9). Les lots 1 (§3.1, la veille d'écosystème), 2 (§3.5, la conformité), 3 (§3.2, les
-erreurs de production), 4 (§3.3, la mémoire des décisions) et 5 (§3.4, les mesures locales) sont
-implémentés ; seul l'état du portefeuille (§3.6) ne l'est pas.
+erreurs de production), 4 (§3.3, la mémoire des décisions), 5 (§3.4, les mesures locales) et 6
+(§3.6, l'état du portefeuille) sont implémentés, chacun avec les écarts notés dans sa section.
 
 ## 1. Le problème
 
@@ -206,6 +206,13 @@ souvent l'information : trois phrases, ce qui a bougé, ce qui dérive, la déci
 
 Le texte remplace la phrase calculée quand il existe et n'a pas plus d'un jour. Il ne s'empile pas :
 un seul texte vivant par espace, le précédent est écrasé.
+
+Écart assumé à l'implémentation (lot 6) : **l'agent ne lit rien**. Il reçoit un relevé que Sillage
+construit depuis son propre état (chantiers livrables, tâches en revue, tâches immobiles depuis
+quatre jours ou plus, agents au travail, constats prioritaires) et n'a qu'à écrire les trois
+phrases. Lui laisser explorer les dépôts pour « lire le réel » coûterait un agent long chaque jour
+et par espace, pour une information que Sillage a déjà. L'âge de ce qui ne bouge pas, lui, est
+calculé et passé explicitement : c'est exactement ce qu'aucun compteur de l'accueil ne sait dire.
 
 ## 4. MCP : ce qu'on en fait, ce qu'on n'en fait pas
 

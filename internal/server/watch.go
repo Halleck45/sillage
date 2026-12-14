@@ -389,6 +389,9 @@ func (s *Server) watchOnce(ctx context.Context) {
 	// Les mesures locales en dernier : un fichier qui concentre le travail le
 	// fera encore à la relève suivante.
 	s.metricsDue(ctx)
+	// L'état du portefeuille se nourrit de tout ce qui précède : il passe donc
+	// après, pour parler de ce que la relève vient de trouver.
+	s.pulseDue(ctx)
 }
 
 // pollProject relève les PR et issues des dépôts GitHub d'un projet. Retourne

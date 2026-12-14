@@ -745,6 +745,8 @@
       'vigie.log.metric': '{file} mesuré, un constat',
       'vigie.log.metricFine': '{file} mesuré, rien à en faire',
       'vigie.log.metricFailed': 'Lecture de {file} impossible : {error}',
+      'vigie.log.pulse': 'État du portefeuille écrit pour {space}',
+      'vigie.log.pulseFailed': 'État du portefeuille de {space} impossible : {error}',
       'vigie.detail.discussion': 'La discussion sur GitHub',
       'vigie.newComments.one': '{n} nouveau commentaire',
       'vigie.newComments.other': '{n} nouveaux commentaires',
@@ -1822,6 +1824,8 @@
       'vigie.log.metric': '{file} measured, one finding',
       'vigie.log.metricFine': '{file} measured, nothing to do',
       'vigie.log.metricFailed': 'Could not read {file}: {error}',
+      'vigie.log.pulse': 'Portfolio state written for {space}',
+      'vigie.log.pulseFailed': 'Could not write the portfolio state for {space}: {error}',
       'vigie.detail.discussion': 'Discussion on GitHub',
       'vigie.newComments.one': '{n} new comment',
       'vigie.newComments.other': '{n} new comments',
@@ -2221,6 +2225,7 @@
     signals: [], watch: {}, // Vigie : signaux actifs et état du veilleur
     autoconfigs: {}, // configurations automatiques en cours ou à relire, par projet
     readPlan: true, // cribelo répond : sinon le budget de lecture le dit (voir GET /api/state)
+    pulse: [], // l'état du portefeuille par espace, écrit une fois par jour (voir pulse.go)
     claudeSessions: {}, // sessions Claude Code hors Sillage, par projet : {at, list}
     targetStatus: {},   // retard de la branche de destination, par projet : {at, repos, updating, error}
     vigieError: '',
@@ -2577,6 +2582,7 @@
     state.watch = data.watch || {};
     state.lan = data.lan || {};
     state.readPlan = !!data.readPlan;
+    state.pulse = data.pulse || [];
     state.autoconfigs = {};
     (data.autoconfigs || []).forEach(function (r) { state.autoconfigs[r.projectId] = r; });
     state.workspace = data.workspace || state.workspace || null;
@@ -4297,6 +4303,10 @@
     if (e.kind === 'metric') {
       if (e.error) return t('vigie.log.metricFailed', { file: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
       return e.added ? t('vigie.log.metric', { file: e.item }) : t('vigie.log.metricFine', { file: e.item });
+    }
+    if (e.kind === 'pulse') {
+      var where = e.item || t('space.none');
+      return e.error ? t('vigie.log.pulseFailed', { space: where, error: e.error }) : t('vigie.log.pulse', { space: where });
     }
     if (e.kind === 'source') {
       if (e.error) return t('vigie.log.sourceFailed', { source: e.item, error: e.error === 'stopped' ? t('vigie.stopped') : e.error });
@@ -6332,9 +6342,23 @@
     var line = parts.length ? t('hello.waiting', { list: parts.join(' ' + t('hello.and') + ' ') }) : t('hello.nothing');
     if (ideas) line += ' ' + tCount('hello.ideas', ideas);
     if (running) line += ' ' + tCount('hello.running', running);
+    // L'état du portefeuille remplace la phrase calculée quand il existe : deux
+    // résumés l'un sous l'autre, c'est un résumé de trop. Lui dit ce qui dérive,
+    // ce qu'aucun compteur ne sait dire.
+    var pulse = spacePulseText();
     var first = inboxFirst(q);
-    return '<div class="inbox-hello"><div><h1>' + escapeHtml(hello) + '</h1><p>' + escapeHtml(line) + '</p></div>' +
+    return '<div class="inbox-hello"><div><h1>' + escapeHtml(hello) + '</h1><p>' + escapeHtml(pulse || line) + '</p></div>' +
       (first ? '<button class="btn-primary inbox-start" ' + first + '>' + escapeHtml(t('inbox.start')) + '</button>' : '') + '</div>';
+  }
+
+  // Le texte du jour pour l'espace affiché, '' s'il n'y en a pas (le serveur ne
+  // rend que les textes encore valables, l'UI n'a pas à juger de leur âge).
+  function spacePulseText() {
+    var all = state.pulse || [];
+    for (var i = 0; i < all.length; i++) {
+      if ((all[i].space || '') === (state.space || '')) return all[i].text || '';
+    }
+    return '';
   }
 
   // Les attributs d'ouverture du premier élément de la file, '' s'il n'y a rien
@@ -12254,6 +12278,10 @@
     es.addEventListener('watch', function (e) { try { onWatchEvent(JSON.parse(e.data)); } catch (er) {} });
     es.addEventListener('autoconfig', function (e) { try { onAutoconfigEvent(JSON.parse(e.data)); } catch (er) {} });
     es.addEventListener('lan', function (e) { try { state.lan = JSON.parse(e.data) || {}; refreshLanSection(); } catch (er) {} });
+    es.addEventListener('pulse', function (e) {
+      // Une fois par jour : l'accueil se réécrit, rien d'autre ne bouge.
+      try { state.pulse = JSON.parse(e.data) || []; if (state.screen === 'inbox') renderMain(); } catch (er) {}
+    });
     es.addEventListener('previewLog', function (e) { try { onPreviewLogEvent(JSON.parse(e.data)); } catch (er) {} });
     es.addEventListener('taskDeleted', function (e) { try { onTaskDeletedEvent(JSON.parse(e.data)); } catch (er) {} });
     es.addEventListener('cardDeleted', function (e) { try { onCardDeletedEvent(JSON.parse(e.data)); } catch (er) {} });

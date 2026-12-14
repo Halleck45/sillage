@@ -883,7 +883,11 @@ type State struct {
 	// requête et jamais persisté, comme AgentOut.Warning : sans lui, le budget
 	// de lecture serait un réglage qui ne fait rien sans dire pourquoi.
 	ReadPlan bool `json:"readPlan"`
-	Tokens   struct {
+	// Pulse : l'état du portefeuille de chaque espace, écrit une fois par jour
+	// (voir pulse.go). Lu dans <dataDir>/pulse.json, jamais dans state.json ;
+	// un texte périmé n'est pas rendu.
+	Pulse  []SpacePulse `json:"pulse"`
+	Tokens struct {
 		Global Tokens `json:"global"`
 	} `json:"tokens"`
 }
