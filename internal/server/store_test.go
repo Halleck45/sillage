@@ -1334,6 +1334,127 @@ func TestReassignTask(t *testing.T) {
 	}
 }
 
+// TestRenameTask : renommer change l'intitulé et rien d'autre. La branche et
+// le worktree, dérivés du titre à la création, restent en place, et UpdatedAt
+// ne bouge pas (la liste ne doit pas sauter sous le curseur). Le chantier d'à
+// côté, nommé autrement, ne bouge pas non plus.
+func TestRenameTask(t *testing.T) {
+	dir := t.TempDir()
+	s, err := NewStore(dir)
+	if err != nil {
+		t.Fatalf("NewStore: %v", err)
+	}
+	project, err := s.AddProject("p", "", "", []Repo{{Path: "/tmp/p"}}, nil, nil)
+	if err != nil {
+		t.Fatalf("AddProject: %v", err)
+	}
+	card, err := s.AddCard(project.ID, "Carte", "", "")
+	if err != nil {
+		t.Fatalf("AddCard: %v", err)
+	}
+	id, ref := s.ReserveTaskID()
+	before, err := s.CreateTask(id, ref, card.ID, project.ID, "Ancien titre", "echo", "sillage/"+id+"-ancien-titre", "main", "/tmp/wt", "p")
+	if err != nil {
+		t.Fatalf("CreateTask: %v", err)
+	}
+
+	if _, _, err := s.RenameTask(id, "   "); err == nil {
+		t.Fatalf("un titre vide devrait être refusé")
+	} else if err.Error() != "title is required" {
+		t.Fatalf("message d'erreur inattendu : %q", err.Error())
+	}
+	if _, _, err := s.RenameTask("inconnue", "Peu importe"); err == nil {
+		t.Fatalf("renommer une tâche inconnue devrait être refusé")
+	}
+
+	task, twin, err := s.RenameTask(id, "  Nouveau titre  ")
+	if err != nil {
+		t.Fatalf("RenameTask: %v", err)
+	}
+	if task.Title != "Nouveau titre" {
+		t.Fatalf("titre attendu 'Nouveau titre', reçu %q", task.Title)
+	}
+	if twin != nil {
+		t.Fatalf("un chantier au titre différent ne doit pas suivre, reçu %q", twin.Title)
+	}
+	if got, _ := s.GetCard(card.ID); got.Title != "Carte" {
+		t.Fatalf("le chantier a été renommé : %q", got.Title)
+	}
+	if task.Branch != before.Branch {
+		t.Fatalf("la branche ne doit pas suivre le titre : %q → %q", before.Branch, task.Branch)
+	}
+	if task.WorktreeDir != before.WorktreeDir {
+		t.Fatalf("le worktree ne doit pas suivre le titre : %q → %q", before.WorktreeDir, task.WorktreeDir)
+	}
+	if !task.UpdatedAt.Equal(before.UpdatedAt) {
+		t.Fatalf("renommer ne doit pas toucher updatedAt : %v → %v", before.UpdatedAt, task.UpdatedAt)
+	}
+
+	// Le nouveau titre survit au rechargement depuis le disque.
+	s2, err := NewStore(dir)
+	if err != nil {
+		t.Fatalf("NewStore (relecture): %v", err)
+	}
+	reloaded, ok := s2.GetTask(id)
+	if !ok {
+		t.Fatalf("tâche absente après rechargement")
+	}
+	if reloaded.Title != "Nouveau titre" {
+		t.Fatalf("titre relu %q", reloaded.Title)
+	}
+}
+
+// TestRenameTaskFollowsImplicitCard : un chantier créé au nom de sa tâche
+// unique (POST /api/tasks sans cardId) est renommé avec elle, sinon la boîte
+// de réception, qui affiche le titre du chantier, garderait l'ancien nom. Dès
+// qu'une seconde tâche arrive, le chantier redevient autonome.
+func TestRenameTaskFollowsImplicitCard(t *testing.T) {
+	s, err := NewStore(t.TempDir())
+	if err != nil {
+		t.Fatalf("NewStore: %v", err)
+	}
+	project, err := s.AddProject("p", "", "", []Repo{{Path: "/tmp/p"}}, nil, nil)
+	if err != nil {
+		t.Fatalf("AddProject: %v", err)
+	}
+	card, err := s.AddCard(project.ID, "Corriger le tri", "", "")
+	if err != nil {
+		t.Fatalf("AddCard: %v", err)
+	}
+	id, ref := s.ReserveTaskID()
+	if _, err := s.CreateTask(id, ref, card.ID, project.ID, "Corriger le tri", "echo", "sillage/"+id, "main", "/tmp/wt", "p"); err != nil {
+		t.Fatalf("CreateTask: %v", err)
+	}
+
+	_, twin, err := s.RenameTask(id, "Corriger le tri de la boîte de réception")
+	if err != nil {
+		t.Fatalf("RenameTask: %v", err)
+	}
+	if twin == nil {
+		t.Fatalf("le chantier implicite devrait avoir suivi")
+	}
+	if twin.Title != "Corriger le tri de la boîte de réception" {
+		t.Fatalf("titre du chantier %q", twin.Title)
+	}
+	if got, _ := s.GetCard(card.ID); got.Title != twin.Title {
+		t.Fatalf("titre persisté du chantier %q", got.Title)
+	}
+
+	// Une seconde tâche : le chantier n'est plus le nom d'une seule tâche.
+	id2, ref2 := s.ReserveTaskID()
+	if _, err := s.CreateTask(id2, ref2, card.ID, project.ID, "Autre chose", "echo", "sillage/"+id2, "main", "/tmp/wt2", "p"); err != nil {
+		t.Fatalf("CreateTask: %v", err)
+	}
+	if _, twin, err := s.RenameTask(id, "Encore autre chose"); err != nil {
+		t.Fatalf("RenameTask: %v", err)
+	} else if twin != nil {
+		t.Fatalf("un chantier à plusieurs tâches ne doit pas suivre")
+	}
+	if got, _ := s.GetCard(card.ID); got.Title != "Corriger le tri de la boîte de réception" {
+		t.Fatalf("le chantier a bougé : %q", got.Title)
+	}
+}
+
 // --- Avertissements de santé des agents (v0.3.2 section 2) ---
 
 func TestAgentWarningCodexSandboxBlockedByAppArmor(t *testing.T) {

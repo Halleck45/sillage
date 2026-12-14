@@ -47,11 +47,8 @@
       'space.newMenu': 'Nouvel espace…',
       'space.editMenu': 'Modifier « {space} »…',
       'space.editTitle': 'Modifier l\'espace',
-      'space.manageTooltip': 'Espaces',
       'space.iconLabel': 'Icône',
       'space.iconInitial': 'Initiale',
-      'space.waiting.one': '{n} élément vous attend',
-      'space.waiting.other': '{n} éléments vous attendent',
       'space.icon.home': 'Maison',
       'space.icon.briefcase': 'Travail',
       'space.icon.code': 'Code',
@@ -340,6 +337,10 @@
       'behind.rebasePrompt.other': 'Ta branche a {n} commits de retard sur {base}. Rebase-la dessus, règle les conflits éventuels, puis relance les vérifications du projet.',
       'action.cancelTask': 'Annuler la tâche',
       'action.cancelTaskConfirm': 'Confirmer l\'annulation ?',
+      'task.rename': 'Renommer la tâche',
+      'task.titleLabel': 'Titre de la tâche',
+      'task.renameHint': 'La branche et le worktree gardent leur nom d\'origine.',
+      'task.errorSaveFailed': 'Erreur lors de l\'enregistrement.',
       'task.delete': 'Supprimer la tâche',
       'task.deleteConfirm': 'Confirmer la suppression ?',
       'task.restart': 'Repartir de zéro',
@@ -1036,6 +1037,11 @@
       'workspace.errorAutoSyncFailed': 'Échec de l\'enregistrement.',
       'preferences.displayNamePlaceholder': 'Prénom',
       'preferences.langLabel': 'Langue',
+      'preferences.textSizeLabel': 'Taille du texte',
+      'preferences.textSizeSmall': 'Petit',
+      'preferences.textSizeNormal': 'Normal',
+      'preferences.textSizeLarge': 'Grand',
+      'preferences.textSizeHint': 'Sur cet appareil. Suit aussi la police de votre navigateur.',
       'preferences.errorSaveFailed': 'Échec de l\'enregistrement.',
       'sidebar.settingsButton': 'Réglages',
       'sidebar.repoTooltip': 'Voir le dépôt sur GitHub',
@@ -1126,11 +1132,8 @@
       'space.newMenu': 'New space…',
       'space.editMenu': 'Edit “{space}”…',
       'space.editTitle': 'Edit space',
-      'space.manageTooltip': 'Spaces',
       'space.iconLabel': 'Icon',
       'space.iconInitial': 'Initial',
-      'space.waiting.one': '{n} item needs you',
-      'space.waiting.other': '{n} items need you',
       'space.icon.home': 'Home',
       'space.icon.briefcase': 'Work',
       'space.icon.code': 'Code',
@@ -1419,6 +1422,10 @@
       'behind.rebasePrompt.other': 'Your branch is {n} commits behind {base}. Rebase onto it, settle any conflicts, then run the project checks again.',
       'action.cancelTask': 'Cancel the task',
       'action.cancelTaskConfirm': 'Confirm cancellation?',
+      'task.rename': 'Rename the task',
+      'task.titleLabel': 'Task title',
+      'task.renameHint': 'The branch and the worktree keep their original name.',
+      'task.errorSaveFailed': 'Failed to save.',
       'task.delete': 'Delete the task',
       'task.deleteConfirm': 'Confirm deletion?',
       'task.restart': 'Start over',
@@ -2115,6 +2122,11 @@
       'workspace.errorAutoSyncFailed': 'Failed to save.',
       'preferences.displayNamePlaceholder': 'First name',
       'preferences.langLabel': 'Language',
+      'preferences.textSizeLabel': 'Text size',
+      'preferences.textSizeSmall': 'Small',
+      'preferences.textSizeNormal': 'Normal',
+      'preferences.textSizeLarge': 'Large',
+      'preferences.textSizeHint': 'This device only. Follows your browser\'s font size too.',
       'preferences.errorSaveFailed': 'Failed to save.',
       'sidebar.settingsButton': 'Settings',
       'sidebar.repoTooltip': 'View the repository on GitHub',
@@ -2194,6 +2206,30 @@
     return nav.indexOf('fr') === 0 ? 'fr' : 'en';
   }
 
+  // La taille du texte est une préférence de l'écran qu'on a devant soi, pas de
+  // l'espace de travail : un 27 pouces et un portable de 13 n'appellent pas la
+  // même. Elle reste donc sur la machine et ne part pas dans state.json. Le
+  // reste (l'échelle elle-même) est dans style.css, section « L'échelle du
+  // texte » : ici on ne fait que poser l'attribut.
+  function readTextScale() {
+    var saved = null;
+    try { saved = localStorage.getItem('sillage.textScale'); } catch (e) {}
+    return (saved === 'small' || saved === 'large') ? saved : '';
+  }
+
+  function applyTextScale() {
+    var scale = state.textScale;
+    if (scale) document.documentElement.setAttribute('data-text-scale', scale);
+    else document.documentElement.removeAttribute('data-text-scale');
+  }
+
+  function setTextScale(scale) {
+    state.textScale = (scale === 'small' || scale === 'large') ? scale : '';
+    try { localStorage.setItem('sillage.textScale', state.textScale); } catch (e) {}
+    applyTextScale();
+    refreshWorkspaceModalBody();
+  }
+
   // ---------------------------------------------------------------------
   // Constantes
   // ---------------------------------------------------------------------
@@ -2215,6 +2251,7 @@
 
   var state = {
     lang: detectInitialLang(),
+    textScale: readTextScale(), // '', 'small' ou 'large' : préférence de l'appareil
     dictation: null, // dictée en cours : { target, taskId, rec }
     workspace: null,
     // L'espace affiché par cette fenêtre ('' : tous). Il vient de l'URL
@@ -2890,10 +2927,6 @@
     });
     return out.sort(function (a, b) { return a.localeCompare(b); });
   }
-  // Au-delà, les segments ne tiennent plus dans la barre latérale : la marque
-  // reprend le rôle de sélecteur, en menu.
-  var SPACE_SEGMENTED_MAX = 4;
-
   // Les icônes proposées pour un espace, au même trait que uiIconHTML. Le
   // serveur ne garde que l'identifiant (Settings.spaceIcons).
   var SPACE_ICONS = {
@@ -2992,12 +3025,15 @@
       var n = spaceAttention(space);
       var current = space === state.space;
       return '<button class="project-menu-item space-menu-item' + (current ? ' current' : '') + '" data-action="switch-space" data-space="' + escapeHtml(space) + '"' + (current ? ' aria-current="true"' : '') + '>' +
-        spaceIconHTML(space, 14) + '<span class="space-menu-label">' + escapeHtml(label) + '</span>' +
+        spaceIconHTML(space, 16) + '<span class="space-menu-label">' + escapeHtml(label) + '</span>' +
         (n ? '<span class="badge-unread">' + n + '</span>' : '') + '</button>';
     }
-    // Tant que les segments sont affichés, le menu ne les répète pas.
+    // Tous les espaces, nommés et comptés. C'est le seul endroit où l'on change
+    // d'espace : les segments qu'il remplace ne montraient que l'icône des
+    // espaces inactifs, et une icône de 15 px ne se lit pas plus vite qu'une
+    // ligne, ni ne dit combien attend de l'autre côté.
     var names = spaceNames();
-    var list = names.length > SPACE_SEGMENTED_MAX
+    var list = names.length
       ? item('', t('space.all')) + names.map(function (sp) { return item(sp, sp); }).join('') + '<div class="space-menu-sep"></div>'
       : '';
     root.innerHTML = '<div class="project-menu space-menu" style="position:fixed; top:' + (rect.bottom + 4) + 'px; left:' + rect.left + 'px; width:' + Math.max(rect.width, 200) + 'px;">' +
@@ -3211,51 +3247,24 @@
       escapeHtml(tCount('preview.running', running.length)) + '</button>';
   }
 
-  // La marque est le sélecteur d'espace : c'est là qu'on cherche à en créer un.
-  // Le nom de l'espace affiché dit où l'on est, et un point signale qu'un autre
-  // espace attend quelque chose.
-  // Peu d'espaces : côte à côte, sous la marque, comme un interrupteur. Le
-  // segment actif porte son nom, les autres leur icône seule (nom et compte en
-  // infobulle) ; un point dit qu'un espace attend quelque chose. Recliquer
-  // l'espace actif ouvre ses réglages.
-  function buildSpaceSegmentsHTML() {
-    var names = spaceNames();
-    if (!names.length || names.length > SPACE_SEGMENTED_MAX) return '';
-    function seg(space, label) {
-      var current = space === state.space;
-      var n = current ? 0 : spaceAttention(space);
-      var tip = current && space ? t('space.editMenu', { space: space }) : label + (n ? ' · ' + tCount('space.waiting', n) : '');
-      return '<button class="space-seg' + (current ? ' current' : '') + '" data-action="' + (current && space ? 'open-edit-space' : 'switch-space') + '" data-space="' + escapeHtml(space) + '"' +
-        (current ? ' aria-current="true"' : '') + ' title="' + escapeHtml(tip) + '">' +
-        spaceIconHTML(space, 15) + (current ? '<span class="space-seg-label">' + escapeHtml(label) + '</span>' : '') +
-        (n && space ? '<span class="space-seg-dot"></span>' : '') + '</button>';
-    }
-    return '<div class="space-segs" role="group" aria-label="' + escapeHtml(t('space.switchTooltip')) + '">' +
-      seg('', t('space.all')) + names.map(function (sp) { return seg(sp, sp); }).join('') +
-      // Au dernier espace qui tient, le « + » cède sa place au nom de l'espace
-      // actif : la création reste dans le menu de la marque.
-      (names.length < SPACE_SEGMENTED_MAX ? '<button class="space-seg space-seg-add" data-action="open-new-space" title="' + escapeHtml(t('space.newMenu')) + '">' + uiIconHTML('plus', 13) + '</button>' : '') +
-      '</div>';
-  }
-
+  // La marque est le sélecteur d'espace, et le seul : elle porte le nom de
+  // l'endroit où l'on est, un point quand un autre espace attend quelque chose,
+  // et son menu nomme et compte tous les espaces (voir toggleSpaceMenu). Les
+  // segments côte à côte qui la doublaient jusqu'à quatre espaces montraient
+  // l'icône seule des espaces inactifs, dans un bouton de 28 px : il fallait
+  // reconnaître un pictogramme, puis survoler pour savoir ce qui attendait
+  // derrière. Deux objets voisins pour un seul sujet, le plus petit des deux
+  // portant le geste le plus difficile.
   function buildSidebarBrandHTML() {
     var names = spaceNames();
-    // Les segments montrent déjà où l'on est : la marque reste la marque.
-    if (names.length && names.length <= SPACE_SEGMENTED_MAX) {
-      return '<div class="sidebar-brand">' +
-        '<button class="space-switch" data-action="toggle-space-menu" title="' + escapeHtml(t('space.manageTooltip')) + '" aria-haspopup="menu">' +
-          '<span class="brand-mark"></span><span class="brand-name">Sillage</span>' +
-          '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 12) + '</span>' +
-        '</button></div>' + buildSpaceSegmentsHTML();
-    }
     // En vue « Tous », rien n'est ailleurs : tout est déjà affiché.
     var elsewhere = !!state.space && names.some(function (sp) { return sp !== state.space && spaceAttention(sp) > 0; });
     return '<div class="sidebar-brand">' +
       '<button class="space-switch" data-action="toggle-space-menu" title="' + escapeHtml(t('space.switchTooltip')) + '" aria-haspopup="menu">' +
-        (state.space ? '<span class="space-brand-icon">' + spaceIconHTML(state.space, 16) + '</span>' : '<span class="brand-mark"></span>') +
+        (state.space ? '<span class="space-brand-icon">' + spaceIconHTML(state.space, 18) + '</span>' : '<span class="brand-mark"></span>') +
         '<span class="brand-name">' + escapeHtml(state.space || 'Sillage') + '</span>' +
         (elsewhere ? '<span class="space-elsewhere" aria-label="' + escapeHtml(t('space.elsewhere')) + '"></span>' : '') +
-        '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 12) + '</span>' +
+        '<span class="space-chevron" aria-hidden="true">' + uiIconHTML('updown', 14) + '</span>' +
       '</button></div>';
   }
 
@@ -4604,6 +4613,11 @@
       items = '<button class="card-menu-item" data-action="move-card" data-card-id="' + c.id + '" data-column="' + target + '">' +
         escapeHtml(t('cardMenu.moveTo', { column: t(target === 'done' ? 'lane.shipped' : 'lane.next') })) + '</button>';
     }
+    // Un mauvais titre se voit depuis la liste, pas depuis la page du
+    // chantier : le renommage part du même « ⋯ » que le rangement, plutôt que
+    // d'obliger à ouvrir le chantier pour trouver le crayon.
+    items += '<button class="card-menu-item" data-action="open-edit-card" data-card-id="' + c.id + '">' +
+      escapeHtml(t('workstream.editTooltip')) + '</button>';
     if (c.archivedAt || !cardUnfinished(c.id)) items += archiveMenuItemHTML(c);
     var more = escapeHtml(t('cardMenu.more'));
     return queueRowHTML({
@@ -7231,6 +7245,7 @@
     var menuHTML = '<div class="detail-menu-wrap">' +
       '<button class="icon-btn" data-action="toggle-task-menu" title="' + escapeHtml(t('task.moreActions')) + '" aria-label="' + escapeHtml(t('task.moreActions')) + '">⋯</button>' +
       '<div class="card-menu detail-menu hidden" data-task-menu="' + task.id + '">' +
+        '<button class="card-menu-item" data-action="open-rename-task" data-task-id="' + task.id + '">' + escapeHtml(t('task.rename')) + '</button>' +
         restartItemHTML +
         '<button class="card-menu-item card-menu-item-danger" data-action="confirm-click" data-confirm-key="' + deleteTaskKey + '" data-confirm-action="task-delete" data-confirm-id="' + task.id + '" data-default-label="' + escapeHtml(t('task.delete')) + '" data-confirm-label="' + escapeHtml(t('task.deleteConfirm')) + '">' + escapeHtml(deleteTaskLabel) + '</button>' +
       '</div>' +
@@ -10283,8 +10298,8 @@
       '<button class="btn-green" data-action="submit-card-edit" data-card-id="' + card.id + '">' + escapeHtml(t('common.save')) + '</button></div>' +
       '</div>';
   }
-  function openEditCardModal() {
-    var card = state.cardsById[state.cardId];
+  function openEditCardModal(cardId) {
+    var card = state.cardsById[cardId || state.cardId];
     if (!card) return;
     openModal(buildCardEditModalHTML(card));
     focusById('card-edit-title');
@@ -10317,6 +10332,45 @@
         errEl.textContent = (e instanceof ApiError && e.message) || t('errors.deleteCardFailed');
         errEl.classList.remove('hidden');
       }
+    });
+  }
+
+  // Renommage d'une tâche : une question, un champ. La branche et le worktree,
+  // dérivés du titre à la création, ne suivent pas (voir Store.RenameTask), et
+  // le détail affiche la branche sous le titre : la note le dit plutôt que de
+  // laisser découvrir l'écart.
+
+  function buildTaskRenameModalHTML(task) {
+    return '<div class="modal modal-sm">' +
+      '<div class="modal-head"><span class="modal-title">' + escapeHtml(t('task.rename')) + '</span><button class="icon-btn" data-action="close-modal" aria-label="' + escapeHtml(t('common.close')) + '">✕</button></div>' +
+      '<div class="modal-label">' + escapeHtml(t('task.titleLabel')) + '</div>' +
+      '<input id="task-rename-title" class="modal-input" value="' + escapeHtml(task.title) + '">' +
+      '<div class="modal-note">' + escapeHtml(t('task.renameHint')) + '</div>' +
+      '<div id="task-rename-error" class="modal-error hidden"></div>' +
+      '<div class="modal-foot"><button class="btn-green" data-action="submit-task-rename" data-task-id="' + task.id + '">' + escapeHtml(t('common.save')) + '</button></div>' +
+      '</div>';
+  }
+  function openRenameTaskModal(taskId) {
+    var task = state.tasksById[taskId];
+    if (!task) return;
+    openModal(buildTaskRenameModalHTML(task));
+    focusById('task-rename-title');
+  }
+  function submitTaskRename(taskId) {
+    var title = document.getElementById('task-rename-title').value.trim();
+    var errEl = document.getElementById('task-rename-error');
+    if (!title) { errEl.textContent = t('newTask.errorTitleRequired'); errEl.classList.remove('hidden'); return; }
+    api('/api/tasks/' + taskId, { method: 'PATCH', body: { title: title } }).then(function (task) {
+      upsertTask(task);
+      closeModal();
+      // Mêmes retouches ciblées que le SSE « task » (voir onTaskEvent) : un
+      // renderMain reconstruirait le conteneur des messages du fil ouvert.
+      refreshTaskListAndFilters();
+      if (state.taskId === task.id) patchDetailHead(task.id);
+      renderSidebar();
+    }).catch(function (e) {
+      errEl.textContent = (e instanceof ApiError && e.message) || t('task.errorSaveFailed');
+      errEl.classList.remove('hidden');
     });
   }
 
@@ -11475,12 +11529,27 @@
 
   // Espace de travail (réglages + synchronisation git)
 
+  function buildTextScaleSwitchHTML() {
+    var current = state.textScale || 'normal';
+    return '<div class="lang-switch">' + [
+      { key: 'small', labelKey: 'preferences.textSizeSmall' },
+      { key: 'normal', labelKey: 'preferences.textSizeNormal' },
+      { key: 'large', labelKey: 'preferences.textSizeLarge' }
+    ].map(function (o) {
+      return '<button class="lang-btn ' + (current === o.key ? 'active' : '') + '" data-action="set-text-scale"' +
+        ' data-text-scale="' + o.key + '">' + escapeHtml(t(o.labelKey)) + '</button>';
+    }).join('') + '</div>';
+  }
+
   function buildPreferencesSectionHTML() {
     var settings = state.settings || {};
     return fieldRowHTML('preferences.displayNamePlaceholder', 'settings-display-name',
         '<input id="settings-display-name" class="modal-input" value="' + escapeHtml(settings.displayName || '') + '">') +
       '<div class="field-row"><span class="modal-label">' + escapeHtml(t('preferences.langLabel')) + '</span>' +
         '<div class="field-row-input">' + buildLangSwitchHTML() + '</div></div>' +
+      '<div class="field-row"><span class="modal-label">' + escapeHtml(t('preferences.textSizeLabel')) + '</span>' +
+        '<div class="field-row-input">' + buildTextScaleSwitchHTML() +
+          '<div class="update-note">' + escapeHtml(t('preferences.textSizeHint')) + '</div></div></div>' +
       '<div id="workspace-modal-error" class="modal-error hidden"></div>';
   }
 
@@ -12416,8 +12485,10 @@
       case 'open-edit-project': openEditProjectModal(el.getAttribute('data-project-tab') || 'general'); break;
       case 'set-project-tab': setProjectTab(el.getAttribute('data-project-tab')); break;
       case 'submit-project-edit': submitProjectEdit(el.getAttribute('data-project-id')); break;
-      case 'open-edit-card': openEditCardModal(); break;
+      case 'open-edit-card': openEditCardModal(el.getAttribute('data-card-id')); break;
       case 'submit-card-edit': submitCardEdit(el.getAttribute('data-card-id')); break;
+      case 'open-rename-task': openRenameTaskModal(el.getAttribute('data-task-id')); break;
+      case 'submit-task-rename': submitTaskRename(el.getAttribute('data-task-id')); break;
       case 'add-repo-row': addRepoRow(); break;
       case 'remove-repo-row': removeRepoRow(parseInt(el.getAttribute('data-index'), 10)); break;
       case 'add-link-row': addLinkRow(); break;
@@ -12507,6 +12578,7 @@
       case 'toggle-sidebar': toggleSidebarDrawer(); break;
       case 'close-sidebar-drawer': closeSidebarDrawer(); break;
       case 'set-lang': setLang(el.getAttribute('data-lang')); break;
+      case 'set-text-scale': setTextScale(el.getAttribute('data-text-scale')); break;
       case 'open-workspace-modal': openWorkspaceModal(); break;
       case 'open-settings-agents': closeSidebarDrawer(); settingsModalTab = 'agents'; openModal(buildWorkspaceModalHTML()); break;
       case 'open-signal': openSignal(el.getAttribute('data-signal-id')); break;
@@ -12789,6 +12861,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    applyTextScale();
     applyStaticTranslations();
     registerServiceWorker();
     var form = document.getElementById('login-form');
